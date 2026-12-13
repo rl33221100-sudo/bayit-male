@@ -13,3 +13,12 @@ run_worker_first = true
 #   Secret:   ANTHROPIC_API_KEY  – המפתח מ-console.anthropic.com
 #   Variable: AMAZON_TAG         – קוד השותף מאמזון (למשל shisha-20)
 #   Variable: ALI_PARAMS         – פרמטרי שותף של עלי אקספרס (לא חובה)
+
+# רשימות מתנות נשמרות כאן (נוצר אוטומטית בעדכון)
+[[durable_objects.bindings]]
+name = "REG"
+class_name = "Registry"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Registry"]

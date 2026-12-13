@@ -22,6 +22,12 @@ export default {
     if (p === "/api/chat" && req.method === "POST") return chat(req, env);
     if (p === "/api/room" && req.method === "POST") return room(req, env);
     if (p === "/api/list" && req.method === "POST") return smartList(req, env);
+    if (p === "/api/compare" && req.method === "POST") return compare(req, env);
+    if (p === "/api/reg/create" && req.method === "POST") return regCreate(req, env);
+    let m;
+    if ((m = p.match(/^\/api\/reg\/([a-z0-9]{6,12})$/)) && req.method === "GET") return regDO(env, "get", { id: m[1] });
+    if ((m = p.match(/^\/api\/reg\/([a-z0-9]{6,12})\/take$/)) && req.method === "POST") return regTake(req, env, m[1]);
+    if ((m = p.match(/^\/r\/([a-z0-9]{6,12})$/))) return home(req, env, url, m[1]);
     if (p === "/" || p === "/index.html") return home(req, env, url);
     if (p === "/maamarim") return list(url);
     if (p.startsWith("/maamar/")) return article(decodeURIComponent(p.slice(8)), env, url);
@@ -31,15 +37,17 @@ export default {
   }
 };
 
-async function home(req, env, url) {
+async function home(req, env, url, reg = null) {
   const r = await env.ASSETS.fetch(new Request(url.origin + "/index.html"));
   let h = await r.text();
-  const art = sorted().map(a => ({ slug: a.slug, title: a.title, desc: a.desc, cat: a.cat }));
+  const art = sorted().map(a => ({ slug: a.slug, title: a.title, desc: a.desc, cat: a.cat, season: !!a.season }));
   h = h.replace("amazonTag:''", "amazonTag:" + JSON.stringify(env.AMAZON_TAG || ""))
        .replace("aliParams:''", "aliParams:" + JSON.stringify(env.ALI_PARAMS || ""))
        .replace("/*IMG*/{}", JSON.stringify(IMAGES))
        .replace("/*ART*/[]", JSON.stringify(art))
+       .replace("/*REG*/null", JSON.stringify(reg))
        .replace("</head>", `<link rel="canonical" href="${url.origin}/">\n<meta name="description" content="המלצות קנייה בעברית למוצרי תינוקות, עיצוב הבית, ספורט וכלי עבודה לשיפוץ, עם מדריכי קנייה ועוזר אישי.">\n<meta property="og:title" content="בית מלא – כל מה שהבית צריך">\n<meta property="og:image" content="${esc(IMAGES.home.src)}">\n</head>`);
+  if (reg) h = h.replace("</head>", '<meta name="robots" content="noindex">\n</head>');
   return html(h);
 }
 
@@ -73,7 +81,7 @@ ul.l{padding-inline-start:22px}ul.l li{margin:6px 0}
 .grid .im{height:190px;background:#24082c center/cover}.grid div.t{padding:16px 18px 20px}.grid b{font-size:21px;line-height:1.3;display:block;margin:6px 0}.grid p{margin:0;color:var(--mut);font-size:16px}
 footer{border-top:1px solid #8883;padding:24px 20px;text-align:center;font-size:14px;color:var(--mut)}
 </style></head><body>
-<header><div><a class="logo" href="/"><b>בית</b> מלא</a><nav><a href="/#baby">תינוקות</a><a href="/#home">עיצוב הבית</a><a href="/#sport">ספורט</a><a href="/#tools">כלי עבודה</a><a href="/maamarim">מדריכים</a></nav></div></header>
+<header><div><a class="logo" href="/"><b>בית</b> מלא</a><nav><a href="/#baby">תינוקות</a><a href="/#home">עיצוב הבית</a><a href="/#sport">ספורט</a><a href="/#tools">כלי עבודה</a><a href="/#kelim">כלים חכמים</a><a href="/#gift">רשימת מתנות</a><a href="/maamarim">מדריכים</a></nav></div></header>
 ${body}
 <footer>גילוי נאות: האתר משתתף בתוכניות שותפים של אמזון ועלי אקספרס. קנייה דרך הקישורים עשויה לזכות אותנו בעמלה, בלי תוספת למחיר שלכם.</footer>
 </body></html>`;
@@ -216,4 +224,65 @@ ${catLines(body)}`;
     const t = await claude(env, { system, messages: [{ role: "user", content: goal }] });
     return json(pickJSON(t));
   } catch (e) { return json({ error: String(e.message || e) }, 502); }
+}
+
+// ===== השוואת מוצרים =====
+async function compare(req, env) {
+  const body = await guard(req, env);
+  if (body instanceof Response) return body;
+  const f = x => `${cut(x?.n, 80)} (${cut(x?.c, 30)}): ${cut(x?.d, 200)} | מה לבדוק: ${cut(x?.t, 160)}`;
+  const system = `אתה מומחה קניות של "בית מלא". השווה בין שני סוגי מוצרים לקונה ישראלי, בעברית פשוטה.
+החזר JSON בלבד: {"diff":["2-4 הבדלים עיקריים, משפט קצר כל אחד"],"a_for":"למי מתאים המוצר הראשון, משפט אחד","b_for":"למי מתאים המוצר השני, משפט אחד","verdict":"המלצה קצרה איך להחליט"}
+בלי מחירים, מותגים, דירוגים או עובדות שאינך בטוח בהן.`;
+  try {
+    const t = await claude(env, { system, messages: [{ role: "user", content: `מוצר ראשון: ${f(body.a)}\nמוצר שני: ${f(body.b)}` }] });
+    return json(pickJSON(t));
+  } catch (e) { return json({ error: String(e.message || e) }, 502); }
+}
+
+// ===== רשימת מתנות (נשמרת ב-Durable Object) =====
+const regStub = env => env.REG.get(env.REG.idFromName("main"));
+async function regDO(env, op, data) {
+  const r = await regStub(env).fetch("https://reg/" + op, { method: "POST", body: JSON.stringify(data) });
+  return new Response(r.body, { status: r.status, headers: { "content-type": "application/json; charset=utf-8" } });
+}
+async function regCreate(req, env) {
+  if (limited(req.headers.get("cf-connecting-ip") || "x")) return json({ error: "rate" }, 429);
+  let b; try { b = await req.json(); } catch { return json({ error: "bad json" }, 400); }
+  const items = [...new Set((Array.isArray(b.items) ? b.items : []).map(q => cut(q, 100)).filter(Boolean))].slice(0, 60);
+  if (!items.length) return json({ error: "no items" }, 400);
+  return regDO(env, "create", { title: cut(b.title, 60), name: cut(b.name, 40), occasion: cut(b.occasion, 30), items });
+}
+async function regTake(req, env, id) {
+  if (limited(req.headers.get("cf-connecting-ip") || "x")) return json({ error: "rate" }, 429);
+  let b; try { b = await req.json(); } catch { return json({ error: "bad json" }, 400); }
+  return regDO(env, "take", { id, q: cut(b.q, 100) });
+}
+const rid = n => [...crypto.getRandomValues(new Uint8Array(n))].map(x => "abcdefghijkmnpqrstuvwxyz23456789"[x % 32]).join("");
+
+export class Registry {
+  constructor(ctx) { this.ctx = ctx; }
+  async fetch(req) {
+    const op = new URL(req.url).pathname.slice(1);
+    const b = await req.json();
+    const s = this.ctx.storage;
+    if (op === "create") {
+      let id; do { id = rid(8); } while (await s.get("l:" + id));
+      const key = rid(20);
+      await s.put("l:" + id, { title: b.title, name: b.name, occasion: b.occasion, key, created: Date.now(), items: b.items.map(q => ({ q, t: 0 })) });
+      return json({ id, key });
+    }
+    const L = await s.get("l:" + b.id);
+    if (!L) return json({ error: "not found" }, 404);
+    if (op === "get") return json({ title: L.title, name: L.name, occasion: L.occasion, items: L.items.map(i => ({ q: i.q, t: !!i.t })) });
+    if (op === "take") {
+      const it = L.items.find(i => i.q === b.q);
+      if (!it) return json({ error: "no item" }, 404);
+      if (it.t) return json({ error: "taken" }, 409);
+      it.t = Date.now();
+      await s.put("l:" + b.id, L);
+      return json({ ok: true });
+    }
+    return json({ error: "bad op" }, 400);
+  }
 }
