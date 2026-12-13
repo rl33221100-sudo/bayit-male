@@ -1,0 +1,152 @@
+// בית מלא – Cloudflare Worker
+// מגיש את האתר, מאמרי SEO, מפת אתר לגוגל ועוזר קנייה שמחובר ל-Claude.
+import ARTICLES from "../content/articles.json";
+import IMAGES from "../content/images.json";
+
+const MODEL = "claude-haiku-5-5";
+const LIMIT = 20, WINDOW = 10 * 60e3;
+const hits = new Map();
+const CATS = { baby: "תינוקות", home: "עיצוב הבית", sport: "ספורט", tools: "כלי עבודה ושיפוץ" };
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+const cut = (v, n) => String(v ?? "").slice(0, n);
+const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json; charset=utf-8" } });
+const html = (h, s = 200) => new Response(h, { status: s, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=600" } });
+const amz = (env, q) => "https://www.amazon.com/s?k=" + encodeURIComponent(q) + (env.AMAZON_TAG ? "&tag=" + encodeURIComponent(env.AMAZON_TAG) : "");
+const sorted = () => [...ARTICLES].sort((a, b) => b.date.localeCompare(a.date));
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    const p = url.pathname.replace(/\/+$/, "") || "/";
+    if (p === "/api/chat" && req.method === "POST") return chat(req, env);
+    if (p === "/" || p === "/index.html") return home(req, env, url);
+    if (p === "/maamarim") return list(url);
+    if (p.startsWith("/maamar/")) return article(decodeURIComponent(p.slice(8)), env, url);
+    if (p === "/sitemap.xml") return sitemap(url);
+    if (p === "/robots.txt") return new Response(`User-agent: *\nAllow: /\nSitemap: ${url.origin}/sitemap.xml\n`, { headers: { "content-type": "text/plain" } });
+    return env.ASSETS.fetch(req);
+  }
+};
+
+async function home(req, env, url) {
+  const r = await env.ASSETS.fetch(new Request(url.origin + "/index.html"));
+  let h = await r.text();
+  const art = sorted().map(a => ({ slug: a.slug, title: a.title, desc: a.desc, cat: a.cat }));
+  h = h.replace("amazonTag:''", "amazonTag:" + JSON.stringify(env.AMAZON_TAG || ""))
+       .replace("aliParams:''", "aliParams:" + JSON.stringify(env.ALI_PARAMS || ""))
+       .replace("/*IMG*/{}", JSON.stringify(IMAGES))
+       .replace("/*ART*/[]", JSON.stringify(art))
+       .replace("</head>", `<link rel="canonical" href="${url.origin}/">\n<meta name="description" content="המלצות קנייה בעברית למוצרי תינוקות, עיצוב הבית, ספורט וכלי עבודה לשיפוץ, עם מדריכי קנייה ועוזר אישי.">\n<meta property="og:title" content="בית מלא – כל מה שהבית צריך">\n<meta property="og:image" content="${esc(IMAGES.home.src)}">\n</head>`);
+  return html(h);
+}
+
+function shell(title, desc, url, body, extraHead = "") {
+  return `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)} | בית מלא</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(url)}">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">${extraHead}
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#141414,#f2efe9);--mut:light-dark(#5b5b5b,#a9a49b);--acc:#2340ff;--hi:#ffd400;--card:light-dark(#f4f5fb,#1c1c22)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.7 Assistant,Arial,sans-serif}
+a{color:inherit}h1,h2{font-family:'Secular One',Assistant,sans-serif;font-weight:400;line-height:1.15;margin:0}
+header{background:#141414;color:#fff}header div{max-width:1000px;margin:auto;padding:14px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.logo{font-family:'Secular One';font-size:24px;text-decoration:none}.logo b{background:var(--hi);color:#141414;border-radius:8px;padding:0 8px;font-weight:400}
+header nav{display:flex;gap:14px;flex-wrap:wrap}header nav a{text-decoration:none;opacity:.85}
+.hero{position:relative;color:#fff;background:#0b1340 center/cover no-repeat;min-height:340px;display:flex;align-items:end}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent,rgba(5,10,40,.85))}
+.hero div{position:relative;max-width:1000px;margin:auto;width:100%;padding:40px 20px}.hero h1{font-size:clamp(30px,5vw,48px)}.hero p{margin:10px 0 0;opacity:.9}
+.tag{display:inline-block;background:var(--hi);color:#141414;border-radius:6px;padding:2px 10px;font-weight:700;font-size:14px;margin-bottom:12px}
+main{max-width:760px;margin:auto;padding:32px 20px 60px}main h2{font-size:28px;margin:36px 0 10px}
+.lead{font-size:21px;font-weight:600}
+ul.l{padding-inline-start:22px}ul.l li{margin:6px 0}
+.pr{display:grid;gap:12px;margin-top:14px}.pr div{background:var(--card);border-radius:18px;padding:16px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.pr b{font-size:19px;display:block}.pr span{flex:1 1 260px;color:var(--mut)}.pr span b{color:var(--ink)}
+.pr a{background:var(--acc);color:#fff;text-decoration:none;font-weight:700;border-radius:99px;padding:10px 20px;white-space:nowrap}
+.cta{background:var(--acc);color:#fff;border-radius:24px;padding:26px;margin-top:40px}.cta a{background:var(--hi);color:#141414;display:inline-block;margin-top:10px;padding:10px 20px;border-radius:99px;font-weight:700;text-decoration:none}
+.grid{max-width:1000px;margin:auto;padding:32px 20px 60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.grid a{background:var(--card);border-radius:22px;overflow:hidden;text-decoration:none;display:flex;flex-direction:column}
+.grid .im{height:170px;background:#0b1340 center/cover}.grid div.t{padding:16px 18px 20px}.grid b{font-size:21px;line-height:1.3;display:block;margin:6px 0}.grid p{margin:0;color:var(--mut);font-size:16px}
+footer{border-top:1px solid #8883;padding:24px 20px;text-align:center;font-size:14px;color:var(--mut)}
+</style></head><body>
+<header><div><a class="logo" href="/"><b>בית</b> מלא</a><nav><a href="/#baby">תינוקות</a><a href="/#home">עיצוב הבית</a><a href="/#sport">ספורט</a><a href="/#tools">כלי עבודה</a><a href="/maamarim">מדריכים</a></nav></div></header>
+${body}
+<footer>גילוי נאות: האתר משתתף בתוכניות שותפים של אמזון ועלי אקספרס. קנייה דרך הקישורים עשויה לזכות אותנו בעמלה, בלי תוספת למחיר שלכם.</footer>
+</body></html>`;
+}
+
+function article(slug, env, url) {
+  const a = ARTICLES.find(x => x.slug === slug);
+  if (!a) return html(shell("לא נמצא", "", url.href, `<main><h1>העמוד לא נמצא</h1><p><a href="/maamarim">לכל המדריכים</a></p></main>`), 404);
+  const img = IMAGES[a.cat] || {};
+  const sec = a.sections.map(s => `<h2>${esc(s.h)}</h2>` +
+    (s.p ? `<p>${esc(s.p)}</p>` : "") +
+    (s.list ? `<ul class="l">${s.list.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "") +
+    (s.items ? `<div class="pr">${s.items.map(i => `<div><span><b>${esc(i.n)}</b>${esc(i.why)}</span><a href="${esc(amz(env, i.q))}" target="_blank" rel="nofollow sponsored noopener">לראות מחירים באמזון</a></div>`).join("")}</div>` : "")).join("");
+  const ld = { "@context": "https://schema.org", "@type": "Article", headline: a.title, description: a.desc, datePublished: a.date, inLanguage: "he", image: img.src, publisher: { "@type": "Organization", name: "בית מלא" } };
+  const body = `<section class="hero" style="background-image:url('${esc(img.src)}')"><div><span class="tag">${esc(CATS[a.cat])}</span><h1>${esc(a.title)}</h1><p>${esc(a.desc)}</p></div></section>
+<main><p class="lead">${esc(a.intro)}</p>${sec}
+<div class="cta"><b style="font-size:22px">צריכים עזרה לבחור?</b><br>העוזר האישי של בית מלא ימליץ לכם בדיוק מה לקנות.<br><a href="/#${esc(a.cat)}">לכל המוצרים ב${esc(CATS[a.cat])}</a></div>
+<p style="font-size:13px;color:var(--mut);margin-top:24px">צילום: ${esc(img.credit || "")}</p></main>`;
+  return html(shell(a.title, a.desc, url.origin + "/maamar/" + a.slug, body, `<meta property="og:image" content="${esc(img.src)}"><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`));
+}
+
+function list(url) {
+  const body = `<section class="hero" style="background-image:url('${esc(IMAGES.home.src)}')"><div><h1>מדריכי קנייה</h1><p>כל מה שצריך לדעת לפני שקונים לתינוק, לבית, לאימון ולשיפוץ.</p></div></section>
+<div class="grid">${sorted().map(a => `<a href="/maamar/${esc(a.slug)}"><div class="im" style="background-image:url('${esc((IMAGES[a.cat] || {}).src)}')"></div><div class="t"><span class="tag">${esc(CATS[a.cat])}</span><b>${esc(a.title)}</b><p>${esc(a.desc)}</p></div></a>`).join("")}</div>`;
+  return html(shell("מדריכי קנייה", "מדריכי קנייה בעברית לתינוק, לעיצוב הבית, לספורט ולשיפוץ.", url.origin + "/maamarim", body));
+}
+
+function sitemap(url) {
+  const u = [["/", "2026-12-13"], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date])];
+  return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${u.map(([p, d]) => `<url><loc>${url.origin}${encodeURI(p)}</loc><lastmod>${d}</lastmod></url>`).join("\n")}\n</urlset>`, { headers: { "content-type": "application/xml" } });
+}
+
+function limited(ip) {
+  const now = Date.now();
+  const l = (hits.get(ip) || []).filter(t => now - t < WINDOW);
+  l.push(now); hits.set(ip, l);
+  return l.length > LIMIT;
+}
+
+async function chat(req, env) {
+  if (!env.ANTHROPIC_API_KEY) return json({ error: "no key" }, 500);
+  if (limited(req.headers.get("cf-connecting-ip") || "x")) return json({ error: "rate" }, 429);
+  let body;
+  try { body = await req.json(); } catch { return json({ error: "bad json" }, 400); }
+  const catalog = (Array.isArray(body.catalog) ? body.catalog : []).slice(0, 150)
+    .map(p => `${cut(p.q, 80)} | ${cut(p.n, 80)} | ${cut(p.c, 30)} | ${cut(p.t, 140)}${p.tr ? " | מחפשים עכשיו" : ""}`).join("\n");
+  const guides = sorted().map(a => `/maamar/${a.slug} | ${a.title}`).join("\n");
+  let messages = (Array.isArray(body.messages) ? body.messages : []).slice(-8)
+    .filter(m => (m.role === "user" || m.role === "assistant") && m.content)
+    .map(m => ({ role: m.role, content: cut(m.content, 600) }));
+  while (messages.length && messages[0].role !== "user") messages.shift();
+  if (!messages.length || messages.at(-1).role !== "user") return json({ error: "no message" }, 400);
+
+  const system = `אתה העוזר לקנייה של "בית מלא", אתר המלצות בעברית למוצרי תינוקות, עיצוב הבית, ספורט וכלי עבודה לשיפוץ.
+תפקידך: להבין מה הלקוח צריך (למי, למה, תקציב, מקום) ולהמליץ על 1–3 מוצרים מתוך הקטלוג בלבד.
+כללים:
+- ענה בעברית פשוטה וחמה, 2–4 משפטים. אם חסר פרט חשוב, שאל שאלה אחת קצרה.
+- המלץ רק על מוצרים מהקטלוג. אל תמציא מחירים, דירוגים, מותגים או ביקורות.
+- אם יש מדריך שמתאים לשאלה, אפשר להפנות אליו בכתובת שלו.
+- אם שואלים על משהו שלא קשור לקניות לבית, החזר בעדינות לנושא.
+- בסוף התשובה, בשורה נפרדת, כתוב בדיוק: PICKS: ואחריו מזהי המוצרים (העמודה הראשונה) מופרדים ב-|. אם אין המלצה כתוב PICKS: ריק.
+
+הקטלוג (מזהה | שם | מחלקה | מה לבדוק):
+${catalog}
+
+מדריכים באתר:
+${guides}`;
+
+  const r = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    body: JSON.stringify({ model: MODEL, max_tokens: 450, system, messages })
+  });
+  if (!r.ok) return json({ error: "upstream " + r.status }, 502);
+  const data = await r.json();
+  const raw = (data.content || []).filter(b => b.type === "text").map(b => b.text).join("\n").trim();
+  const m = raw.match(/PICKS:\s*(.*)\s*$/);
+  const picks = m ? m[1].split("|").map(s => s.trim()).filter(s => s && s !== "ריק") : [];
+  return json({ reply: raw.replace(/\n?PICKS:.*$/s, "").trim(), picks, raw });
+}

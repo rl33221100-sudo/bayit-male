@@ -1,0 +1,13 @@
+name = "bayit-male"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+
+# בהגדרות ה-Worker ב-Cloudflare מוסיפים:
+#   Secret:   ANTHROPIC_API_KEY  – המפתח מ-console.anthropic.com
+#   Variable: AMAZON_TAG         – קוד השותף מאמזון (למשל shisha-20)
+#   Variable: ALI_PARAMS         – פרמטרי שותף של עלי אקספרס (לא חובה)

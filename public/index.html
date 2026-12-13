@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>בית מלא</title>
+<meta name="claude:search" content="חנות המלצות בעברית בשיטת שיווק שותפים, עם ארבע מחלקות: תינוקות, עיצוב הבית, ספורט וכלי עבודה לשיפוץ. המבקרים מסננים ומחפשים מוצרים, שומרים מועדפים, קוראים מדריכי קנייה ועוברים לאמזון או לעלי אקספרס לקנייה. עיצוב לבן ושחור עם כחול חשמלי וצהוב, איור של בית בחתך, אריחי מחלקות צבעוניים ועוזר קנייה בצ׳אט שממליץ על מוצרים.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#141414,#f2efe9);--mut:light-dark(#5b5b5b,#a9a49b);--acc:#2340ff;--hi:#ffd400;--sup:light-dark(#e9edff,#161b3a);--card:light-dark(#f6f5f2,#1c1c1c);--line:light-dark(#e3e0da,#2e2e2e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Assistant,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,.logo{line-height:1.05;margin:0;font-family:'Secular One',Assistant,sans-serif;font-weight:400!important}
+a{color:inherit}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+.scroll{overflow-x:auto}.scroll a{flex:none}
+html{scroll-padding-top:72px}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--ink);color:var(--bg);position:sticky;top:0;z-index:5}
+header .w{display:flex;align-items:center;gap:20px;min-height:64px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:26px;text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo b{background:var(--hi);color:#141414;border-radius:8px;padding:0 8px}
+nav{display:flex;gap:6px;flex:1}
+nav a{text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:500;white-space:nowrap}
+nav a:hover,nav a.on{background:var(--hi);color:#141414}
+.fav-btn{background:none;border:2px solid currentColor;color:inherit;border-radius:99px;padding:8px 16px;cursor:pointer;min-height:44px;white-space:nowrap}
+@media(max-width:820px){nav{order:3;flex-basis:100%;overflow-x:auto;padding-bottom:8px}}
+</style>
+<header>
+<div class="w">
+<a class="logo" href="#"><b>בית</b>מלא</a>
+<nav class="scroll" id="nav">
+<a href="#baby">תינוקות</a><a href="#home">עיצוב הבית</a><a href="#sport">ספורט</a><a href="#tools">כלי עבודה ושיפוץ</a><a href="#hot">מחפשים עכשיו</a><a href="#guides">מדריכי קנייה</a>
+</nav>
+<button class="fav-btn" id="favBtn">המועדפים שלי (<span id="favN">0</span>)</button>
+</div>
+</header>
+
+<style>
+.hero{background:var(--acc);color:#fff}
+.hero .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center;padding-top:48px;padding-bottom:48px}
+.hero h1{font-size:clamp(34px,5.4vw,58px);font-weight:800}
+.hero h1 span{display:block}
+.hero p{font-size:19px;color:#fff;opacity:.88;max-width:34em;margin:18px 0 26px}
+.srch{display:flex;background:#fff;border:0;box-shadow:0 10px 30px rgba(0,0,30,.35);border-radius:14px;overflow:hidden}
+.srch input{flex:1;border:0;background:none;color:#141414;padding:14px 16px;font-size:17px;outline:0}
+.srch button{border:0;background:var(--hi);color:#141414;font-weight:700;padding:0 22px;cursor:pointer;min-height:52px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.chips a{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:8px 14px;text-decoration:none;font-size:14px}
+.house{width:100%;height:auto;display:block}
+@media(max-width:820px){.hero .w{grid-template-columns:1fr}.house{max-width:520px;margin:0 auto}}
+</style>
+<section class="hero">
+<div class="w">
+<div>
+<h1><span>כל מה שהבית צריך.</span><span style="color:var(--hi)">בחירה אחת נכונה.</span></h1>
+<p>בחרנו בשבילכם את המוצרים הכי שווים לתינוק, לסלון, לאימון בבית ולשיפוץ, עם הסבר קצר מה חשוב לבדוק. משם עוברים ישר לחנות עם המחיר הכי טוב.</p>
+<form class="srch" id="srchForm" role="search">
+<input id="q" type="search" placeholder="מה מחפשים? עגלה, מברגה, מנורה..." aria-label="חיפוש מוצר">
+<button>חיפוש</button>
+</form>
+<div class="chips"><a href="#baby">מוניטור לתינוק</a><a href="#tools">מברגה נטענת</a><a href="#sport">משקולות לבית</a><a href="#home">תאורה לסלון</a></div>
+</div>
+<svg class="house" style="direction:ltr" viewBox="0 0 600 470" role="img" aria-label="איור של בית בחתך עם חדר תינוק, סלון, חדר כושר וסדנה">
+<path d="M30 160 300 20 570 160Z" fill="#ffd400"/>
+<rect x="250" y="60" width="34" height="50" fill="#0b1340"/>
+<rect x="40" y="160" width="520" height="300" fill="#0b1340"/>
+<!-- living room (left top) -->
+<rect x="52" y="172" width="244" height="132" fill="#fffaf0"/>
+<rect x="72" y="200" width="56" height="40" fill="none" stroke="#0b1340" stroke-width="4"/>
+<path d="M78 234l16-18 12 12 8-8 10 14" fill="none" stroke="#ffd400" stroke-width="4"/>
+<rect x="150" y="250" width="110" height="30" rx="8" fill="#ffd400"/>
+<rect x="142" y="240" width="18" height="44" rx="6" fill="#e0b400"/><rect x="250" y="240" width="18" height="44" rx="6" fill="#e0b400"/>
+<rect x="160" y="236" width="90" height="20" rx="8" fill="#ffe45c"/>
+<line x1="280" y1="196" x2="280" y2="296" stroke="#0b1340" stroke-width="3"/><path d="M268 196h24l-6-16h-12z" fill="#ffcf4a"/>
+<text x="66" y="296" font-size="16" font-weight="700" fill="#0b1340" font-family="Assistant" font-weight="800">עיצוב הבית</text>
+<!-- baby room (right top) -->
+<rect x="304" y="172" width="244" height="132" fill="#ffe9d6"/>
+<line x1="330" y1="172" x2="330" y2="192" stroke="#0b1340" stroke-width="2"/><line x1="360" y1="172" x2="360" y2="200" stroke="#0b1340" stroke-width="2"/><line x1="390" y1="172" x2="390" y2="188" stroke="#0b1340" stroke-width="2"/>
+<circle cx="330" cy="196" r="7" fill="#ffcf4a"/><path d="M360 200l5 9h-10z" fill="#ffd400"/><circle cx="390" cy="192" r="6" fill="#7cc4ff"/>
+<rect x="400" y="226" width="124" height="60" rx="6" fill="none" stroke="#0b1340" stroke-width="4"/>
+<g stroke="#0b1340" stroke-width="3"><line x1="420" y1="226" x2="420" y2="286"/><line x1="440" y1="226" x2="440" y2="286"/><line x1="460" y1="226" x2="460" y2="286"/><line x1="480" y1="226" x2="480" y2="286"/><line x1="500" y1="226" x2="500" y2="286"/></g>
+<rect x="404" y="262" width="116" height="20" fill="#7cc4ff"/>
+<text x="318" y="296" font-size="16" font-weight="700" fill="#0b1340" font-family="Assistant" font-weight="800">תינוקות</text>
+<!-- gym (left bottom) -->
+<rect x="52" y="316" width="244" height="132" fill="#fff1c9"/>
+<rect x="70" y="414" width="150" height="14" rx="4" fill="#7cc4ff"/>
+<rect x="110" y="372" width="90" height="10" rx="4" fill="#0b1340"/>
+<rect x="96" y="356" width="16" height="42" rx="4" fill="#ffd400"/><rect x="198" y="356" width="16" height="42" rx="4" fill="#ffd400"/>
+<circle cx="258" cy="392" r="26" fill="none" stroke="#0b1340" stroke-width="5"/>
+<text x="66" y="342" font-size="16" font-weight="700" fill="#0b1340" font-family="Assistant" font-weight="800">ספורט</text>
+<!-- workshop (right bottom) -->
+<rect x="304" y="316" width="244" height="132" fill="#e8f1ff"/>
+<rect x="320" y="390" width="96" height="44" rx="4" fill="#ffd400"/><rect x="350" y="380" width="36" height="12" rx="3" fill="none" stroke="#0b1340" stroke-width="4"/>
+<path d="M440 360h56v22h-20l-4 40h-16l4-40h-20z" fill="#0b1340"/><rect x="496" y="366" width="26" height="8" fill="#9aa0a6"/>
+<g stroke="#0b1340" stroke-width="4"><line x1="532" y1="330" x2="532" y2="440"/></g>
+<text x="318" y="342" font-size="16" font-weight="700" fill="#0b1340" font-family="Assistant" font-weight="800">כלי עבודה</text>
+</svg>
+</div>
+</section>
+
+
+<style>
+.tiles{padding:40px 0 0}
+.tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.tl a{border-radius:28px;padding:22px 18px 18px;text-decoration:none;color:#141414;display:flex;flex-direction:column;gap:6px;min-height:210px;transition:transform .2s}
+.tl a:hover{transform:translateY(-4px)}
+.tl svg{width:84px;height:84px;margin-bottom:auto}
+.tl a.ph{background-size:cover;background-position:center;color:#fff;min-height:260px}
+.tl a.ph svg{background:#fff;border-radius:18px;padding:8px}
+.tl b{font-size:22px;font-weight:800;line-height:1.1}
+.tl span{font-size:14px;opacity:.75}
+@media(max-width:820px){.tl{grid-template-columns:repeat(2,minmax(0,1fr))}.tl a{min-height:170px}.tl svg{width:64px;height:64px}}
+</style>
+<section class="tiles"><div class="w"><div class="tl" id="tl"></div></div></section>
+
+<style>
+.shop{padding:48px 0 24px}
+.bar{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.bar h2{font-size:clamp(30px,4vw,44px);font-weight:800}
+.bar p{margin:8px 0 0;color:var(--mut)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{border:2px solid var(--ink);background:none;color:var(--ink);border-radius:99px;padding:8px 16px;min-height:44px;cursor:pointer;font-weight:500}
+.tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.card{background:var(--card);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:10px;position:relative}
+.thumb{height:170px;border-radius:18px;display:grid;place-items:center;margin-bottom:4px;position:relative;overflow:hidden}
+.thumb::after{content:"";position:absolute;width:160px;height:160px;border-radius:50%;background:#fff;opacity:.45;inset-inline-start:-40px;bottom:-70px}
+.thumb svg{width:92px;height:92px;position:relative;z-index:1}
+.card .cat{font-size:13px;color:var(--mut)}
+.card h3{font-size:21px;font-weight:700}
+.card p{margin:0}
+.tip{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px}
+.tip b{color:var(--acc)}
+:root[data-theme=dark] .tip b{color:var(--hi)}
+.badge.hot{background:var(--acc);color:#fff}
+.badge{align-self:start;background:var(--hi);color:#141414;font-size:13px;font-weight:700;border-radius:6px;padding:2px 8px}
+.buy{display:flex;gap:8px;margin-top:auto;padding-top:6px;flex-wrap:wrap}
+.buy a{border-radius:99px!important;flex:1;text-align:center;text-decoration:none;font-weight:700;border-radius:10px;padding:12px 10px;min-height:44px;white-space:nowrap}
+.buy .a1{background:var(--acc);color:#fff}
+.buy .a2{border:2px solid var(--ink)}
+.heart{position:absolute;top:26px;z-index:2;background:#fff!important;border-radius:50%!important;inset-inline-end:14px;width:44px;height:44px;border:0;background:none;cursor:pointer;color:var(--ink)}
+.heart svg{width:24px;height:24px}
+.heart.on{color:var(--acc)}
+.empty{padding:40px;text-align:center;color:var(--mut);background:var(--card);border-radius:16px}
+</style>
+<section class="shop" id="shop">
+<div class="w">
+<div class="bar">
+<div><h2 id="shopTitle">כל המוצרים</h2><p id="shopSub"></p></div>
+<div class="tabs" id="tabs"></div>
+</div>
+<div class="grid" id="grid"></div>
+</div>
+</section>
+
+<style>
+.guides{background:#0b1340;color:var(--bg);padding:56px 0;margin-top:40px}
+.guides h2{font-size:clamp(30px,4vw,44px);font-weight:800;margin-bottom:8px}
+.guides>.w>p{opacity:.75;margin:0 0 28px}
+.gg{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.g{border-top:4px solid var(--hi);padding-top:16px}
+.g h3{font-size:22px;margin-bottom:12px}
+.g ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.g li{padding-inline-start:26px;position:relative}
+.g li::before{content:"";position:absolute;inset-inline-start:0;top:7px;width:14px;height:8px;border-inline-start:3px solid var(--hi);border-bottom:3px solid var(--hi);transform:rotate(-45deg) scaleX(-1)}
+</style>
+<style>
+.arts{padding:20px 0 8px}
+.arts h2{font-size:clamp(30px,4vw,44px);margin-bottom:18px}
+.ag{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.ag a{background:var(--card);border-radius:24px;overflow:hidden;text-decoration:none;display:flex;flex-direction:column}
+.ag .im{height:160px;background:#0b1340 center/cover}
+.ag div.t{padding:16px 18px 20px}.ag b{font-size:20px;line-height:1.3;display:block;margin:4px 0}.ag p{margin:0;color:var(--mut);font-size:15px}
+.ag .k{font-size:13px;font-weight:700;color:var(--acc)}
+</style>
+<section class="arts" id="arts" hidden><div class="w"><div class="bar"><h2>מדריכי קנייה</h2><a href="/maamarim" style="font-weight:700">לכל המדריכים</a></div><div class="ag" id="ag"></div></div></section>
+<section class="guides" id="guides">
+<div class="w">
+<h2>לפני שקונים: 3 דברים לבדוק</h2>
+<p>מדריך קצר לכל מחלקה, כדי לא לשלם על מה שלא צריך.</p>
+<div class="gg" id="gg"></div>
+</div>
+</section>
+
+<style>
+.steps{padding:56px 0}
+.steps h2{font-size:clamp(28px,3.6vw,40px);font-weight:800;margin-bottom:24px}
+.st{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.st div{background:var(--sup);border-radius:24px;padding:20px}
+.st strong{display:block;font-size:42px;font-weight:800;color:var(--acc);line-height:1}
+.st h3{font-size:19px;margin:10px 0 6px}
+.st p{margin:0;color:var(--mut)}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;font-size:14px;color:var(--mut)}
+footer .w{display:grid;gap:8px}
+footer b{color:var(--ink)}
+</style>
+<section class="steps">
+<div class="w">
+<h2>איך קונים דרכנו</h2>
+<div class="st">
+<div><strong>1</strong><h3>בוחרים מחלקה</h3><p>תינוקות, עיצוב, ספורט או כלי עבודה, או פשוט מחפשים.</p></div>
+<div><strong>2</strong><h3>קוראים את הטיפ</h3><p>לכל מוצר כתבנו מה הכי חשוב לבדוק לפני שקונים.</p></div>
+<div><strong>3</strong><h3>עוברים לחנות</h3><p>אמזון או עלי אקספרס: משווים מחירים וקונים שם, עם משלוח לישראל.</p></div>
+</div>
+</div>
+</section>
+<footer>
+<div class="w">
+<div><b>בית מלא</b> · המלצות קנייה לבית, לתינוק, לאימון ולשיפוץ</div>
+<div>גילוי נאות: האתר משתתף בתוכניות שותפים של אמזון ועלי אקספרס. כשקונים דרך הקישורים כאן, ייתכן שנקבל עמלה קטנה, בלי שום תוספת למחיר שלכם.</div>
+<div>המחירים והזמינות נקבעים בחנויות עצמן ועשויים להשתנות. צילומי אווירה: Unsplash.</div>
+</div>
+</footer>
+
+
+<style>
+#ab{position:fixed;bottom:18px;inset-inline-start:18px;z-index:20;background:var(--hi);color:#141414;border:0;border-radius:99px;padding:14px 20px;font-weight:700;font-size:16px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.25);min-height:52px;display:flex;align-items:center;gap:8px}
+#ab i{width:10px;height:10px;border-radius:50%;background:#2340ff;display:inline-block}
+#ap{position:fixed;bottom:84px;inset-inline-start:18px;z-index:20;width:min(380px,calc(100vw - 36px));height:min(560px,calc(100vh - 120px));background:var(--bg);border:2px solid var(--ink);border-radius:20px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 16px 48px rgba(0,0,0,.3)}
+#ap.on{display:flex}
+.ah{background:var(--ink);color:var(--bg);padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+.ah b{font-size:17px}.ah small{display:block;opacity:.7;font-size:13px}
+.ah button{background:none;border:0;color:inherit;font-size:26px;cursor:pointer;width:44px;height:44px}
+#am{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:88%;padding:10px 14px;border-radius:16px;font-size:15px}
+.m.b{background:var(--card);align-self:flex-start;border-start-start-radius:4px}
+.m.u{background:var(--acc);color:#fff;align-self:flex-end;border-start-end-radius:4px}
+.rc{display:flex;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;margin-top:8px}
+.rc .ti{width:48px;height:48px;border-radius:10px;display:grid;place-items:center;flex:none}.rc .ti svg{width:34px;height:34px}
+.rc div{flex:1;font-size:14px;line-height:1.3}.rc a{font-size:13px;font-weight:700;color:var(--acc)}
+.qc{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 10px}
+.qc button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;font-size:14px;cursor:pointer;min-height:36px}
+#af{display:flex;border-top:1px solid var(--line)}
+#af input{flex:1;border:0;background:none;color:var(--ink);padding:14px;font-size:16px;outline:0}
+#af button{border:0;background:var(--acc);color:#fff;font-weight:700;padding:0 18px;cursor:pointer}
+</style>
+<button id="ab" aria-expanded="false"><i></i>העוזר האישי לקנייה</button>
+<div id="ap" role="dialog" aria-label="עוזר קנייה">
+<div class="ah"><div><b>העוזר של בית מלא</b><small>אגיד לך בדיוק מה לקנות</small></div><button id="ax" aria-label="סגירה">×</button></div>
+<div id="am"></div>
+<div class="qc" id="qc"></div>
+<form id="af"><input id="ai" placeholder="מה אתה צריך? למשל: מתנה ליולדת" aria-label="הודעה לעוזר"><button>שלח</button></form>
+</div>
+
+<script>
+{
+/* ===== הגדרות בעל האתר: הדבק כאן את קודי השותפים שלך ===== */
+const CFG={
+  amazonTag:'',      // לדוגמה: shisha-20  (מ-Amazon Associates)
+  aliParams:''       // לדוגמה: aff_fcid=...  (מ-AliExpress Portals)
+};
+
+const IMG=/*IMG*/{};
+const ART=/*ART*/[];
+const UPDATED='13.12.2026';
+const CATS={baby:'תינוקות',home:'עיצוב הבית',sport:'ספורט',tools:'כלי עבודה ושיפוץ'};
+const COL={baby:'#ffe3ec',home:'#fff3b8',sport:'#d6e0ff',tools:'#ffe08a'};
+const CDESC={baby:'עגלות, מוניטורים, בטיחות ושינה',home:'תאורה, שטיחים, צמחים ואחסון',sport:'משקולות, הליכונים והתאוששות',tools:'מברגות, מדידה, צביעה ובטיחות'};
+const ST='fill="none" stroke="#141414" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"';
+const IC={
+baby:'<svg viewBox="0 0 64 64"><path d="M10 22h34v6a16 16 0 0 1-16 16h-4A14 14 0 0 1 10 30z" fill="#2340ff"/><path d="M10 22a17 17 0 0 1 17-14v14z" fill="#141414"/><path '+ST+' d="M44 22l6-12h6M18 44l-4 8M38 44l4 8"/><circle cx="14" cy="54" r="5" fill="#fff" stroke="#141414" stroke-width="3.5"/><circle cx="42" cy="54" r="5" fill="#fff" stroke="#141414" stroke-width="3.5"/></svg>',
+home:'<svg viewBox="0 0 64 64"><path d="M18 6h28l7 18H11z" fill="#2340ff" stroke="#141414" stroke-width="3.5" stroke-linejoin="round"/><path '+ST+' d="M32 24v30"/><rect x="18" y="54" width="28" height="5" rx="2" fill="#141414"/><path d="M8 58c0-10 4-16 8-18M56 58c0-10-4-16-8-18" '+ST+'/></svg>',
+sport:'<svg viewBox="0 0 64 64"><rect x="20" y="29" width="24" height="6" rx="2" fill="#141414"/><rect x="8" y="18" width="10" height="28" rx="3" fill="#2340ff" stroke="#141414" stroke-width="3"/><rect x="46" y="18" width="10" height="28" rx="3" fill="#2340ff" stroke="#141414" stroke-width="3"/><rect x="2" y="24" width="6" height="16" rx="2" fill="#141414"/><rect x="56" y="24" width="6" height="16" rx="2" fill="#141414"/></svg>',
+tools:'<svg viewBox="0 0 64 64"><path d="M8 14h34v16H28l-4 26h-12l4-26H8z" fill="#2340ff" stroke="#141414" stroke-width="3.5" stroke-linejoin="round"/><path d="M42 18h8v8h-8z" fill="#141414"/><path '+ST+' d="M50 22h10"/><rect x="11" y="44" width="14" height="12" rx="2" fill="#141414"/></svg>'
+};
+const P=[
+{c:'baby',n:'מדיח ומייבש בקבוקים',d:'שוטף, מעקר ומייבש בקבוקים ומשאבות בלחיצה. הורים מספרים שזה המוצר שהכי חסך להם זמן.',t:'בדקו כמה בקבוקים נכנסים בסבב, ושהחלקים נכנסים למדיח.',q:'baby bottle washer sterilizer dryer',tr:1},
+{c:'baby',n:'משאבת חלב לבישה',d:'נכנסת לחזייה, בלי צינורות וכבלים. שואבים תוך כדי עבודה או נסיעה.',t:'שקטה, עם כמה רמות עוצמה, וגביע שקוף לכיוון נכון.',q:'wearable breast pump hands free',tr:1},
+{c:'baby',n:'עגלת וגון לילדים',d:'עגלה ל-2 ילדים עם גגון. מושלמת לפארק, לים ולטיולים.',t:'נסגרת שטוח, עם חגורות בטיחות ובלמים בגלגלים.',q:'stroller wagon for two kids',tr:1},
+{c:'home',n:'עץ זית מלאכותי',d:'הצמח הכי מבוקש בעיצוב עכשיו. נותן מראה ים תיכוני בלי טיפול.',t:'גובה 150 ס״מ ומעלה, ועלים שנראים טבעיים.',q:'artificial olive tree large',tr:1},
+{c:'home',n:'ראש מיטה מרופד',d:'משדרג חדר שינה שלם בהרכבה של חצי שעה.',t:'בדקו שהוא מתאים לרוחב המיטה, ושאפשר לנקות את הבד.',q:'upholstered headboard queen',tr:1},
+{c:'home',n:'שעון קיר שקט',d:'גדול ומעוצב, בלי תקתוק. מתאים לסלון ולחדר שינה.',t:'מנגנון "silent sweep" וקוטר 40 ס״מ לפחות לקיר גדול.',q:'large silent wall clock modern',tr:1},
+{c:'sport',n:'הליכון מתקפל (Walking Pad)',d:'הולכים מול המחשב או הטלוויזיה, ואחר כך מכניסים מתחת לספה.',t:'מנוע שקט, מהירות עד 6 קמ״ש לפחות ושלט.',q:'walking pad under desk treadmill foldable',tr:1},
+{c:'tools',n:'קומבו מברגה ומברגת אימפקט',d:'שני הכלים הכי שימושיים בקופסה אחת, עם שתי סוללות. מהנמכרים ביותר.',t:'עדיף ערכה עם 2 סוללות ומטען מהיר.',q:'cordless drill impact driver combo kit',tr:1},
+{c:'tools',n:'סט מברגי דיוק',d:'עשרות ביטים קטנים לטלפונים, משקפיים, צעצועים ומחשבים.',t:'ראש מגנטי וביטים מפלדת S2.',q:'precision screwdriver set magnetic',tr:1},
+{c:'tools',n:'ערכת מגן לשיפוץ',d:'משקפי מגן, אטמי אוזניים, מסכה וכפפות. עובדים בטוח.',t:'משקפיים נגד אדים ומסכה עם מסנן FFP2 לפחות.',q:'safety glasses anti fog ear protection kit',tr:1},
+{c:'baby',n:'עגלה משולבת (טרבל סיסטם)',d:'עגלה, סל קל ומושב בטיחות שמתחברים לאותה מסגרת. מלידה ועד גיל 3–4.',t:'בדקו שהיא נסגרת ביד אחת ונכנסת לתא המטען שלכם.',q:'baby stroller travel system',b:'הכי מבוקש'},
+{c:'baby',n:'מוניטור וידאו לתינוק',d:'מסך נפרד עם ראיית לילה ודיבור הדדי. לא תלוי בוויפי.',t:'מסך של 5 אינץ׳ לפחות וסוללה שמחזיקה לילה שלם.',q:'video baby monitor night vision'},
+{c:'baby',n:'כיסא בטיחות לרכב עם איזופיקס',d:'התקנה מהירה ובטוחה יותר ממושב שנקשר עם חגורה.',t:'חפשו תקן i-Size (R129) וודאו שהוא מתאים לרכב שלכם.',q:'isofix infant car seat i-size',b:'בטיחות'},
+{c:'baby',n:'מנשא ארגונומי',d:'ידיים חופשיות, והתינוק צמוד אליכם. נוח גם להליכה ארוכה.',t:'מושב רחב שתומך בברכיים (תנוחת M) וחגורת מותניים מרופדת.',q:'ergonomic baby carrier newborn'},
+{c:'baby',n:'עריסה צמודה למיטה',d:'התינוק ישן ליד ההורים אבל במיטה משלו. מצוין לחודשים הראשונים.',t:'דופן שנפתחת לצד המיטה וגובה מתכוונן.',q:'bedside bassinet sleeper'},
+{c:'baby',n:'מחמם ומעקר בקבוקים',d:'בקבוק בטמפרטורה נכונה תוך דקות, גם באמצע הלילה.',t:'מתאים לכל הגדלים, ושיהיה בו טיימר עם כיבוי אוטומטי.',q:'bottle warmer sterilizer'},
+{c:'baby',n:'משטח פעילות עם קשת',d:'צעצועים תלויים, מראה ומוזיקה. מעודד זמן בטן והתפתחות.',t:'משטח שאפשר לכבס במכונה.',q:'baby play gym activity mat'},
+{c:'baby',n:'מכונת רעש לבן',d:'עוזרת לתינוק להירדם ולהישאר ישן, גם כשיש רעש בבית.',t:'בלי הגבלת זמן, עם עוצמה מתכווננת ואור לילה עמום.',q:'white noise machine baby',b:'הכי משתלם'},
+{c:'home',n:'מנורת רצפה מעוצבת',d:'הדרך הכי מהירה לתת לסלון אווירה של מלון.',t:'נורת E27 ואור חם (2700K). עדיף עם עמעם.',q:'modern arc floor lamp',b:'הכי מבוקש'},
+{c:'home',n:'שטיח גדול לסלון',d:'מחבר את הספה, השולחן והכורסה לפינה אחת שלמה.',t:'מדדו: רגלי הספה הקדמיות צריכות לעמוד על השטיח.',q:'large living room area rug'},
+{c:'home',n:'מראת קשת גדולה',d:'מגדילה את החדר ומכפילה את האור.',t:'מסגרת מתכת דקה. עדיף עם ערכת תלייה לקיר.',q:'arched full length mirror'},
+{c:'home',n:'סט כיסויים לכריות נוי',d:'מחליפים צבעים לכל עונה בלי לקנות ספה חדשה.',t:'בחרו 2 צבעים ומרקם אחד, ורוכסן נסתר.',q:'throw pillow covers set linen',b:'הכי משתלם'},
+{c:'home',n:'פס לד חכם',d:'תאורה נסתרת מאחורי טלוויזיה, מתחת למיטה או למטבח.',t:'שליטה מהאפליקציה, ותאורה לבנה חמה לא רק צבעונית.',q:'smart led strip lights wifi'},
+{c:'home',n:'צמחים מלאכותיים איכותיים',d:'ירוק בבית בלי להשקות. נראים אמיתיים מקרוב.',t:'חפשו "real touch" ועציץ כבד שלא נופל.',q:'artificial plant real touch large'},
+{c:'home',n:'מדפים צפים',d:'מקום לספרים ולקישוטים בלי ארון. נראים נקי ומודרני.',t:'בדקו כמה משקל הם נושאים ושהברגים כלולים.',q:'floating wall shelves wood set'},
+{c:'home',n:'סלסלות אחסון קלועות',d:'מעלימות את הבלגן: צעצועים, שמיכות ומגבות.',t:'עם ידיות, ובמידה שנכנסת למדפים שלכם.',q:'woven storage baskets set'},
+{c:'sport',n:'משקולות מתכווננות',d:'סט שלם במקום 15 זוגות משקולות. חוסך מקום.',t:'שינוי משקל בסיבוב מהיר, וטווח עד 24 ק״ג לפחות.',q:'adjustable dumbbells set',b:'הכי מבוקש'},
+{c:'sport',n:'מזרן יוגה עבה',d:'לפילאטיס, מתיחות ואימון בבית. מגן על הברכיים.',t:'עובי 6–10 מ״מ ומשטח שלא מחליק.',q:'thick yoga mat non slip'},
+{c:'sport',n:'סט גומיות התנגדות',d:'חדר כושר שלם בתיק אחד. מתאים גם למתחילים.',t:'סט עם ידיות, עוגן לדלת ו-5 רמות קושי.',q:'resistance bands set handles',b:'הכי משתלם'},
+{c:'sport',n:'אופני כושר לבית',d:'אימון לב ריאה מול הטלוויזיה, בכל מזג אוויר.',t:'התנגדות מגנטית שקטה ומושב מתכוונן.',q:'magnetic exercise bike indoor'},
+{c:'sport',n:'שעון ספורט חכם',d:'מודד צעדים, דופק ושינה. מוסיף מוטיבציה.',t:'סוללה של שבוע לפחות ועמידות במים.',q:'fitness tracker smartwatch'},
+{c:'sport',n:'מוט מתח למשקוף',d:'נכנס לכל דלת בלי ברגים. מתח, בטן וגב.',t:'בדקו את רוחב המשקוף ואת המשקל המרבי.',q:'doorway pull up bar'},
+{c:'sport',n:'רולר עיסוי',d:'משחרר שרירים תפוסים אחרי אימון.',t:'רולר בינוני-קשה עם בליטות לשחרור עמוק.',q:'foam roller muscle'},
+{c:'sport',n:'אקדח עיסוי',d:'עיסוי עמוק בבית, בכמה דקות.',t:'לפחות 4 ראשים ומנוע שקט.',q:'massage gun deep tissue'},
+{c:'tools',n:'מברגה-מקדחה נטענת',d:'הכלי הראשון שכל בית צריך: ברגים, קידוח ותלייה.',t:'18V/20V מנוע ללא פחמים ושתי סוללות.',q:'cordless drill driver brushless 20v',b:'הכי מבוקש'},
+{c:'tools',n:'ארגז כלים לבית',d:'פטיש, מפתחות, מברגים וסט ביטים, הכול במקום אחד.',t:'כלים מפלדת כרום-ונדיום ומזוודה שנסגרת טוב.',q:'home tool kit set case',b:'הכי משתלם'},
+{c:'tools',n:'פלס לייזר',d:'מדפים, תמונות ואריחים ישרים בפעם הראשונה.',t:'קווים ירוקים (רואים טוב יותר) ויישור עצמי.',q:'self leveling laser level green'},
+{c:'tools',n:'מד מרחק לייזר',d:'מודד חדר שלם בשניות. מושלם לשיפוץ ולקניית ריהוט.',t:'טווח של 40 מטר לפחות וחישוב שטח.',q:'laser distance measure'},
+{c:'tools',n:'מסור אנכי (ג׳יקסו)',d:'חיתוך עץ, למינציה וגבס, כולל קווים מעוגלים.',t:'מהירות משתנה וחיבור לשואב אבק.',q:'jigsaw power tool variable speed'},
+{c:'tools',n:'סולם אלומיניום',d:'לתליית וילונות, החלפת נורות וצביעה.',t:'4–5 שלבים, משטח עליון לכלים ורגליים שלא מחליקות.',q:'aluminum step ladder 5 step'},
+{c:'tools',n:'ערכת צביעה',d:'רולרים, מברשות, מגש ונייר דבק. צובעים חדר בלי להזמין צבעי.',t:'מוט הארכה לתקרה ורולר מיקרופייבר.',q:'paint roller kit extension pole'},
+{c:'tools',n:'גלאי קורות וחשמל',d:'לפני שקודחים: מוצא חוטי חשמל, צינורות וקורות.',t:'זיהוי מתכת וחשמל חי, לא רק עץ.',q:'stud finder wall scanner ac wire'}
+];
+const G=[
+{c:'baby',h:'לתינוק',l:['בטיחות קודם: תקן אירופי או אמריקאי מסומן','משקל ונוחות, כי סוחבים את זה כל יום','קל לניקוי: בד שיורד ונכנס למכונה']},
+{c:'home',h:'לעיצוב הבית',l:['מודדים לפני שקונים, תמיד','בוחרים 2–3 צבעים לכל החדר','אור חם (2700K) עדיף על אור לבן בסלון']},
+{c:'sport',h:'לספורט בבית',l:['מתחילים ממוצר אחד שבאמת תשתמשו בו','בודקים כמה מקום זה תופס','עדיף מתכוונן: גדל איתכם']},
+{c:'tools',h:'לכלי עבודה',l:['כל הסוללות מאותה חברה, וחוסכים כסף','מנוע ללא פחמים מחזיק שנים','גלאי לפני כל קידוח בקיר']}
+];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const amz=q=>'https://www.amazon.com/s?k='+encodeURIComponent(q)+(CFG.amazonTag?'&tag='+encodeURIComponent(CFG.amazonTag):'');
+const ali=q=>'https://www.aliexpress.com/wholesale?SearchText='+encodeURIComponent(q)+(CFG.aliParams?'&'+CFG.aliParams:'');
+let fav=[];try{fav=JSON.parse(localStorage.getItem('bm-fav')||'[]')}catch(e){}
+const saveFav=()=>{try{localStorage.setItem('bm-fav',JSON.stringify(fav))}catch(e){}$('#favN').textContent=fav.length};
+let cat='all',query='',onlyFav=false;
+const heart='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="currentColor"/></svg>';
+
+function render(){
+  const list=P.filter(p=>(cat==='all'||(cat==='hot'?p.tr:p.c===cat))&&(!onlyFav||fav.includes(p.q))&&(!query||(p.n+p.d+p.t+CATS[p.c]).includes(query))).sort((a,b)=>(b.tr||0)-(a.tr||0));
+  $('#shopTitle').textContent=onlyFav?'המועדפים שלי':query?'תוצאות עבור "'+query+'"':cat==='all'?'כל המוצרים':cat==='hot'?'מה מחפשים עכשיו':CATS[cat];
+  $('#shopSub').textContent=list.length+' בחירות · עודכן '+UPDATED;
+  $('#tabs').innerHTML=[['all','הכול'],['hot','מחפשים עכשיו'],...Object.entries(CATS)].map(([k,v])=>'<button data-c="'+k+'" class="'+(k===cat&&!onlyFav?'on':'')+'">'+v+'</button>').join('');
+  $('#grid').innerHTML=list.length?list.map(p=>'<article class="card">'+
+    '<button class="heart'+(fav.includes(p.q)?' on':'')+'" data-f="'+esc(p.q)+'" aria-label="שמירה למועדפים">'+heart+'</button>'+
+    '<div class="thumb" style="background:'+COL[p.c]+'">'+IC[p.c]+'</div><span class="cat">'+CATS[p.c]+'</span><h3>'+esc(p.n)+'</h3>'+(p.tr?'<span class="badge hot">מחפשים עכשיו</span>':p.b?'<span class="badge">'+p.b+'</span>':'')+
+    '<p>'+esc(p.d)+'</p><div class="tip"><b>מה לבדוק:</b> '+esc(p.t)+'</div>'+
+    '<div class="buy"><a class="a1" href="'+amz(p.q)+'" target="_blank" rel="nofollow sponsored noopener">לאמזון</a><a class="a2" href="'+ali(p.q)+'" target="_blank" rel="nofollow sponsored noopener">לעלי אקספרס</a></div></article>').join('')
+    :'<div class="empty">לא מצאנו. נסו מילה אחרת, או חזרו ל<a href="#" data-reset>כל המוצרים</a>.</div>';
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cat));
+}
+$('#tl').innerHTML=Object.keys(CATS).map(k=>'<a href="#'+k+'" class="'+(IMG[k]?'ph':'')+'" style="background-color:'+COL[k]+(IMG[k]?';background-image:linear-gradient(180deg,rgba(11,19,64,.05),rgba(11,19,64,.82)),url('+encodeURI(IMG[k].src)+')':'')+'">'+IC[k]+'<b>'+CATS[k]+'</b><span>'+CDESC[k]+' · '+P.filter(p=>p.c===k).length+' מוצרים</span></a>').join('');
+if(ART.length){$('#arts').hidden=false;$('#ag').innerHTML=ART.slice(0,6).map(a=>'<a href="/maamar/'+encodeURIComponent(a.slug)+'"><div class="im" style="background-image:url('+(IMG[a.cat]?encodeURI(IMG[a.cat].src):'')+')"></div><div class="t"><span class="k">'+esc(CATS[a.cat]||'')+'</span><b>'+esc(a.title)+'</b><p>'+esc(a.desc)+'</p></div></a>').join('');const n=document.createElement('a');n.href='/maamarim';n.textContent='מאמרים';$('#nav').appendChild(n);}
+$('#gg').innerHTML=G.map(g=>'<div class="g"><h3>'+g.h+'</h3><ul>'+g.l.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>').join('');
+
+function route(){
+  const h=location.hash.slice(1);
+  if(CATS[h]||h==='hot'){cat=h;onlyFav=false;query='';$('#q').value='';render();$('#shop').scrollIntoView();}
+  else if(h===''){cat='all';render();}
+}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;onlyFav=false;cat=b.dataset.c;history.replaceState(null,'',cat==='all'?location.pathname:'#'+cat);render();});
+$('#grid').addEventListener('click',e=>{
+  const h=e.target.closest('.heart');
+  if(h){const k=h.dataset.f;fav=fav.includes(k)?fav.filter(x=>x!==k):[...fav,k];saveFav();render();}
+  if(e.target.matches('[data-reset]')){e.preventDefault();cat='all';query='';onlyFav=false;$('#q').value='';render();}
+});
+$('#srchForm').addEventListener('submit',e=>{e.preventDefault();query=$('#q').value.trim();cat='all';onlyFav=false;render();$('#shop').scrollIntoView();});
+$('#q').addEventListener('input',e=>{query=e.target.value.trim();render();});
+$('#favBtn').addEventListener('click',()=>{onlyFav=!onlyFav;cat='all';render();$('#shop').scrollIntoView();});
+
+const KW={baby:['תינוק','תינוקת','בייבי','לידה','יולדת','הריון','עגלה','ילד','ילדים','פעוט','שינה','בקבוק','הנקה'],home:['בית','סלון','עיצוב','חדר','שינה','מנורה','תאורה','שטיח','קיר','צמח','אחסון','מראה','דירה','מעוצב'],sport:['ספורט','כושר','אימון','משקולות','ריצה','הליכה','שריר','גב','יוגה','להוריד','משקל','דופק','עיסוי'],tools:['שיפוץ','כלי','כלים','עבודה','קידוח','מברגה','לקדוח','לתלות','צבע','לצבוע','מדף','בורג','ברגים','מדידה','חשמל','תיקון']};
+const am=$('#am');
+const say=(h,who)=>{const d=document.createElement('div');d.className='m '+(who||'b');if(who==='u')d.textContent=h;else d.innerHTML=h;am.appendChild(d);am.scrollTop=am.scrollHeight;};
+const rc=p=>'<div class="rc"><span class="ti" style="background:'+COL[p.c]+'">'+IC[p.c]+'</span><div><b>'+esc(p.n)+'</b><br>'+esc(p.t)+'<br><a href="'+amz(p.q)+'" target="_blank" rel="nofollow sponsored noopener">לראות מחירים באמזון ←</a></div></div>';
+const chips=a=>{$('#qc').innerHTML=a.map(x=>'<button type="button">'+x+'</button>').join('');};
+function answer(t){
+  const w=t.replace(/[?.,!]/g,' ').split(/\s+/).filter(x=>x.length>1);
+  let cs={};for(const k in KW)cs[k]=KW[k].filter(x=>t.includes(x)).length;
+  const gift=/מתנ/.test(t),cheap=/זול|משתלם|תקציב|קטן/.test(t);
+  let sc=P.map(p=>{const tx=p.n+' '+p.d+' '+p.t;let s=w.filter(x=>tx.includes(x)).length*3+(cs[p.c]||0)*2;if(gift&&p.tr)s+=1;if(cheap&&p.b==='הכי משתלם')s+=3;return[s,p];}).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]);
+  if(!sc.length){say('לא בטוח שהבנתי. ספר לי למי זה (תינוק, הבית, ספורט, שיפוץ) ולמה אתה צריך את זה, ואמצא לך את הדבר הנכון.');chips(['לתינוק','לעיצוב הבית','לאימון בבית','לשיפוץ']);return;}
+  say((gift?'רעיונות מצוינים למתנה:':'הנה מה שהכי מתאים לך:')+sc.map(rc).join(''));
+  const c=sc[0].c;chips(['עוד ב'+CATS[c],'משהו יותר משתלם','מה מחפשים עכשיו','מדריך קנייה ל'+CATS[c]]);
+}
+const AI_ON=/^https?:$/.test(location.protocol)&&!/claude|anthropic|usercontent|localhost|127\.0\.0\.1/.test(location.hostname);
+let hist=[];
+async function ai(t){
+  hist.push({role:'user',content:t});
+  const r=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:hist.slice(-8),catalog:P.map(p=>({q:p.q,n:p.n,c:CATS[p.c],t:p.t,tr:p.tr?1:0}))})});
+  if(!r.ok)throw new Error('ai '+r.status);
+  const j=await r.json();
+  hist.push({role:'assistant',content:String(j.raw||j.reply||'')});
+  const picks=(j.picks||[]).map(q=>P.find(p=>p.q===q)).filter(Boolean).slice(0,3);
+  say(esc(j.reply||'').replace(/\n/g,'<br>')+picks.map(rc).join(''));
+  if(picks[0])chips(['עוד ב'+CATS[picks[0].c],'משהו יותר משתלם','מה מחפשים עכשיו']);
+}
+function handle(t){
+  t=t.trim();if(!t)return;say(t,'u');
+  if(AI_ON){
+    const w=document.createElement('div');w.className='m b';w.textContent='חושב...';am.appendChild(w);am.scrollTop=am.scrollHeight;
+    ai(t).then(()=>w.remove()).catch(()=>{w.remove();hist.pop();local(t);});
+    return;
+  }
+  local(t);
+}
+function local(t){
+  setTimeout(()=>{
+    if(/מחפשים עכשיו|טרנד|חדש/.test(t)){say('הכי מבוקש השבוע:'+P.filter(p=>p.tr).slice(0,4).map(rc).join(''));chips(['לתינוק','לעיצוב הבית','לאימון בבית','לשיפוץ']);return;}
+    if(/מדריך/.test(t)){const g=G.find(g=>t.includes(CATS[g.c]))||G[0];say('<b>לפני שקונים '+g.h+':</b><br>• '+g.l.join('<br>• '));return;}
+    const m=t.match(/^עוד ב(.+)$/);if(m){const k=Object.keys(CATS).find(k=>CATS[k]===m[1]);if(k){say('עוד ב'+CATS[k]+':'+P.filter(p=>p.c===k).slice(3,6).map(rc).join(''));return;}}
+    answer(t);
+  },350);
+}
+let opened=false;
+$('#ab').addEventListener('click',()=>{const o=$('#ap').classList.toggle('on');$('#ab').setAttribute('aria-expanded',o);if(o&&!opened){opened=true;say('שלום! אני העוזר של בית מלא. תגיד לי מה אתה צריך, למי ובערך לאיזה מטרה, ואמליץ לך בדיוק מה לקנות.');chips(['מתנה ליולדת','להתחיל להתאמן בבית','לשפץ ולצבוע חדר','לעצב את הסלון','מה מחפשים עכשיו']);}if(o)$('#ai').focus();});
+$('#ax').addEventListener('click',()=>{$('#ap').classList.remove('on');$('#ab').setAttribute('aria-expanded',false);});
+$('#qc').addEventListener('click',e=>{const b=e.target.closest('button');if(b)handle(b.textContent);});
+$('#af').addEventListener('submit',e=>{e.preventDefault();handle($('#ai').value);$('#ai').value='';});
+addEventListener('hashchange',route);
+saveFav();route();
+}
+</script>
+</body>
+</html>
