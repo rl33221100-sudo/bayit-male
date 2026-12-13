@@ -104,7 +104,7 @@ nav a:hover,nav a.on{background:var(--acc);opacity:1}
 .cr{background:var(--bg);border-radius:24px;padding:18px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr);gap:18px;align-items:center}
 .cr h3{font-size:21px}.cr p{margin:4px 0 0;color:var(--mut)}
 .cr .n{display:grid;gap:4px}.cr .rk{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;font-weight:900;margin-inline-end:8px}
-.sc{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+.sc{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
 .sc a{display:grid;gap:2px;text-decoration:none;border:2px solid var(--line);border-radius:16px;padding:10px 12px;font-size:14px}
 .sc a b{font-size:16px}.sc a span{color:var(--acc);font-weight:800}
 .sc a:hover{border-color:var(--acc)}
@@ -363,6 +363,7 @@ nav a{opacity:1;color:var(--mut)}nav a:hover,nav a.on{background:var(--card);col
 .sc a{border:1px solid var(--line)}.sc a span{color:var(--acc)}
 #ab{background:var(--ink);color:var(--bg);font-weight:600}#ab i{background:var(--acc)}
 #ap{border:1px solid var(--line)}.ah{background:var(--ink);color:var(--bg)}.m.u{background:var(--acc)}
+select[data-lang]:empty{display:none}
 #cmpBar{background:var(--ink);color:var(--bg)}#cmpGo{background:var(--acc)}
 #regView{background:var(--card);color:var(--ink)}.rgi{border:1px solid var(--line)}.rgi button{background:var(--ink);color:var(--bg)}.rgi a{color:var(--acc)}
 .ag a{border-radius:24px}
@@ -560,7 +561,7 @@ $('#grid').addEventListener('click',e=>{
 $('#grid').addEventListener('change',e=>{const c=e.target.closest('[data-c]');if(!c||c.tagName!=='INPUT')return;const q=c.dataset.c;
   if(c.checked){cmp=[...cmp.filter(x=>x!==q),q].slice(-2);}else cmp=cmp.filter(x=>x!==q);
   document.querySelectorAll('#grid input[data-c]').forEach(i=>i.checked=cmp.includes(i.dataset.c));cmpUI();});
-$('#srchForm').addEventListener('submit',e=>{e.preventDefault();query=$('#q').value.trim();cat='all';onlyFav=false;render();if(!AI_ON)$('#shop').scrollIntoView();});
+$('#srchForm').addEventListener('submit',e=>{e.preventDefault();query=$('#q').value.trim();cat='all';onlyFav=false;render();});
 $('#q').addEventListener('input',e=>{query=e.target.value.trim();render();});
 $('#favBtn').addEventListener('click',()=>{onlyFav=!onlyFav;cat='all';render();$('#shop').scrollIntoView();});
 
@@ -577,7 +578,22 @@ function toEn(t){clearTimeout(enT);enT=setTimeout(async()=>{
 /* ===== חיפוש AI לכל דבר, בכל חנות ===== */
 const EBAY={US:'com',IL:'com',GB:'co.uk',DE:'de',FR:'fr',IT:'it',ES:'es',CA:'ca',AU:'com.au',NL:'nl',PL:'pl',BE:'befr.ebay.be'};
 const ebay=q=>{const d=EBAY[mkt]||'com';const host=d.includes('.ebay.')?d:'www.ebay.'+d;return 'https://'+host+'/sch/i.html?_nkw='+encodeURIComponent(q)+(CFG.ebayCamp&&host==='www.ebay.com'?'&mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid='+encodeURIComponent(CFG.ebayCamp)+'&toolid=10001&mkevt=1':'');};
-const stores=q=>[['Amazon',amz(q)],['eBay',ebay(q)],['AliExpress',ali(q)],...(mkt==='US'?[['Walmart','https://www.walmart.com/search?q='+encodeURIComponent(q)]]:[])];
+const E=encodeURIComponent;
+const LOCAL={
+ IL:[['זאפ','https://www.zap.co.il/search.aspx?keyword=']],
+ US:[['Walmart','https://www.walmart.com/search?q='],['Target','https://www.target.com/s?searchTerm='],['Best Buy','https://www.bestbuy.com/site/searchpage.jsp?st='],['Newegg','https://www.newegg.com/p/pl?d=']],
+ GB:[['Argos','https://www.argos.co.uk/search/','/'],['Currys','https://www.currys.co.uk/search?q=']],
+ DE:[['Otto','https://www.otto.de/suche/','/']],
+ CA:[['Walmart','https://www.walmart.ca/search?q=']]
+};
+const GSH={IL:'iw',US:'en',GB:'en',CA:'en',AU:'en',DE:'de',FR:'fr',IT:'it',ES:'es',NL:'nl',JP:'ja',BR:'pt-BR',MX:'es',IN:'en',AE:'ar',SA:'ar',TR:'tr',PL:'pl',SE:'sv',BE:'nl',SG:'en',EG:'ar'};
+const stores=q=>[
+ ['Amazon',amz(q)],['eBay',ebay(q)],['AliExpress',ali(q)],
+ ...(LOCAL[mkt]||[]).map(([n,u,end])=>[n,u+E(q)+(end||'')]),
+ ['Temu','https://www.temu.com/search_result.html?search_key='+E(q)],
+ ['Etsy','https://www.etsy.com/search?q='+E(q)],
+ ['כל החנויות (Google)','https://www.google.com/search?tbm=shop&gl='+mkt.toLowerCase()+'&hl='+(GSH[mkt]||'en')+'&q='+E(q)]
+];
 const stBtns=q=>'<div class="st" data-notr>'+stores(q).map(([n,u])=>'<a href="'+esc(u)+'" target="_blank" rel="nofollow sponsored noopener">'+n+'</a>').join('')+'</div>';
 const safeUrl=u=>/^https?:\/\//i.test(String(u||''))?String(u):'';
 function supCard(x){return '<a class="fs" href="'+esc(safeUrl(x.u)||('/c/'+encodeURIComponent(x.cid)))+'" target="_blank" rel="nofollow sponsored noopener ugc" data-tra="'+esc(x.lang||'')+'">'+(safeUrl(x.i)?'<img src="'+esc(x.i)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">':'')+'<div><b>'+esc(x.n)+'</b><small>'+esc(x.store)+(x.p?' · '+esc(x.p):'')+'</small></div></a>';}
@@ -587,23 +603,29 @@ async function runFind(q){
   $('#fTitle').textContent='תוצאות עבור "'+q+'"';$('#fIntro').textContent='';
   $('#fRes').innerHTML='<div class="fc">'+load('ה-AI מחפש בשבילכם בכל החנויות...')+'</div>';$('#fSup').hidden=true;
   sec.scrollIntoView({behavior:'smooth'});
-  try{const j=await post('/api/find',{q});if(my!==findSeq)return;
+  const localFind=()=>{const m=P.filter(p=>(p.n+' '+p.d).includes(q)).slice(0,4);return {intro:'השוואה בין כל החנויות במדינה שבחרתם.',items:[{name:q,why:'בדקו את המחיר בכל אחת מהחנויות, ובחרו את הזול ביותר.',check:'',query:q},...m.map(p=>({name:p.n,why:p.d,check:p.t,query:p.q}))],local:[]};};
+  try{const j=AI_ON?await post('/api/find',{q}):localFind();if(my!==findSeq)return;
+    showFind(q,j);
+  }catch(_){if(my!==findSeq)return;showFind(q,localFind());}
+}
+function showFind(q,j){
+  {
     $('#fIntro').textContent=j.intro||'';
     const items=j.items||[];$('#fRes').className=items.length?'cmp':'fg';
     $('#fRes').innerHTML=items.length?'<div class="fh"><span>'+items.length+' התאמות · השוואה ב-'+stores('x').length+' רשתות · '+esc((MKT.find(m=>m[0]===mkt)||MKT[0])[1])+'</span><span>המחיר הסופי נקבע בחנות</span></div>'+items.map((it,n)=>'<div class="cr"><div class="n"><h3><span class="rk">'+(n+1)+'</span>'+esc(it.name)+'</h3><p>'+esc(it.why)+'</p>'+(it.check?'<div class="tip"><b>מה לבדוק:</b> '+esc(it.check)+'</div>':'')+'</div><div class="sc">'+stores(it.query||q).map(([sn,u])=>'<a href="'+esc(u)+'" target="_blank" rel="nofollow sponsored noopener"><b data-notr>'+sn+'</b><span>לבדיקת מחיר ←</span></a>').join('')+'</div></div>').join(''):'<div class="fc">לא מצאתי. נסו לנסח אחרת.'+stBtns(q)+'</div>';
     if((j.local||[]).length){$('#fSup').hidden=false;$('#fSupL').innerHTML=j.local.map(supCard).join('');}
-  }catch(_){if(my!==findSeq)return;$('#fRes').innerHTML='<div class="fc"><h3>'+esc(q)+'</h3><p>חפשו ישירות בחנויות:</p>'+stBtns(q)+'</div>';}
+  }
 }
-$('#srchForm').addEventListener('submit',()=>{const q=$('#q').value.trim();if(q&&AI_ON)runFind(q);});
+$('#srchForm').addEventListener('submit',()=>{const q=$('#q').value.trim();if(q)runFind(q);});
 if(SUP.length){$('#stores').hidden=false;$('#storesL').innerHTML=SUP.map(c=>'<a href="/c/'+encodeURIComponent(c.id)+'" data-tra="'+esc(c.lang||'')+'">'+(safeUrl(c.img)?'<div class="im" style="background-image:url(&quot;'+esc(c.img)+'&quot;)"></div>':'<div class="im"></div>')+'<div class="t"><span class="kk">'+esc(c.country||'')+'</span><b>'+esc(c.store)+'</b><p>'+esc(c.intro||'')+'</p></div></a>').join('');}
 
 /* ===== מחלקות וחיפושים פופולריים ===== */
 const DEPS=[['אלקטרוניקה','טלוויזיות, רמקולים, מצלמות','#e6ddff'],['טלפונים','סמארטפונים ואביזרים','#ffe3ec'],['מחשבים','ניידים, מסכים, מקלדות','#d9f0ff'],['גיימינג','קונסולות ואביזרים','#e2ffe8'],['מוצרי חשמל','שואבים, מכונות קפה, מטבח','#fff3c4'],['אופנה','בגדים, נעליים, תיקים','#ffe0d6'],['טיפוח ויופי','שיער, עור, איפור','#ffe3f6'],['בריאות','ויטמינים ומכשירי מדידה','#e4fff8'],['תינוקות','עגלות, בטיחות ושינה','#ffe3ec'],['צעצועים','לכל גיל','#fff3c4'],['בית ועיצוב','תאורה, שטיחים, אחסון','#f1e6f5'],['כלי עבודה','מברגות, מדידה, שיפוץ','#ffe0b8'],['ספורט','כושר, ריצה, אופניים','#e6ddff'],['רכב','אביזרים ומצלמות דרך','#d9f0ff'],['חיות מחמד','מזון, צעצועים, מיטות','#e2ffe8'],['גינה','כלים, השקיה, ריהוט','#e4fff8'],['משרד','כיסאות, שולחנות, ציוד','#ffe0d6'],['טיולים','מזוודות, ציוד שטח','#fff3c4']];
 $('#dg').innerHTML=DEPS.map(([n,d,c])=>'<button type="button" data-q="'+esc(n)+'" style="background:'+c+'">'+esc(n)+'<small>'+esc(d)+'</small></button>').join('');
-$('#dg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q='המוצרים הכי מומלצים בקטגוריה: '+b.dataset.q;$('#q').value=b.dataset.q;if(AI_ON)runFind(q);else{query=b.dataset.q;render();$('#shop').scrollIntoView();}});
+$('#dg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q='המוצרים הכי מומלצים בקטגוריה: '+b.dataset.q;$('#q').value=b.dataset.q;runFind(AI_ON?q:b.dataset.q);});
 const POP=['אייפון','שואב אבק רובוטי','נעלי ריצה','מכונת קפה','אוזניות אלחוטיות','מזוודה','שעון חכם','טאבלט לילדים'];
 $('#pop').innerHTML=POP.map(x=>'<button type="button">'+esc(x)+'</button>').join('');
-$('#pop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#q').value=b.textContent;if(AI_ON)runFind(b.textContent);else{query=b.textContent;render();$('#shop').scrollIntoView();}});
+$('#pop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#q').value=b.textContent;runFind(b.textContent);});
 $('#stN').textContent=stores('x').length+(SUP.length?'+':'');
 $('#mkt').addEventListener('change',()=>{$('#stN').textContent=stores('x').length+(SUP.length?'+':'');});
 /* ===== השוואה ===== */
