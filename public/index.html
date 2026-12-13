@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>בית מלא</title>
 <meta name="claude:search" content="חנות המלצות בעברית לתינוקות, עיצוב הבית, ספורט וכלי עבודה, עם קישורי שותפים לאמזון ועלי אקספרס. יש בה סורק חדרים עם AI, רשימות קניות חכמות, רשימת מתנות לשמחות שמשתפים בוואטסאפ, השוואת מוצרים ועוזר קנייה בצ׳אט. עיצוב שזיף וורוד-פטל עם צילומים גדולים, אריחי בנטו ושורות גלילה כמו בנטפליקס.">
+<script>window.__GEO=/*GEO2*/'';</script>
+<script src="/tr.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -19,6 +21,7 @@ a{color:inherit}button,input,select{font:inherit}
 html{scroll-padding-top:76px}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .sec{padding:64px 0 0}.sec>.w>h2,.sh2{font-size:clamp(30px,4.4vw,48px);margin-bottom:22px}
+html.trw body{opacity:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -36,8 +39,9 @@ nav a:hover,nav a.on{background:var(--acc);opacity:1}
 @media(max-width:900px){nav{order:3;flex-basis:100%;padding-bottom:8px}}
 </style>
 <header><div class="w">
-<a class="logo" href="/"><b>בית</b>מלא</a>
-<nav class="scroll" id="nav"><a href="#baby">תינוקות</a><a href="#home">עיצוב הבית</a><a href="#sport">ספורט</a><a href="#tools">כלי עבודה</a><a href="#hot">מחפשים עכשיו</a><a href="#kelim">כלים חכמים</a><a href="#gift">רשימת מתנות</a></nav>
+<a class="logo" href="/" data-logo><b>בית</b>מלא</a>
+<nav class="scroll" id="nav"><a href="#baby">תינוקות</a><a href="#home">עיצוב הבית</a><a href="#sport">ספורט</a><a href="#tools">כלי עבודה</a><a href="#hot">מחפשים עכשיו</a><a href="#kelim">כלים חכמים</a><a href="#gift">רשימת מתנות</a><a href="/suppliers">למוכרים: קטלוג חינם</a></nav>
+<select data-lang class="hb" aria-label="שפה" style="background:var(--plum)"></select>
 <select id="mkt" class="hb" aria-label="מדינה לקנייה" style="background:var(--plum)"></select>
 <button class="hb" id="favBtn">המועדפים (<span id="favN">0</span>)</button>
 </div></header>
@@ -45,7 +49,7 @@ nav a:hover,nav a.on{background:var(--acc);opacity:1}
 <style>
 #regView{background:var(--acc);color:#fff;padding:40px 0}
 #regView[hidden]{display:none}
-#regView h1{font-size:clamp(32px,5vw,56px)}
+
 #regView p{margin:10px 0 22px;font-size:19px;opacity:.92}
 .rgl{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
 .rgi{background:#fff;color:#1d0f22;border-radius:22px;padding:14px;display:flex;gap:12px;align-items:center}
@@ -59,7 +63,7 @@ nav a:hover,nav a.on{background:var(--acc);opacity:1}
 .ico svg{width:38px;height:38px}
 </style>
 <section id="regView" hidden><div class="w">
-<h1 id="regT">רשימת מתנות</h1>
+<h2 id="regT" style="font-size:clamp(32px,5vw,56px)">רשימת מתנות</h2>
 <p id="regS">בחרו מתנה ולחצו "אני קונה את זה", כדי שלא יהיו כפילויות.</p>
 <div class="rgl" id="regL"></div>
 </div></section>
@@ -87,9 +91,9 @@ nav a:hover,nav a.on{background:var(--acc);opacity:1}
 </style>
 <section class="hero" id="hero"><div class="w">
 <div>
-<h1><span>כל מה שהבית צריך.</span><span>בחירה אחת נכונה.</span></h1>
-<p>המוצרים הכי שווים לתינוק, לסלון, לאימון ולשיפוץ, עם הסבר קצר מה לבדוק. ועם כלים חכמים שלא תמצאו בשום חנות אחרת.</p>
-<form class="srch" id="srchForm" role="search"><input id="q" type="search" placeholder="מה מחפשים? עגלה, מברגה, מנורה..." aria-label="חיפוש מוצר"><button>חיפוש</button></form>
+<h1><span>כל מוצר. מכל חנות.</span><span>בכל מדינה בעולם.</span></h1>
+<p>כתבו מה אתם מחפשים, בכל שפה. ה-AI ימצא, ישווה וימליץ, ויראה לכם איפה לקנות: אמזון, eBay, עלי אקספרס וחנויות מכל העולם.</p>
+<form class="srch" id="srchForm" role="search"><input id="q" type="search" placeholder="חפשו כל דבר: אוזניות לריצה, מתנה לאבא, כיסא משרדי..." aria-label="חיפוש מוצר"><button>חיפוש</button></form>
 <div class="chips"><a href="#kelim">צלמו חדר וקבלו שדרוג</a><a href="#gift">רשימת מתנות ללידה</a><a href="#hot">מה מחפשים עכשיו</a></div>
 </div>
 <div id="heroArt">
@@ -107,6 +111,27 @@ nav a:hover,nav a.on{background:var(--acc);opacity:1}
 </div>
 </div></section>
 
+
+<style>
+#find{background:var(--sup);padding:44px 0}
+#find[hidden]{display:none}
+#find h2{font-size:clamp(28px,3.8vw,42px)}
+#fIntro{margin:8px 0 20px;color:var(--mut);font-size:18px}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.fc{background:var(--bg);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.fc h3{font-size:21px}.fc p{margin:0}
+.st{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:8px}
+.st a{border-radius:99px;padding:9px 14px;font-weight:800;text-decoration:none;font-size:14px;border:2px solid var(--ink)}
+.st a:first-child{background:var(--acc);border-color:var(--acc);color:#fff}
+.fs{display:flex;gap:12px;align-items:center;background:var(--bg);border-radius:20px;padding:12px}
+.fs img{width:72px;height:72px;object-fit:cover;border-radius:14px;background:var(--card);flex:none}
+.fs div{flex:1}.fs b{display:block}.fs small{color:var(--mut)}
+</style>
+<section id="find" hidden><div class="w">
+<h2 id="fTitle">תוצאות חיפוש AI</h2><p id="fIntro"></p>
+<div class="fg" id="fRes"></div>
+<div id="fSup" hidden><h3 style="font-size:24px;margin:28px 0 12px">מחנויות שמוכרות ב-Findly</h3><div class="fg" id="fSupL"></div></div>
+</div></section>
 <style>
 .tl{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:16px}
 .tl a{border-radius:32px;padding:22px;text-decoration:none;color:#1d0f22;display:flex;flex-direction:column;gap:6px;min-height:220px;transition:transform .2s;background-size:cover;background-position:center}
@@ -244,6 +269,8 @@ nav a:hover,nav a.on{background:var(--acc);opacity:1}
 </style>
 <section class="sec" id="arts" hidden><div class="w"><div class="bar"><h2 class="sh2" style="margin:0">מדריכי קנייה</h2><a href="/maamarim" style="font-weight:800;color:var(--acc)">לכל המדריכים ←</a></div><div class="ag" id="ag"></div></div></section>
 
+
+<section class="sec" id="stores" hidden><div class="w"><div class="bar"><h2 class="sh2" style="margin:0">חנויות מכל העולם</h2><a href="/suppliers" style="font-weight:800;color:var(--acc)">יש לך חנות? קטלוג בחינם ←</a></div><div class="ag" id="storesL"></div></div></section>
 <style>
 .guides{background:var(--plum);color:#fff;padding:60px 0;margin-top:64px}
 .gg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
@@ -260,7 +287,7 @@ footer{padding:30px 0 90px;font-size:14px;color:var(--mut)}footer .w{display:gri
 <footer><div class="w">
 <div><b>בית מלא</b> · המלצות קנייה לבית, לתינוק, לאימון ולשיפוץ</div>
 <div>גילוי נאות: האתר משתתף בתוכניות שותפים של אמזון ועלי אקספרס. קנייה דרך הקישורים עשויה לזכות אותנו בעמלה קטנה, בלי שום תוספת למחיר שלכם. המחירים והזמינות נקבעים בחנויות עצמן.</div>
-<div>צילומי אווירה: Unsplash.</div>
+<div><a href="/suppliers">יש לך חנות? קבלו קטלוג אוטומטי בחינם</a> · צילומי אווירה: Unsplash.</div>
 </div></footer>
 
 <style>
@@ -299,7 +326,8 @@ footer{padding:30px 0 90px;font-size:14px;color:var(--mut)}footer .w{display:gri
 const CFG={
   amazonTag:'',
   aliParams:'',
-  tags:/*TAGS*/{}
+  tags:/*TAGS*/{},
+  ebayCamp:/*EBAY*/''
 };
 const GEO=/*GEO*/'';
 const MKT=[['IL','ישראל (משלוח מאמזון ארה״ב)','com'],['US','ארצות הברית','com'],['GB','בריטניה','co.uk'],['CA','קנדה','ca'],['AU','אוסטרליה','com.au'],['DE','גרמניה','de'],['FR','צרפת','fr'],['IT','איטליה','it'],['ES','ספרד','es'],['NL','הולנד','nl'],['BE','בלגיה','com.be'],['SE','שוודיה','se'],['PL','פולין','pl'],['TR','טורקיה','com.tr'],['AE','איחוד האמירויות','ae'],['SA','ערב הסעודית','sa'],['EG','מצרים','eg'],['IN','הודו','in'],['JP','יפן','co.jp'],['SG','סינגפור','sg'],['BR','ברזיל','com.br'],['MX','מקסיקו','com.mx']];
@@ -307,6 +335,7 @@ const GEOMAP={AT:'DE',CH:'DE',NZ:'AU',IE:'GB'};
 const IMG=/*IMG*/{};
 const ART=/*ART*/[];
 const REG=/*REG*/null;
+const SUP=/*SUP*/[];
 const UPDATED='13.12.2026';
 const CATS={baby:'תינוקות',home:'עיצוב הבית',sport:'ספורט',tools:'כלי עבודה ושיפוץ'};
 const COL={baby:'#ffe3ec',home:'#fff3c4',sport:'#e6ddff',tools:'#ffe0b8'};
@@ -418,7 +447,7 @@ const ali=q=>'https://www.aliexpress.com/wholesale?SearchText='+encodeURICompone
 const byQ=q=>P.find(p=>p.q===q);
 const AI_ON=/^https?:$/.test(location.protocol)&&!/claude|anthropic|usercontent|localhost|127\.0\.0\.1/.test(location.hostname);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const post=async(u,b)=>{const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw new Error(r.status);return r.json();};
+const post=async(u,b)=>{const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...b,lang:window.LANG||'he',country:mkt})});if(!r.ok)throw new Error(r.status);return r.json();};
 const ico=c=>'<span class="ico" style="background:'+COL[c]+'">'+IC[c]+'</span>';
 const photo=(c,i)=>{const a=[IMG[c],IMG[c+'2']].filter(Boolean);return a.length?a[i%a.length].src:'';};
 const rcw=(p,why)=>'<div class="rc">'+ico(p.c)+'<div><b>'+esc(p.n)+'</b><br>'+esc(why||p.t)+'<br><a href="'+amz(p.q)+'" target="_blank" rel="nofollow sponsored noopener">לראות מחירים באמזון ←</a></div></div>';
@@ -487,7 +516,7 @@ $('#grid').addEventListener('click',e=>{
 $('#grid').addEventListener('change',e=>{const c=e.target.closest('[data-c]');if(!c||c.tagName!=='INPUT')return;const q=c.dataset.c;
   if(c.checked){cmp=[...cmp.filter(x=>x!==q),q].slice(-2);}else cmp=cmp.filter(x=>x!==q);
   document.querySelectorAll('#grid input[data-c]').forEach(i=>i.checked=cmp.includes(i.dataset.c));cmpUI();});
-$('#srchForm').addEventListener('submit',e=>{e.preventDefault();query=$('#q').value.trim();cat='all';onlyFav=false;render();$('#shop').scrollIntoView();});
+$('#srchForm').addEventListener('submit',e=>{e.preventDefault();query=$('#q').value.trim();cat='all';onlyFav=false;render();if(!AI_ON)$('#shop').scrollIntoView();});
 $('#q').addEventListener('input',e=>{query=e.target.value.trim();render();});
 $('#favBtn').addEventListener('click',()=>{onlyFav=!onlyFav;cat='all';render();$('#shop').scrollIntoView();});
 
@@ -500,6 +529,28 @@ function toEn(t){clearTimeout(enT);enT=setTimeout(async()=>{
   try{const j=await post('/api/q2en',{q:t});if(j.en){enCache[t]=j.en;set(j.en);}}catch(_){}
 },600);}
 
+
+/* ===== חיפוש AI לכל דבר, בכל חנות ===== */
+const EBAY={US:'com',IL:'com',GB:'co.uk',DE:'de',FR:'fr',IT:'it',ES:'es',CA:'ca',AU:'com.au',NL:'nl',PL:'pl',BE:'befr.ebay.be'};
+const ebay=q=>{const d=EBAY[mkt]||'com';const host=d.includes('.ebay.')?d:'www.ebay.'+d;return 'https://'+host+'/sch/i.html?_nkw='+encodeURIComponent(q)+(CFG.ebayCamp&&host==='www.ebay.com'?'&mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid='+encodeURIComponent(CFG.ebayCamp)+'&toolid=10001&mkevt=1':'');};
+const stores=q=>[['Amazon',amz(q)],['eBay',ebay(q)],['AliExpress',ali(q)],...(mkt==='US'?[['Walmart','https://www.walmart.com/search?q='+encodeURIComponent(q)]]:[])];
+const stBtns=q=>'<div class="st" data-notr>'+stores(q).map(([n,u])=>'<a href="'+esc(u)+'" target="_blank" rel="nofollow sponsored noopener">'+n+'</a>').join('')+'</div>';
+const safeUrl=u=>/^https?:\/\//i.test(String(u||''))?String(u):'';
+function supCard(x){return '<a class="fs" href="'+esc(safeUrl(x.u)||('/c/'+encodeURIComponent(x.cid)))+'" target="_blank" rel="nofollow sponsored noopener ugc" data-tra="'+esc(x.lang||'')+'">'+(safeUrl(x.i)?'<img src="'+esc(x.i)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">':'')+'<div><b>'+esc(x.n)+'</b><small>'+esc(x.store)+(x.p?' · '+esc(x.p):'')+'</small></div></a>';}
+let findSeq=0;
+async function runFind(q){
+  const sec=$('#find');sec.hidden=false;const my=++findSeq;
+  $('#fTitle').textContent='תוצאות עבור "'+q+'"';$('#fIntro').textContent='';
+  $('#fRes').innerHTML='<div class="fc">'+load('ה-AI מחפש בשבילכם בכל החנויות...')+'</div>';$('#fSup').hidden=true;
+  sec.scrollIntoView({behavior:'smooth'});
+  try{const j=await post('/api/find',{q});if(my!==findSeq)return;
+    $('#fIntro').textContent=j.intro||'';
+    $('#fRes').innerHTML=(j.items||[]).map(it=>'<div class="fc"><h3>'+esc(it.name)+'</h3><p>'+esc(it.why)+'</p>'+(it.check?'<div class="tip"><b>מה לבדוק:</b> '+esc(it.check)+'</div>':'')+stBtns(it.query||q)+'</div>').join('')||'<div class="fc">לא מצאתי. נסו לנסח אחרת.'+stBtns(q)+'</div>';
+    if((j.local||[]).length){$('#fSup').hidden=false;$('#fSupL').innerHTML=j.local.map(supCard).join('');}
+  }catch(_){if(my!==findSeq)return;$('#fRes').innerHTML='<div class="fc"><h3>'+esc(q)+'</h3><p>חפשו ישירות בחנויות:</p>'+stBtns(q)+'</div>';}
+}
+$('#srchForm').addEventListener('submit',()=>{const q=$('#q').value.trim();if(q&&AI_ON)runFind(q);});
+if(SUP.length){$('#stores').hidden=false;$('#storesL').innerHTML=SUP.map(c=>'<a href="/c/'+encodeURIComponent(c.id)+'" data-tra="'+esc(c.lang||'')+'">'+(safeUrl(c.img)?'<div class="im" style="background-image:url(&quot;'+esc(c.img)+'&quot;)"></div>':'<div class="im"></div>')+'<div class="t"><span class="kk">'+esc(c.country||'')+'</span><b>'+esc(c.store)+'</b><p>'+esc(c.intro||'')+'</p></div></a>').join('');}
 /* ===== השוואה ===== */
 function cmpUI(){const b=$('#cmpBar');b.hidden=!cmp.length;$('#cmpTxt').textContent=cmp.length===2?'2 מוצרים נבחרו':'בחרו עוד מוצר אחד';$('#cmpGo').disabled=cmp.length<2;}
 $('#cmpX').addEventListener('click',()=>{cmp=[];render();cmpUI();});

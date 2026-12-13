@@ -25,15 +25,23 @@ export default {
     if (p === "/api/list" && req.method === "POST") return smartList(req, env);
     if (p === "/api/compare" && req.method === "POST") return compare(req, env);
     if (p === "/api/q2en" && req.method === "POST") return q2en(req, env);
+    if (p === "/api/tr" && req.method === "POST") return translate(req, env);
+    if (p === "/api/find" && req.method === "POST") return find(req, env);
+    if (p === "/api/sup/create" && req.method === "POST") return supCreate(req, env);
+    if (p === "/api/admin/list" && req.method === "POST") return admin(req, env, "list");
+    if (p === "/api/admin/act" && req.method === "POST") return admin(req, env, "act");
+    if (p === "/suppliers") return suppliersPage(url);
+    if (p === "/admin") return adminPage(url);
     if (p === "/api/reg/create" && req.method === "POST") return regCreate(req, env);
     let m;
     if ((m = p.match(/^\/api\/reg\/([a-z0-9]{6,12})$/)) && req.method === "GET") return regDO(env, "get", { id: m[1] });
     if ((m = p.match(/^\/api\/reg\/([a-z0-9]{6,12})\/take$/)) && req.method === "POST") return regTake(req, env, m[1]);
     if ((m = p.match(/^\/r\/([a-z0-9]{6,12})$/))) return home(req, env, url, m[1]);
+    if ((m = p.match(/^\/c\/([a-z0-9]{6,12})$/))) return catalogPage(env, url, m[1]);
     if (p === "/" || p === "/index.html") return home(req, env, url);
     if (p === "/maamarim") return list(url);
     if (p.startsWith("/maamar/")) return article(decodeURIComponent(p.slice(8)), env, url);
-    if (p === "/sitemap.xml") return sitemap(url);
+    if (p === "/sitemap.xml") return sitemap(url, env);
     if (p === "/robots.txt") return new Response(`User-agent: *\nAllow: /\nSitemap: ${url.origin}/sitemap.xml\n`, { headers: { "content-type": "text/plain" } });
     return env.ASSETS.fetch(req);
   }
@@ -49,6 +57,9 @@ async function home(req, env, url, reg = null) {
        .replace("/*ART*/[]", JSON.stringify(art))
        .replace("/*REG*/null", JSON.stringify(reg))
        .replace("/*TAGS*/{}", JSON.stringify(tags(env)))
+       .replace("/*EBAY*/''", JSON.stringify(String(env.EBAY_CAMPID || "").replace(/[^0-9]/g, "")))
+       .replace("/*GEO2*/''", JSON.stringify(String(req.cf?.country || "").slice(0, 2)))
+       .replace("/*SUP*/[]", JSON.stringify(await supShowcase(env)).replace(/</g, "\\u003c"))
        .replace("/*GEO*/''", JSON.stringify(String(req.cf?.country || "").slice(0, 2)))
        .replace("</head>", `<link rel="canonical" href="${url.origin}/">\n<meta name="description" content="המלצות קנייה בעברית למוצרי תינוקות, עיצוב הבית, ספורט וכלי עבודה לשיפוץ, עם מדריכי קנייה ועוזר אישי.">\n<meta property="og:title" content="בית מלא – כל מה שהבית צריך">\n<meta property="og:image" content="${esc(IMAGES.home.src)}">\n</head>`);
   if (reg) h = h.replace("</head>", '<meta name="robots" content="noindex">\n</head>');
@@ -59,6 +70,7 @@ let TAGS_JSON = "{}";
 function shell(title, desc, url, body, extraHead = "") {
   return `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} | בית מלא</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(url)}">
+<script>window.__GEO="";</script><script src="/tr.js"></script><style>html.trw body{opacity:0}</style>
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">${extraHead}
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -86,7 +98,7 @@ ul.l{padding-inline-start:22px}ul.l li{margin:6px 0}
 .grid .im{height:190px;background:#24082c center/cover}.grid div.t{padding:16px 18px 20px}.grid b{font-size:21px;line-height:1.3;display:block;margin:6px 0}.grid p{margin:0;color:var(--mut);font-size:16px}
 footer{border-top:1px solid #8883;padding:24px 20px;text-align:center;font-size:14px;color:var(--mut)}
 </style></head><body>
-<header><div><a class="logo" href="/"><b>בית</b> מלא</a><nav><a href="/#baby">תינוקות</a><a href="/#home">עיצוב הבית</a><a href="/#sport">ספורט</a><a href="/#tools">כלי עבודה</a><a href="/#kelim">כלים חכמים</a><a href="/#gift">רשימת מתנות</a><a href="/maamarim">מדריכים</a></nav></div></header>
+<header><div><a class="logo" href="/" data-logo><b>בית</b> מלא</a><nav><a href="/#baby">תינוקות</a><a href="/#home">עיצוב הבית</a><a href="/#sport">ספורט</a><a href="/#tools">כלי עבודה</a><a href="/#kelim">כלים חכמים</a><a href="/#gift">רשימת מתנות</a><a href="/maamarim">מדריכים</a><a href="/suppliers">למוכרים</a></nav><select data-lang aria-label="שפה" style="margin-inline-start:auto;background:var(--plum);color:#fff;border:2px solid rgba(255,255,255,.5);border-radius:99px;padding:6px 10px"></select></div></header>
 ${body}
 <script>{try{const m=JSON.parse(localStorage.getItem("bm-mkt")||"null");const D={IL:"com",US:"com",GB:"co.uk",CA:"ca",AU:"com.au",DE:"de",FR:"fr",IT:"it",ES:"es",NL:"nl",BE:"com.be",SE:"se",PL:"pl",TR:"com.tr",AE:"ae",SA:"sa",EG:"eg",IN:"in",JP:"co.jp",SG:"sg",BR:"com.br",MX:"com.mx"};const d=D[m];const T=${TAGS_JSON.replace(/</g, "\\u003c")};if(d&&d!=="com")for(const a of document.querySelectorAll('a[href^="https://www.amazon.com/s"]')){const u=new URL(a.href);const k=u.searchParams.get("k");a.href="https://www.amazon."+d+"/s?k="+encodeURIComponent(k)+(T[d]?"&tag="+encodeURIComponent(T[d]):"");}}catch(e){}}</script>
 <footer>גילוי נאות: האתר משתתף בתוכניות שותפים של אמזון ועלי אקספרס. קנייה דרך הקישורים עשויה לזכות אותנו בעמלה, בלי תוספת למחיר שלכם.</footer>
@@ -115,8 +127,9 @@ function list(url) {
   return html(shell("מדריכי קנייה", "מדריכי קנייה בעברית לתינוק, לעיצוב הבית, לספורט ולשיפוץ.", url.origin + "/maamarim", body));
 }
 
-function sitemap(url) {
-  const u = [["/", "2026-12-13"], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date])];
+async function sitemap(url, env) {
+  const cats = (await supShowcase(env, 500)).map(c => ["/c/" + c.id, new Date(c.created || Date.now()).toISOString().slice(0, 10)]);
+  const u = [["/", "2026-12-13"], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date]), ["/suppliers", "2026-12-13"], ...cats];
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${u.map(([p, d]) => `<url><loc>${url.origin}${encodeURI(p)}</loc><lastmod>${d}</lastmod></url>`).join("\n")}\n</urlset>`, { headers: { "content-type": "application/xml" } });
 }
 
@@ -141,7 +154,7 @@ async function chat(req, env) {
   while (messages.length && messages[0].role !== "user") messages.shift();
   if (!messages.length || messages.at(-1).role !== "user") return json({ error: "no message" }, 400);
 
-  const system = `אתה העוזר לקנייה של "בית מלא", אתר המלצות בעברית למוצרי תינוקות, עיצוב הבית, ספורט וכלי עבודה לשיפוץ.
+  const system = langLine(body.lang) + `אתה העוזר לקנייה של "בית מלא", אתר המלצות בעברית למוצרי תינוקות, עיצוב הבית, ספורט וכלי עבודה לשיפוץ.
 תפקידך: להבין מה הלקוח צריך (למי, למה, תקציב, מקום) ולהמליץ על 1–3 מוצרים מתוך הקטלוג בלבד.
 כללים:
 - ענה בעברית פשוטה וחמה, 2–4 משפטים. אם חסר פרט חשוב, שאל שאלה אחת קצרה.
@@ -200,7 +213,7 @@ async function room(req, env) {
   if (body instanceof Response) return body;
   const m = String(body.image || "").match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
   if (!m || m[2].length > 2_000_000) return json({ error: "bad image" }, 400);
-  const system = `אתה מעצב פנים ומומחה קניות של "בית מלא". הלקוח שלח תמונה של חדר בבית.
+  const system = langLine(body.lang) + `אתה מעצב פנים ומומחה קניות של "בית מלא". הלקוח שלח תמונה של חדר בבית.
 החזר JSON בלבד, בלי טקסט נוסף, במבנה:
 {"room":"איזה חדר זה, 2-4 מילים","vibe":"משפט קצר ומחמיא על מה שכבר טוב בחדר","ideas":["3 רעיונות שדרוג קצרים ומעשיים"],"picks":[{"q":"מזהה מהקטלוג","why":"למה זה מתאים לחדר הזה, משפט אחד"}]}
 כללים: עברית פשוטה. 2-4 מוצרים, רק מזהים שמופיעים בקטלוג. בלי מחירים, מותגים או הבטחות. אם התמונה אינה חדר או חלל בבית, החזר {"room":"","vibe":"","ideas":[],"picks":[]}. אל תתאר אנשים שמופיעים בתמונה.
@@ -220,7 +233,7 @@ async function smartList(req, env) {
   if (body instanceof Response) return body;
   const goal = cut(body.goal, 200).trim();
   if (!goal) return json({ error: "no goal" }, 400);
-  const system = `אתה מומחה קניות של "בית מלא". הלקוח מתאר מטרה (למשל לידה ראשונה, דירה חדשה, חדר כושר בבית).
+  const system = langLine(body.lang) + `אתה מומחה קניות של "בית מלא". הלקוח מתאר מטרה (למשל לידה ראשונה, דירה חדשה, חדר כושר בבית).
 בנה לו רשימת קניות מסודרת מתוך הקטלוג בלבד. החזר JSON בלבד:
 {"title":"כותרת קצרה לרשימה","items":[{"q":"מזהה מהקטלוג","why":"למה צריך את זה, עד 10 מילים"}],"tip":"טיפ אחד חשוב, משפט אחד"}
 4-10 פריטים, מסודרים מהחשוב ביותר. רק מזהים מהקטלוג. בלי מחירים ומותגים. עברית פשוטה.
@@ -237,7 +250,7 @@ async function compare(req, env) {
   const body = await guard(req, env);
   if (body instanceof Response) return body;
   const f = x => `${cut(x?.n, 80)} (${cut(x?.c, 30)}): ${cut(x?.d, 200)} | מה לבדוק: ${cut(x?.t, 160)}`;
-  const system = `אתה מומחה קניות של "בית מלא". השווה בין שני סוגי מוצרים לקונה ישראלי, בעברית פשוטה.
+  const system = langLine(body.lang) + `אתה מומחה קניות של "בית מלא". השווה בין שני סוגי מוצרים לקונה ישראלי, בעברית פשוטה.
 החזר JSON בלבד: {"diff":["2-4 הבדלים עיקריים, משפט קצר כל אחד"],"a_for":"למי מתאים המוצר הראשון, משפט אחד","b_for":"למי מתאים המוצר השני, משפט אחד","verdict":"המלצה קצרה איך להחליט"}
 בלי מחירים, מותגים, דירוגים או עובדות שאינך בטוח בהן.`;
   try {
@@ -278,6 +291,7 @@ export class Registry {
       await s.put("l:" + id, { title: b.title, name: b.name, occasion: b.occasion, key, created: Date.now(), items: b.items.map(q => ({ q, t: 0 })) });
       return json({ id, key });
     }
+    if (["tget", "tput", "screate", "sget", "slist", "sact", "ssearch"].includes(op)) return this.more(op, b);
     const L = await s.get("l:" + b.id);
     if (!L) return json({ error: "not found" }, 404);
     if (op === "get") return json({ title: L.title, name: L.name, occasion: L.occasion, items: L.items.map(i => ({ q: i.q, t: !!i.t })) });
@@ -288,6 +302,46 @@ export class Registry {
       it.t = Date.now();
       await s.put("l:" + b.id, L);
       return json({ ok: true });
+    }
+    return json({ error: "bad op" }, 400);
+  }
+  async more(op, b) {
+    const s = this.ctx.storage;
+    if (op === "tget") { const keys = (b.keys || []).slice(0, 128); const m = await s.get(keys); return json(Object.fromEntries(m)); }
+    if (op === "tput") { const e = Object.entries(b.map || {}).slice(0, 128); if (e.length) await s.put(Object.fromEntries(e)); return json({ ok: true }); }
+    if (op === "screate") {
+      let id; do { id = rid(8); } while (await s.get("s:" + id));
+      const key = rid(20);
+      await s.put("s:" + id, { ...b.cat, id, key, approved: false, created: Date.now() });
+      return json({ id, key });
+    }
+    if (op === "sget") { const c = await s.get("s:" + b.id); return c ? json(c) : json({ error: "not found" }, 404); }
+    if (op === "slist") {
+      const out = [];
+      for (const [, c] of await s.list({ prefix: "s:", limit: 2000 })) if (b.all || c.approved) out.push(c);
+      out.sort((x, y) => y.created - x.created);
+      return json(out.slice(0, b.limit || 50));
+    }
+    if (op === "sact") {
+      const c = await s.get("s:" + b.id);
+      if (!c) return json({ error: "not found" }, 404);
+      if (b.act === "approve") { c.approved = true; await s.put("s:" + b.id, c); }
+      else if (b.act === "hide") { c.approved = false; await s.put("s:" + b.id, c); }
+      else if (b.act === "delete") await s.delete("s:" + b.id);
+      return json({ ok: true });
+    }
+    if (op === "ssearch") {
+      const words = (b.words || []).map(w => String(w).toLowerCase()).filter(w => w.length > 1).slice(0, 8);
+      const hits = [];
+      for (const [, c] of await s.list({ prefix: "s:", limit: 2000 })) {
+        if (!c.approved) continue;
+        for (const it of c.items || []) {
+          const t = (it.n + " " + (it.d || "")).toLowerCase();
+          const sc = words.filter(w => t.includes(w)).length;
+          if (sc) hits.push([sc, { n: it.n, p: it.p, u: it.u, i: it.i, store: c.store, cid: c.id, lang: c.lang }]);
+        }
+      }
+      return json(hits.sort((a, b) => b[0] - a[0]).slice(0, 8).map(h => h[1]));
     }
     return json({ error: "bad op" }, 400);
   }
@@ -314,4 +368,146 @@ async function q2en(req, env) {
     const t = await claude(env, { max_tokens: 40, system: "Translate the Hebrew shopping search into a short English Amazon search query (2-6 words). Reply with the query only, no quotes.", messages: [{ role: "user", content: q }] });
     return json({ en: cut(t.split("\n")[0].replace(/["']/g, ""), 80) });
   } catch (e) { return json({ en: "" }); }
+}
+
+// ===== שפות =====
+const LN = { en: "English", es: "Spanish", fr: "French", de: "German", it: "Italian", pt: "Portuguese", ru: "Russian", ar: "Arabic", tr: "Turkish", nl: "Dutch", pl: "Polish", uk: "Ukrainian", hi: "Hindi", ja: "Japanese", ko: "Korean", zh: "Chinese (Simplified)" };
+const langLine = l => (l && LN[l]) ? `IMPORTANT: Write every text meant for the shopper in ${LN[l]}, including product names. Keep the JSON keys and the PICKS line exactly as specified.\n` : "";
+const doJSON = async (env, op, data) => (await regStub(env).fetch("https://reg/" + op, { method: "POST", body: JSON.stringify(data) })).json();
+async function sha(t) { const h = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(t)); return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 24); }
+
+// ===== תרגום אוטומטי של האתר (נשמר לתמיד) =====
+const trHits = new Map();
+async function translate(req, env) {
+  const ip = req.headers.get("cf-connecting-ip") || "x", now = Date.now();
+  const l = (trHits.get(ip) || []).filter(t => now - t < WINDOW); l.push(now); trHits.set(ip, l);
+  if (l.length > 80) return json({ error: "rate" }, 429);
+  let b; try { b = await req.json(); } catch { return json({ error: "bad json" }, 400); }
+  const lang = String(b.lang || "");
+  if (!LN[lang]) return json({ error: "lang" }, 400);
+  const items = [...new Set((Array.isArray(b.items) ? b.items : []).map(x => cut(x, 400).trim()).filter(Boolean))].slice(0, 150);
+  const keys = await Promise.all(items.map(t => sha(t).then(h => "t:" + lang + ":" + h)));
+  const map = {}, miss = [];
+  for (let i = 0; i < items.length; i += 128) {
+    const got = await doJSON(env, "tget", { keys: keys.slice(i, i + 128) });
+    items.slice(i, i + 128).forEach((t, j) => { const v = got[keys[i + j]]; if (v != null) map[t] = v; else miss.push(i + j); });
+  }
+  if (miss.length && env.ANTHROPIC_API_KEY) {
+    for (let i = 0; i < miss.length; i += 60) {
+      const part = miss.slice(i, i + 60);
+      try {
+        const t = await claude(env, { max_tokens: 6000, system: `Translate each string in the JSON array into ${LN[lang]}. These are UI texts and product texts of an online shopping site. The brand "בית מלא" must become "Findly". Keep numbers, symbols, URLs, emoji and brand names. Keep it short and natural. Reply with a JSON array of the same length and order, nothing else.`, messages: [{ role: "user", content: JSON.stringify(part.map(k => items[k])) }] });
+        const arr = JSON.parse(t.slice(t.indexOf("["), t.lastIndexOf("]") + 1));
+        if (Array.isArray(arr) && arr.length === part.length) {
+          const put = {};
+          part.forEach((k, j) => { const v = cut(arr[j], 800); map[items[k]] = v; put[keys[k]] = v; });
+          await doJSON(env, "tput", { map: put });
+        }
+      } catch (e) {}
+    }
+  }
+  return json({ map });
+}
+
+// ===== חיפוש AI לכל מוצר =====
+async function find(req, env) {
+  const body = await guard(req, env);
+  if (body instanceof Response) return body;
+  const q = cut(body.q, 120).trim();
+  if (!q) return json({ error: "no q" }, 400);
+  const country = cut(body.country, 2).replace(/[^A-Z]/g, "") || "US";
+  const words = q.toLowerCase().split(/\s+/);
+  const localP = doJSON(env, "ssearch", { words }).catch(() => []);
+  const system = langLine(body.lang || "he") + `You are the shopping expert of Findly, a global AI shopping search. The shopper (country: ${country}) searches for something.
+Return JSON only: {"intro":"one helpful sentence","items":[{"name":"specific product type (you may use a well-known product category or model family)","why":"who it fits, one sentence","check":"what to check before buying, one sentence","query":"short English search query for online stores"}]}
+3-6 items, ordered from best fit. No prices, ratings, reviews or facts you are not sure of. If the language is not specified above, write in Hebrew.`;
+  try {
+    const [t, local] = await Promise.all([claude(env, { system, messages: [{ role: "user", content: q }] }), localP]);
+    const j = pickJSON(t);
+    return json({ intro: cut(j.intro, 300), items: (j.items || []).slice(0, 6).map(x => ({ name: cut(x.name, 100), why: cut(x.why, 240), check: cut(x.check, 240), query: cut(x.query, 100) })), local });
+  } catch (e) { return json({ error: String(e.message || e) }, 502); }
+}
+
+// ===== פורטל ספקים: קטלוג אוטומטי =====
+const okUrl = u => { try { const x = new URL(String(u)); return /^https?:$/.test(x.protocol) ? x.href.slice(0, 500) : ""; } catch { return ""; } };
+async function supShowcase(env, limit = 8) {
+  try { return (await doJSON(env, "slist", { limit })).map(c => ({ id: c.id, store: c.store, intro: c.intro || c.desc, country: c.country, lang: c.lang, img: (c.items || []).find(i => i.i)?.i || "", created: c.created })); }
+  catch { return []; }
+}
+async function supCreate(req, env) {
+  if (limited(req.headers.get("cf-connecting-ip") || "x")) return json({ error: "rate" }, 429);
+  let b; try { b = await req.json(); } catch { return json({ error: "bad json" }, 400); }
+  const items = (Array.isArray(b.items) ? b.items : []).slice(0, 100).map(x => ({ n: cut(x.n, 120).trim(), p: cut(x.p, 30).trim(), u: okUrl(x.u), i: okUrl(x.i), d: cut(x.d, 300).trim() })).filter(x => x.n && x.u);
+  const cat = { store: cut(b.store, 80).trim(), site: okUrl(b.site), country: cut(b.country, 2).replace(/[^A-Z]/g, ""), email: cut(b.email, 120).trim(), desc: cut(b.desc, 500).trim(), items };
+  if (!cat.store || !cat.site || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cat.email)) return json({ error: "missing" }, 400);
+  if (!items.length) return json({ error: "no items" }, 400);
+  if (env.ANTHROPIC_API_KEY) {
+    try {
+      const t = await claude(env, { max_tokens: 400, system: `You write a short catalog intro for an online store listed on Findly. Return JSON only: {"lang":"ISO 639-1 code of the store's own text","intro":"2 short inviting sentences about the store, in the store's language, based only on the given info"}`, messages: [{ role: "user", content: JSON.stringify({ store: cat.store, desc: cat.desc, products: items.slice(0, 15).map(i => i.n) }) }] });
+      const j = pickJSON(t); cat.lang = cut(j.lang, 5).replace(/[^a-z-]/g, ""); cat.intro = cut(j.intro, 400);
+    } catch {}
+  }
+  return json(await doJSON(env, "screate", { cat }));
+}
+async function admin(req, env, act) {
+  let b; try { b = await req.json(); } catch { return json({ error: "bad json" }, 400); }
+  if (!env.ADMIN_KEY || b.key !== env.ADMIN_KEY) return json({ error: "denied" }, 403);
+  if (act === "list") return json((await doJSON(env, "slist", { all: true, limit: 200 })).map(c => ({ id: c.id, store: c.store, site: c.site, email: c.email, country: c.country, approved: c.approved, n: (c.items || []).length, created: c.created })));
+  if (!["approve", "hide", "delete"].includes(b.act)) return json({ error: "bad act" }, 400);
+  return json(await doJSON(env, "sact", { id: cut(b.id, 12), act: b.act }));
+}
+async function catalogPage(env, url, id) {
+  let c; try { c = await doJSON(env, "sget", { id }); } catch {}
+  if (!c || c.error) return html(shell("לא נמצא", "", url.href, `<main><h1>הקטלוג לא נמצא</h1></main>`), 404);
+  const L = esc(c.lang || "");
+  const body = `<section class="hero"><div><span class="tag">${esc(c.country || "")}</span><h1 data-tra="${L}">${esc(c.store)}</h1><p data-tra="${L}">${esc(c.intro || c.desc || "")}</p><p><a href="${esc(c.site)}" target="_blank" rel="nofollow noopener ugc" style="color:#fff;font-weight:700">לאתר החנות ←</a></p></div></section>
+${c.approved ? "" : `<div style="background:#ffd166;color:#1d0f22;text-align:center;padding:10px;font-weight:700">הקטלוג ממתין לאישור, ועדיין לא מופיע בחיפוש.</div>`}
+<div class="grid">${(c.items || []).map(i => `<a href="${esc(i.u)}" target="_blank" rel="nofollow sponsored noopener ugc"><div class="im"${i.i ? ` style="background-image:url('${esc(i.i)}')"` : ""}></div><div class="t"><b data-tra="${L}">${esc(i.n)}</b>${i.d ? `<p data-tra="${L}">${esc(i.d)}</p>` : ""}${i.p ? `<p style="font-weight:800;color:var(--ink)">${esc(i.p)}</p>` : ""}<span class="tag" style="margin-top:8px">לקנייה בחנות</span></div></a>`).join("")}</div>`;
+  return html(shell(c.store, cut(c.intro || c.desc, 160), url.origin + "/c/" + id, body, c.approved ? "" : '<meta name="robots" content="noindex">'));
+}
+function suppliersPage(url) {
+  const opts = [["IL","ישראל"],["US","ארה״ב"],["GB","בריטניה"],["CA","קנדה"],["AU","אוסטרליה"],["DE","גרמניה"],["FR","צרפת"],["IT","איטליה"],["ES","ספרד"],["NL","הולנד"],["IN","הודו"],["AE","איחוד האמירויות"],["JP","יפן"],["CN","סין"],["BR","ברזיל"],["MX","מקסיקו"],["OT","אחר"]].map(([v, n]) => `<option value="${v}">${n}</option>`).join("");
+  const body = `<section class="hero"><div><span class="tag">חינם</span><h1>יש לך חנות? קבל קטלוג אוטומטי, בכל השפות</h1><p>מעלים את המוצרים פעם אחת. ה-AI בונה לכם עמוד קטלוג יפה, מתרגם אותו לכל שפה, ומכניס את המוצרים לחיפוש ולהשוואת המחירים של Findly. הקונים עוברים ישר לחנות שלכם.</p></div></section>
+<main style="max-width:860px">
+<h2>איך זה עובד</h2><ul class="l"><li>ממלאים פרטי חנות ומוצרים (אפשר להדביק רשימה).</li><li>מקבלים מיד קישור לקטלוג שלכם.</li><li>אחרי אישור קצר, המוצרים מופיעים בחיפוש לקונים מכל העולם.</li></ul>
+<form id="sf" style="display:grid;gap:12px;margin-top:24px">
+<input name="store" required maxlength="80" placeholder="שם החנות" aria-label="שם החנות">
+<input name="site" required type="url" placeholder="כתובת האתר (https://...)" aria-label="כתובת האתר">
+<input name="email" required type="email" placeholder="אימייל ליצירת קשר (לא יוצג באתר)" aria-label="אימייל">
+<select name="country" aria-label="מדינה">${opts}</select>
+<textarea name="desc" maxlength="500" rows="3" placeholder="כמה מילים על החנות" aria-label="תיאור החנות"></textarea>
+<label style="font-weight:700">המוצרים: שורה לכל מוצר, בפורמט<br><code data-notr>שם המוצר | מחיר | קישור למוצר | קישור לתמונה</code></label>
+<textarea name="items" required rows="8" placeholder="כיסא משרדי ארגונומי | 899 ₪ | https://shop.example/chair | https://shop.example/chair.jpg" aria-label="רשימת מוצרים" data-notr></textarea>
+<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" required> אני מאשר/ת שאני בעל/ת החנות או מורשה מטעמה, ושהמידע נכון.</label>
+<button class="cta-b" style="background:var(--acc);color:#fff;border:0;border-radius:99px;padding:14px 22px;font-weight:800;cursor:pointer">צרו לי קטלוג</button>
+</form>
+<div id="so" aria-live="polite" style="margin-top:20px"></div>
+</main>
+<style>#sf input,#sf select,#sf textarea{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid #8885;background:var(--card);color:var(--ink)}</style>
+<script>{
+const f=document.getElementById('sf'),o=document.getElementById('so');
+const e=t=>String(t).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+f.addEventListener('submit',async ev=>{ev.preventDefault();const d=new FormData(f);
+const items=String(d.get('items')).split(/\\n/).map(l=>l.split(/\\s*[|\\t]\\s*/)).filter(a=>a[0]&&a[0].trim()).map(a=>a.length===3?{n:a[0],u:a[1],i:a[2]}:{n:a[0],p:a[1]||'',u:a[2]||'',i:a[3]||''});
+o.textContent='יוצר את הקטלוג...';
+try{const r=await fetch('/api/sup/create',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({store:d.get('store'),site:d.get('site'),email:d.get('email'),country:d.get('country'),desc:d.get('desc'),items})});
+const j=await r.json();if(!r.ok)throw new Error(j.error);
+const link=location.origin+'/c/'+j.id;
+o.innerHTML='<div class="cta"><b style="font-size:22px">הקטלוג שלכם מוכן!</b><br><a href="'+e(link)+'">'+e(link)+'</a><br>הוא יופיע בחיפוש אחרי אישור. שמרו את קוד הניהול: <code data-notr>'+e(j.key)+'</code></div>';
+}catch(err){o.textContent=err.message==='no items'?'לא מצאתי מוצרים תקינים. בדקו שלכל מוצר יש קישור שמתחיל ב-https.':'משהו חסר או לא תקין. בדקו את השדות ונסו שוב.';}});
+}</script>`;
+  return html(shell("קטלוג חינם לחנויות", "חנויות מכל העולם מקבלות קטלוג אוטומטי בכל השפות, ונכנסות לחיפוש והשוואת המחירים של Findly.", url.origin + "/suppliers", body));
+}
+function adminPage(url) {
+  const body = `<main><h1>ניהול קטלוגים</h1><form id="af" style="display:flex;gap:8px;margin:20px 0"><input id="k" type="password" placeholder="ADMIN_KEY" style="flex:1;padding:12px;border-radius:12px" data-notr><button style="padding:12px 18px;border-radius:99px;border:0;background:var(--acc);color:#fff;font-weight:800">כניסה</button></form><div id="al"></div></main>
+<script>{
+const e=t=>String(t??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const api=async(u,b)=>{const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...b,key:document.getElementById('k').value})});return r.json();};
+async function load(){const l=await api('/api/admin/list',{});const al=document.getElementById('al');
+if(!Array.isArray(l)){al.textContent='אין גישה. בדקו את ADMIN_KEY בהגדרות Cloudflare.';return;}
+al.innerHTML=l.map(c=>'<div style="background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px"><b>'+e(c.store)+'</b> · '+e(c.country)+' · '+c.n+' מוצרים · '+(c.approved?'מאושר':'ממתין')+'<br><a href="/c/'+e(c.id)+'" target="_blank">צפייה</a> · <a href="'+e(c.site)+'" target="_blank" rel="noopener">האתר</a> · '+e(c.email)+'<br><button data-a="approve" data-i="'+e(c.id)+'">אישור</button> <button data-a="hide" data-i="'+e(c.id)+'">הסתרה</button> <button data-a="delete" data-i="'+e(c.id)+'">מחיקה</button></div>').join('')||'אין קטלוגים עדיין.';}
+document.getElementById('af').addEventListener('submit',ev=>{ev.preventDefault();load();});
+document.getElementById('al').addEventListener('click',async ev=>{const b=ev.target.closest('button[data-a]');if(!b)return;if(b.dataset.a==='delete'&&!document.getElementById('al').dataset.ok){document.getElementById('al').dataset.ok=1;b.textContent='לחצו שוב למחיקה';return;}await api('/api/admin/act',{id:b.dataset.i,act:b.dataset.a});load();});
+}</script>`;
+  return html(shell("ניהול", "", url.origin + "/admin", body, '<meta name="robots" content="noindex">'));
 }
