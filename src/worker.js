@@ -17,12 +17,14 @@ const sorted = () => [...ARTICLES].sort((a, b) => b.date.localeCompare(a.date));
 
 export default {
   async fetch(req, env) {
+    TAGS_JSON = JSON.stringify(tags(env));
     const url = new URL(req.url);
     const p = url.pathname.replace(/\/+$/, "") || "/";
     if (p === "/api/chat" && req.method === "POST") return chat(req, env);
     if (p === "/api/room" && req.method === "POST") return room(req, env);
     if (p === "/api/list" && req.method === "POST") return smartList(req, env);
     if (p === "/api/compare" && req.method === "POST") return compare(req, env);
+    if (p === "/api/q2en" && req.method === "POST") return q2en(req, env);
     if (p === "/api/reg/create" && req.method === "POST") return regCreate(req, env);
     let m;
     if ((m = p.match(/^\/api\/reg\/([a-z0-9]{6,12})$/)) && req.method === "GET") return regDO(env, "get", { id: m[1] });
@@ -46,11 +48,14 @@ async function home(req, env, url, reg = null) {
        .replace("/*IMG*/{}", JSON.stringify(IMAGES))
        .replace("/*ART*/[]", JSON.stringify(art))
        .replace("/*REG*/null", JSON.stringify(reg))
+       .replace("/*TAGS*/{}", JSON.stringify(tags(env)))
+       .replace("/*GEO*/''", JSON.stringify(String(req.cf?.country || "").slice(0, 2)))
        .replace("</head>", `<link rel="canonical" href="${url.origin}/">\n<meta name="description" content="המלצות קנייה בעברית למוצרי תינוקות, עיצוב הבית, ספורט וכלי עבודה לשיפוץ, עם מדריכי קנייה ועוזר אישי.">\n<meta property="og:title" content="בית מלא – כל מה שהבית צריך">\n<meta property="og:image" content="${esc(IMAGES.home.src)}">\n</head>`);
   if (reg) h = h.replace("</head>", '<meta name="robots" content="noindex">\n</head>');
   return html(h);
 }
 
+let TAGS_JSON = "{}";
 function shell(title, desc, url, body, extraHead = "") {
   return `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} | בית מלא</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(url)}">
@@ -83,6 +88,7 @@ footer{border-top:1px solid #8883;padding:24px 20px;text-align:center;font-size:
 </style></head><body>
 <header><div><a class="logo" href="/"><b>בית</b> מלא</a><nav><a href="/#baby">תינוקות</a><a href="/#home">עיצוב הבית</a><a href="/#sport">ספורט</a><a href="/#tools">כלי עבודה</a><a href="/#kelim">כלים חכמים</a><a href="/#gift">רשימת מתנות</a><a href="/maamarim">מדריכים</a></nav></div></header>
 ${body}
+<script>{try{const m=JSON.parse(localStorage.getItem("bm-mkt")||"null");const D={IL:"com",US:"com",GB:"co.uk",CA:"ca",AU:"com.au",DE:"de",FR:"fr",IT:"it",ES:"es",NL:"nl",BE:"com.be",SE:"se",PL:"pl",TR:"com.tr",AE:"ae",SA:"sa",EG:"eg",IN:"in",JP:"co.jp",SG:"sg",BR:"com.br",MX:"com.mx"};const d=D[m];const T=${TAGS_JSON.replace(/</g, "\\u003c")};if(d&&d!=="com")for(const a of document.querySelectorAll('a[href^="https://www.amazon.com/s"]')){const u=new URL(a.href);const k=u.searchParams.get("k");a.href="https://www.amazon."+d+"/s?k="+encodeURIComponent(k)+(T[d]?"&tag="+encodeURIComponent(T[d]):"");}}catch(e){}}</script>
 <footer>גילוי נאות: האתר משתתף בתוכניות שותפים של אמזון ועלי אקספרס. קנייה דרך הקישורים עשויה לזכות אותנו בעמלה, בלי תוספת למחיר שלכם.</footer>
 </body></html>`;
 }
@@ -285,4 +291,27 @@ export class Registry {
     }
     return json({ error: "bad op" }, 400);
   }
+}
+
+// ===== קודי שותף לפי מדינה =====
+// AMAZON_TAGS (Text) ב-Cloudflare, למשל: {"co.uk":"bayitmale-21","de":"bayitmale0b-21"}
+function tags(env) {
+  let t = {};
+  try { t = JSON.parse(env.AMAZON_TAGS || "{}") || {}; } catch {}
+  if (env.AMAZON_TAG && !t.com) t.com = env.AMAZON_TAG;
+  const out = {};
+  for (const [k, v] of Object.entries(t)) if (/^[a-z.]{2,8}$/.test(k) && /^[\w-]{1,40}$/.test(String(v))) out[k] = String(v);
+  return out;
+}
+
+// ===== תרגום חיפוש לאנגלית (לחיפוש באמזון) =====
+async function q2en(req, env) {
+  const body = await guard(req, env);
+  if (body instanceof Response) return body;
+  const q = cut(body.q, 80).trim();
+  if (!q) return json({ en: "" });
+  try {
+    const t = await claude(env, { max_tokens: 40, system: "Translate the Hebrew shopping search into a short English Amazon search query (2-6 words). Reply with the query only, no quotes.", messages: [{ role: "user", content: q }] });
+    return json({ en: cut(t.split("\n")[0].replace(/["']/g, ""), 80) });
+  } catch (e) { return json({ en: "" }); }
 }

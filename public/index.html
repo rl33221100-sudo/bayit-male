@@ -38,6 +38,7 @@ nav a:hover,nav a.on{background:var(--acc);opacity:1}
 <header><div class="w">
 <a class="logo" href="/"><b>בית</b>מלא</a>
 <nav class="scroll" id="nav"><a href="#baby">תינוקות</a><a href="#home">עיצוב הבית</a><a href="#sport">ספורט</a><a href="#tools">כלי עבודה</a><a href="#hot">מחפשים עכשיו</a><a href="#kelim">כלים חכמים</a><a href="#gift">רשימת מתנות</a></nav>
+<select id="mkt" class="hb" aria-label="מדינה לקנייה" style="background:var(--plum)"></select>
 <button class="hb" id="favBtn">המועדפים (<span id="favN">0</span>)</button>
 </div></header>
 
@@ -297,8 +298,12 @@ footer{padding:30px 0 90px;font-size:14px;color:var(--mut)}footer .w{display:gri
 /* ===== הגדרות בעל האתר (ב-Cloudflare הן מוזרקות אוטומטית) ===== */
 const CFG={
   amazonTag:'',
-  aliParams:''
+  aliParams:'',
+  tags:/*TAGS*/{}
 };
+const GEO=/*GEO*/'';
+const MKT=[['IL','ישראל (משלוח מאמזון ארה״ב)','com'],['US','ארצות הברית','com'],['GB','בריטניה','co.uk'],['CA','קנדה','ca'],['AU','אוסטרליה','com.au'],['DE','גרמניה','de'],['FR','צרפת','fr'],['IT','איטליה','it'],['ES','ספרד','es'],['NL','הולנד','nl'],['BE','בלגיה','com.be'],['SE','שוודיה','se'],['PL','פולין','pl'],['TR','טורקיה','com.tr'],['AE','איחוד האמירויות','ae'],['SA','ערב הסעודית','sa'],['EG','מצרים','eg'],['IN','הודו','in'],['JP','יפן','co.jp'],['SG','סינגפור','sg'],['BR','ברזיל','com.br'],['MX','מקסיקו','com.mx']];
+const GEOMAP={AT:'DE',CH:'DE',NZ:'AU',IE:'GB'};
 const IMG=/*IMG*/{};
 const ART=/*ART*/[];
 const REG=/*REG*/null;
@@ -355,7 +360,31 @@ const P=[
 {c:'tools',n:'מסור אנכי (ג׳יקסו)',d:'חיתוך עץ, למינציה וגבס, כולל קווים מעוגלים.',t:'מהירות משתנה וחיבור לשואב אבק.',q:'jigsaw power tool variable speed'},
 {c:'tools',n:'סולם אלומיניום',d:'לתליית וילונות, החלפת נורות וצביעה.',t:'4–5 שלבים, משטח עליון לכלים ורגליים שלא מחליקות.',q:'aluminum step ladder 5 step'},
 {c:'tools',n:'ערכת צביעה',d:'רולרים, מברשות, מגש ונייר דבק. צובעים חדר בלי להזמין צבעי.',t:'מוט הארכה לתקרה ורולר מיקרופייבר.',q:'paint roller kit extension pole'},
-{c:'tools',n:'גלאי קורות וחשמל',d:'לפני שקודחים: מוצא חוטי חשמל, צינורות וקורות.',t:'זיהוי מתכת וחשמל חי, לא רק עץ.',q:'stud finder wall scanner ac wire'}
+{c:'tools',n:'גלאי קורות וחשמל',d:'לפני שקודחים: מוצא חוטי חשמל, צינורות וקורות.',t:'זיהוי מתכת וחשמל חי, לא רק עץ.',q:'stud finder wall scanner ac wire'},
+{c:'baby',n:'מושב אמבטיה לתינוק',d:'מחזיק את התינוק יציב באמבטיה, ומשאיר לכם שתי ידיים חופשיות.',t:'כפתורי ואקום חזקים, ושיתאים לגיל התינוק.',q:'baby bath seat support'},
+{c:'baby',n:'תיק החתלה גב',d:'כל מה שהתינוק צריך, על הגב ולא על הכתף. עם תאים מסודרים.',t:'משטח החתלה מובנה ותא מבודד לבקבוקים.',q:'diaper bag backpack changing pad'},
+{c:'baby',n:'כיסא אוכל מתקפל',d:'כיסא לתינוק שנפתח לארוחה ונסגר לפינה צרה.',t:'רצועת 5 נקודות ומגש שיוצא למדיח.',q:'folding high chair baby'},
+{c:'baby',n:'מדחום מצח דיגיטלי',d:'מדידה מהירה בלי להעיר את התינוק.',t:'תצוגה מוארת והתראה על חום גבוה.',q:'digital forehead thermometer baby'},
+{c:'baby',n:'שער בטיחות למדרגות',d:'חוסם מדרגות ומטבח כשהתינוק מתחיל לזחול.',t:'התקנה בלחץ או בברגים לפי המקום, ונעילה כפולה.',q:'baby safety gate stairs'},
+{c:'baby',n:'ערכת מיגון לבית',d:'מגיני פינות, מנעולי ארונות ופקקים לשקעים, הכול בערכה אחת.',t:'מנעולים מגנטיים שלא מצריכים קידוח.',q:'baby proofing kit cabinet locks'},
+{c:'home',n:'וילונות האפלה',d:'חדר חשוך לשינה טובה, ובידוד מחום וקור.',t:'מדדו רוחב חלון כפול 1.5–2 לווילון מלא.',q:'blackout curtains thermal'},
+{c:'home',n:'סט מסגרות לקיר גלריה',d:'קיר תמונות משפחתי שנראה כמו של מעצבת.',t:'סט עם תבנית נייר לסימון על הקיר.',q:'gallery wall picture frame set'},
+{c:'home',n:'שולחן קפה עגול',d:'מרכך את הסלון ומשאיר מקום לעבור.',t:'גובה שולחן כגובה מושב הספה.',q:'round coffee table modern'},
+{c:'home',n:'מפזר ריח לבית',d:'ריח נעים ואור רך בפינה אחת.',t:'כיבוי אוטומטי כשנגמרים המים.',q:'essential oil diffuser'},
+{c:'home',n:'מנורת לילה עם חיישן תנועה',d:'אור עדין במסדרון בלילה, בלי לחפש מתגים.',t:'נטענת ב-USB ומדביקה בלי קידוח.',q:'motion sensor night light rechargeable'},
+{c:'home',n:'מדף תבלינים מסתובב',d:'כל התבלינים מסודרים ונגישים במטבח.',t:'בדקו גובה מול המדף בארון.',q:'rotating spice rack organizer'},
+{c:'sport',n:'קטלבל',d:'משקולת אחת לאימון של כל הגוף.',t:'מתחילים ב-8–12 ק״ג, וידית רחבה לשתי ידיים.',q:'kettlebell cast iron'},
+{c:'sport',n:'חבל קפיצה משוקלל',d:'הדרך הכי מהירה לאימון לב ריאה בבית.',t:'ידיות נוחות ואורך מתכוונן.',q:'weighted jump rope'},
+{c:'sport',n:'ספסל משקולות מתכוונן',d:'מכפיל את מספר התרגילים עם המשקולות.',t:'כמה זוויות שיפוע, ומתקפל לאחסון.',q:'adjustable weight bench foldable'},
+{c:'sport',n:'גלגלת בטן',d:'אימון בטן חזק במכשיר קטן.',t:'גלגל כפול ליציבות, וריפוד לברכיים.',q:'ab roller wheel'},
+{c:'sport',n:'כדור פיזיו',d:'לשיווי משקל, מתיחות, ואפילו כיסא עבודה.',t:'גודל לפי הגובה שלכם, וחומר נגד התפוצצות.',q:'exercise stability ball anti burst'},
+{c:'sport',n:'משטחי פאזל לחדר כושר',d:'מגנים על הרצפה ומשתיקים את הרעש.',t:'עובי 1.5 ס״מ לפחות מתחת למשקולות.',q:'interlocking gym floor mats'},
+{c:'tools',n:'פטישון (מקדחה לבטון)',d:'לקידוח בבטון ובקירות קשים, כשמברגה רגילה לא מספיקה.',t:'בית מקדח SDS ומצב חציבה.',q:'sds rotary hammer drill'},
+{c:'tools',n:'מלטשת אקסצנטרית',d:'משייפת עץ חלק לפני צביעה או לכה.',t:'מהירות משתנה ושקית לאבק.',q:'random orbital sander'},
+{c:'tools',n:'אקדח דבק חם',d:'לתיקונים קטנים, יצירה ועבודות בית.',t:'חימום מהיר ומעמד יציב.',q:'hot glue gun cordless'},
+{c:'tools',n:'סט מפתחות שקע',d:'לאופניים, רהיטים, רכב ותיקונים בבית.',t:'ראש ראצ׳ט ומידות מטריות ואינצ׳ים.',q:'socket wrench set ratchet'},
+{c:'tools',n:'שואב אבק לסדנה',d:'שואב נסורת, אבק ומים אחרי עבודה.',t:'רטוב ויבש, וצינור ארוך.',q:'wet dry shop vacuum'},
+{c:'tools',n:'פנס עבודה LED נטען',d:'אור חזק בארון חשמל, במחסן או בהפסקת חשמל.',t:'מגנט בגב וסוללה ל-4 שעות לפחות.',q:'rechargeable led work light magnetic'}
 ];
 const G=[
 {c:'baby',h:'לתינוק',l:['בטיחות קודם: תקן אירופי או אמריקאי מסומן','משקל ונוחות, כי סוחבים את זה כל יום','קל לניקוי: בד שיורד ונכנס למכונה']},
@@ -380,7 +409,11 @@ const KW={baby:['תינוק','תינוקת','בייבי','לידה','יולדת'
 /* ===== כלים כלליים ===== */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const amz=q=>'https://www.amazon.com/s?k='+encodeURIComponent(q)+(CFG.amazonTag?'&tag='+encodeURIComponent(CFG.amazonTag):'');
+const store0={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}};
+let mkt=store0.get('bm-mkt',null)||(MKT.find(m=>m[0]===(GEOMAP[GEO]||GEO))||MKT[0])[0];
+const dom=()=>(MKT.find(m=>m[0]===mkt)||MKT[0])[2];
+const tagFor=d=>(CFG.tags&&CFG.tags[d])||(d==='com'?CFG.amazonTag:'');
+const amz=q=>{const d=dom(),t=tagFor(d);return 'https://www.amazon.'+d+'/s?k='+encodeURIComponent(q)+(t?'&tag='+encodeURIComponent(t):'');};
 const ali=q=>'https://www.aliexpress.com/wholesale?SearchText='+encodeURIComponent(q)+(CFG.aliParams?'&'+CFG.aliParams:'');
 const byQ=q=>P.find(p=>p.q===q);
 const AI_ON=/^https?:$/.test(location.protocol)&&!/claude|anthropic|usercontent|localhost|127\.0\.0\.1/.test(location.hostname);
@@ -434,7 +467,8 @@ function render(){
     g.innerHTML=[['hot','מה מחפשים עכשיו',P.filter(p=>p.tr)],...Object.entries(CATS).map(([k,v])=>[k,v,P.filter(p=>p.c===k)])].map(([k,v,a])=>'<div class="row"><div class="rh"><h3>'+v+'</h3><a href="#'+k+'">לכל ה'+(k==='hot'?'טרנדים':v)+' ←</a></div><div class="rs">'+a.map(card).join('')+'</div></div>').join('');
   }else{
     g.className='grid';
-    g.innerHTML=list.length?list.map(card).join(''):'<div class="empty">לא מצאנו. נסו מילה אחרת, או חזרו ל<a href="#" data-reset>כל המוצרים</a>.</div>';
+    g.innerHTML=(list.length?list.map(card).join(''):'<div class="empty">לא מצאנו אצלנו. אבל אפשר לחפש בכל אמזון:</div>')+(query?'<div class="empty" style="grid-column:1/-1"><b>לא מצאתם?</b> <a class="btn" id="allAmz" href="'+amz(query)+'" target="_blank" rel="nofollow sponsored noopener">חיפוש "'+esc(query)+'" בכל אמזון</a></div>':'');
+    if(query&&AI_ON)toEn(query);
   }
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cat));
   $('#favN').textContent=fav.length;
@@ -456,6 +490,15 @@ $('#grid').addEventListener('change',e=>{const c=e.target.closest('[data-c]');if
 $('#srchForm').addEventListener('submit',e=>{e.preventDefault();query=$('#q').value.trim();cat='all';onlyFav=false;render();$('#shop').scrollIntoView();});
 $('#q').addEventListener('input',e=>{query=e.target.value.trim();render();});
 $('#favBtn').addEventListener('click',()=>{onlyFav=!onlyFav;cat='all';render();$('#shop').scrollIntoView();});
+
+/* ===== תרגום חיפוש לאנגלית בשביל אמזון ===== */
+const enCache={};let enT;
+function toEn(t){clearTimeout(enT);enT=setTimeout(async()=>{
+  const set=v=>{const a=document.getElementById('allAmz');if(a&&query===t)a.href=amz(v);};
+  if(enCache[t])return set(enCache[t]);
+  if(!/[\u0590-\u05FF]/.test(t))return;
+  try{const j=await post('/api/q2en',{q:t});if(j.en){enCache[t]=j.en;set(j.en);}}catch(_){}
+},600);}
 
 /* ===== השוואה ===== */
 function cmpUI(){const b=$('#cmpBar');b.hidden=!cmp.length;$('#cmpTxt').textContent=cmp.length===2?'2 מוצרים נבחרו':'בחרו עוד מוצר אחד';$('#cmpGo').disabled=cmp.length<2;}
@@ -573,6 +616,8 @@ $('#ax').addEventListener('click',()=>{$('#ap').classList.remove('on');$('#ab').
 $('#qc').addEventListener('click',e=>{const b=e.target.closest('button');if(b)handle(b.textContent);});
 $('#af').addEventListener('submit',e=>{e.preventDefault();handle($('#ai').value);$('#ai').value='';});
 
+$('#mkt').innerHTML=MKT.map(m=>'<option value="'+m[0]+'"'+(m[0]===mkt?' selected':'')+'>'+esc(m[1])+'</option>').join('');
+$('#mkt').addEventListener('change',e=>{mkt=e.target.value;try{localStorage.setItem('bm-mkt',JSON.stringify(mkt))}catch(_){}render();showReg();});
 addEventListener('hashchange',route);
 route();cmpUI();
 }

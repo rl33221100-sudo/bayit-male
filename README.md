@@ -9,5 +9,6 @@
 - `ANTHROPIC_API_KEY` (Secret)
 - `AMAZON_TAG` (Text), למשל shisha-20
 - `ALI_PARAMS` (Text, לא חובה)
+- `AMAZON_TAGS` (Text, לא חובה): קודי שותף למדינות אחרות, למשל `{"co.uk":"bayitmale-21","de":"bayitmale0b-21"}`
 
 הסוכן השבועי עובד לפי `AGENT.md`.
