@@ -1,6 +1,8 @@
 name = "bayit-male"
 main = "src/worker.js"
 compatibility_date = "2026-12-01"
+# שומר את המשתנים שהוגדרו בלוח הבקרה של Cloudflare (כמו AMAZON_TAG) גם אחרי כל עדכון
+keep_vars = true
 
 [assets]
 directory = "./public"
