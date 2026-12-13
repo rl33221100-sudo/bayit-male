@@ -20,6 +20,8 @@ export default {
     const url = new URL(req.url);
     const p = url.pathname.replace(/\/+$/, "") || "/";
     if (p === "/api/chat" && req.method === "POST") return chat(req, env);
+    if (p === "/api/room" && req.method === "POST") return room(req, env);
+    if (p === "/api/list" && req.method === "POST") return smartList(req, env);
     if (p === "/" || p === "/index.html") return home(req, env, url);
     if (p === "/maamarim") return list(url);
     if (p.startsWith("/maamar/")) return article(decodeURIComponent(p.slice(8)), env, url);
@@ -149,4 +151,67 @@ ${guides}`;
   const m = raw.match(/PICKS:\s*(.*)\s*$/);
   const picks = m ? m[1].split("|").map(s => s.trim()).filter(s => s && s !== "ריק") : [];
   return json({ reply: raw.replace(/\n?PICKS:.*$/s, "").trim(), picks, raw });
+}
+
+const catLines = body => (Array.isArray(body.catalog) ? body.catalog : []).slice(0, 150)
+  .map(p => `${cut(p.q, 80)} | ${cut(p.n, 80)} | ${cut(p.c, 30)}`).join("\n");
+
+async function claude(env, payload) {
+  const r = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    body: JSON.stringify({ model: MODEL, max_tokens: 700, ...payload })
+  });
+  if (!r.ok) throw new Error("upstream " + r.status);
+  const d = await r.json();
+  return (d.content || []).filter(b => b.type === "text").map(b => b.text).join("\n").trim();
+}
+
+function pickJSON(t) {
+  const a = t.indexOf("{"), b = t.lastIndexOf("}");
+  return JSON.parse(t.slice(a, b + 1));
+}
+
+async function guard(req, env) {
+  if (!env.ANTHROPIC_API_KEY) return json({ error: "no key" }, 500);
+  if (limited(req.headers.get("cf-connecting-ip") || "x")) return json({ error: "rate" }, 429);
+  try { return await req.json(); } catch { return json({ error: "bad json" }, 400); }
+}
+
+// סורק חדר: הלקוח מעלה תמונה של חדר ומקבל הצעת שדרוג ממוצרי הקטלוג
+async function room(req, env) {
+  const body = await guard(req, env);
+  if (body instanceof Response) return body;
+  const m = String(body.image || "").match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+  if (!m || m[2].length > 2_000_000) return json({ error: "bad image" }, 400);
+  const system = `אתה מעצב פנים ומומחה קניות של "בית מלא". הלקוח שלח תמונה של חדר בבית.
+החזר JSON בלבד, בלי טקסט נוסף, במבנה:
+{"room":"איזה חדר זה, 2-4 מילים","vibe":"משפט קצר ומחמיא על מה שכבר טוב בחדר","ideas":["3 רעיונות שדרוג קצרים ומעשיים"],"picks":[{"q":"מזהה מהקטלוג","why":"למה זה מתאים לחדר הזה, משפט אחד"}]}
+כללים: עברית פשוטה. 2-4 מוצרים, רק מזהים שמופיעים בקטלוג. בלי מחירים, מותגים או הבטחות. אם התמונה אינה חדר או חלל בבית, החזר {"room":"","vibe":"","ideas":[],"picks":[]}. אל תתאר אנשים שמופיעים בתמונה.
+הקטלוג (מזהה | שם | מחלקה):
+${catLines(body)}`;
+  try {
+    const t = await claude(env, { system, messages: [{ role: "user", content: [
+      { type: "image", source: { type: "base64", media_type: m[1], data: m[2] } },
+      { type: "text", text: "מה אפשר לשדרג בחדר הזה?" }] }] });
+    return json(pickJSON(t));
+  } catch (e) { return json({ error: String(e.message || e) }, 502); }
+}
+
+// רשימת קניות חכמה: הלקוח כותב מטרה ומקבל רשימה מלאה מהקטלוג
+async function smartList(req, env) {
+  const body = await guard(req, env);
+  if (body instanceof Response) return body;
+  const goal = cut(body.goal, 200).trim();
+  if (!goal) return json({ error: "no goal" }, 400);
+  const system = `אתה מומחה קניות של "בית מלא". הלקוח מתאר מטרה (למשל לידה ראשונה, דירה חדשה, חדר כושר בבית).
+בנה לו רשימת קניות מסודרת מתוך הקטלוג בלבד. החזר JSON בלבד:
+{"title":"כותרת קצרה לרשימה","items":[{"q":"מזהה מהקטלוג","why":"למה צריך את זה, עד 10 מילים"}],"tip":"טיפ אחד חשוב, משפט אחד"}
+4-10 פריטים, מסודרים מהחשוב ביותר. רק מזהים מהקטלוג. בלי מחירים ומותגים. עברית פשוטה.
+הקטלוג (מזהה | שם | מחלקה):
+${catLines(body)}`;
+  try {
+    const t = await claude(env, { system, messages: [{ role: "user", content: goal }] });
+    return json(pickJSON(t));
+  } catch (e) { return json({ error: String(e.message || e) }, 502); }
 }
