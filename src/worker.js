@@ -83,14 +83,14 @@ function shell(title, desc, url, body, extraHead = "", lang = "") {
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">${extraHead}
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#141414,#f2efe9);--mut:light-dark(#5b5b5b,#a9a49b);--acc:#ff3d6e;--hi:#ffd166;--plum:#24082c;--card:light-dark(#f7f3f8,#1f1424);--bg:light-dark(#fff,#140818);--ink:light-dark(#1d0f22,#f6eef7);--mut:light-dark(#6b5a70,#bba9c0)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#141414,#f2efe9);--mut:light-dark(#5b5b5b,#a9a49b);--acc:#0a5cff;--hi:#0a5cff;--plum:#1d1d1f;--card:light-dark(#f5f5f7,#1c1c1e);--bg:light-dark(#fff,#000);--ink:light-dark(#1d1d1f,#f5f5f7);--mut:light-dark(#6e6e73,#a1a1a6)}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.75 Heebo,Arial,sans-serif}
-a{color:inherit}h1,h2{font-weight:900;letter-spacing:-.01em;line-height:1.12;margin:0}
-header{background:var(--plum);color:#fff;position:sticky;top:0;z-index:5}header div{max-width:1000px;margin:auto;padding:14px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-.logo{font-size:26px;font-weight:900;text-decoration:none}.logo b{background:var(--acc);color:#fff;border-radius:8px;padding:0 8px}
-header nav{display:flex;gap:14px;flex-wrap:wrap}header nav a{text-decoration:none;opacity:.85;padding:6px 10px;border-radius:8px}header nav a:hover{background:var(--acc);opacity:1}
-.hero{position:relative;color:#fff;background:#24082c center/cover no-repeat;min-height:420px;display:flex;align-items:end}
-.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(36,8,44,.15),rgba(36,8,44,.92))}
+a{color:inherit}h1,h2{font-weight:700;letter-spacing:-.01em;line-height:1.12;margin:0}
+header{background:light-dark(rgba(255,255,255,.86),rgba(0,0,0,.8));color:var(--ink);backdrop-filter:blur(18px);border-bottom:1px solid #8883;position:sticky;top:0;z-index:5}header div{max-width:1000px;margin:auto;padding:14px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.logo{font-size:26px;font-weight:700;text-decoration:none}.logo b{color:var(--acc)}
+header nav{display:flex;gap:14px;flex-wrap:wrap}header nav a{text-decoration:none;opacity:.85;padding:6px 10px;border-radius:8px}header nav a:hover{background:var(--card);opacity:1}
+.hero{position:relative;color:#fff;background:#1d1d1f center/cover no-repeat;min-height:420px;display:flex;align-items:end}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.72))}
 .hero div{position:relative;max-width:1000px;margin:auto;width:100%;padding:48px 20px}.hero h1{font-size:clamp(34px,5.6vw,60px)}.hero p{margin:10px 0 0;opacity:.9}
 .tag{display:inline-block;background:var(--acc);color:#fff;border-radius:6px;padding:2px 10px;font-weight:700;font-size:14px;margin-bottom:12px}
 main{max-width:760px;margin:auto;padding:32px 20px 60px}main h2{font-size:30px;margin:40px 0 12px}
@@ -101,13 +101,13 @@ ul.l{padding-inline-start:22px}ul.l li{margin:6px 0}
 .pr{display:grid;gap:12px;margin-top:14px}.pr div{background:var(--card);border-radius:24px;padding:16px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .pr b{font-size:19px;display:block}.pr span{flex:1 1 260px;color:var(--mut)}.pr span b{color:var(--ink)}
 .pr a{background:var(--acc);color:#fff;text-decoration:none;font-weight:700;border-radius:99px;padding:10px 20px;white-space:nowrap}
-.cta{background:var(--plum);color:#fff;border-radius:28px;padding:28px;margin-top:40px}.cta a{background:var(--acc);color:#fff;display:inline-block;margin-top:10px;padding:10px 20px;border-radius:99px;font-weight:700;text-decoration:none}
+.cta{background:var(--card);color:var(--ink);border-radius:28px;padding:28px;margin-top:40px}.cta a{background:var(--acc);color:#fff;display:inline-block;margin-top:10px;padding:10px 20px;border-radius:99px;font-weight:700;text-decoration:none}
 .grid{max-width:1000px;margin:auto;padding:32px 20px 60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
 .grid a{background:var(--card);border-radius:28px;transition:transform .2s}.grid a:hover{transform:translateY(-4px)}.grid a{overflow:hidden;text-decoration:none;display:flex;flex-direction:column}
-.grid .im{height:190px;background:#24082c center/cover}.grid div.t{padding:16px 18px 20px}.grid b{font-size:21px;line-height:1.3;display:block;margin:6px 0}.grid p{margin:0;color:var(--mut);font-size:16px}
+.grid .im{height:190px;background:#e3e3e8 center/cover}.grid div.t{padding:16px 18px 20px}.grid b{font-size:21px;line-height:1.3;display:block;margin:6px 0}.grid p{margin:0;color:var(--mut);font-size:16px}
 footer{border-top:1px solid #8883;padding:24px 20px;text-align:center;font-size:14px;color:var(--mut)}
 </style></head><body>
-<header><div><a class="logo" href="/" data-logo><b>בית</b> מלא</a><nav><a href="/#baby">תינוקות</a><a href="/#home">עיצוב הבית</a><a href="/#sport">ספורט</a><a href="/#tools">כלי עבודה</a><a href="/#kelim">כלים חכמים</a><a href="/#gift">רשימת מתנות</a><a href="/maamarim">מדריכים</a><a href="/suppliers">למוכרים</a></nav><select data-lang aria-label="שפה" style="margin-inline-start:auto;background:var(--plum);color:#fff;border:2px solid rgba(255,255,255,.5);border-radius:99px;padding:6px 10px"></select></div></header>
+<header><div><a class="logo" href="/" data-logo><b>בית</b> מלא</a><nav><a href="/#baby">תינוקות</a><a href="/#home">עיצוב הבית</a><a href="/#sport">ספורט</a><a href="/#tools">כלי עבודה</a><a href="/#kelim">כלים חכמים</a><a href="/#gift">רשימת מתנות</a><a href="/maamarim">מדריכים</a><a href="/suppliers">למוכרים</a></nav><select data-lang aria-label="שפה" style="margin-inline-start:auto;background:var(--bg);color:var(--ink);border:1px solid #8884;border-radius:99px;padding:6px 10px"></select></div></header>
 ${body}
 <script>{try{const m=JSON.parse(localStorage.getItem("bm-mkt")||"null");const D={IL:"com",US:"com",GB:"co.uk",CA:"ca",AU:"com.au",DE:"de",FR:"fr",IT:"it",ES:"es",NL:"nl",BE:"com.be",SE:"se",PL:"pl",TR:"com.tr",AE:"ae",SA:"sa",EG:"eg",IN:"in",JP:"co.jp",SG:"sg",BR:"com.br",MX:"com.mx"};const d=D[m];const T=${TAGS_JSON.replace(/</g, "\\u003c")};if(d&&d!=="com")for(const a of document.querySelectorAll('a[href^="https://www.amazon.com/s"]')){const u=new URL(a.href);const k=u.searchParams.get("k");a.href="https://www.amazon."+d+"/s?k="+encodeURIComponent(k)+(T[d]?"&tag="+encodeURIComponent(T[d]):"");}}catch(e){}}</script>
 <footer>גילוי נאות: האתר משתתף בתוכניות שותפים של אמזון ועלי אקספרס. קנייה דרך הקישורים עשויה לזכות אותנו בעמלה, בלי תוספת למחיר שלכם.</footer>

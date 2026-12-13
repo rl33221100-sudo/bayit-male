@@ -70,7 +70,7 @@ nav a:hover,nav a.on{background:var(--acc);opacity:1}
 
 <style>
 .hero{background:radial-gradient(120% 140% at 50% 0%,#ff3d6e 0%,#7a1663 40%,#24082c 78%);color:#fff;position:relative;text-align:center}
-.hero.ph{background:linear-gradient(180deg,rgba(36,8,44,.55),rgba(36,8,44,.94)),var(--hbg) center/cover}
+
 .hero .w{padding-top:72px;padding-bottom:56px;max-width:980px}
 .hero h1{font-size:clamp(36px,5.4vw,64px)}
 .hero h1 span{display:block}.hero h1 span+span{color:var(--hi)}
@@ -84,7 +84,8 @@ nav a:hover,nav a.on{background:var(--acc);opacity:1}
 .stats div{display:grid}.stats b{font-size:clamp(28px,4vw,40px);font-weight:900;color:var(--hi);line-height:1}.stats span{font-size:14px;opacity:.85}
 </style>
 <section class="hero" id="hero"><div class="w">
-<h1><span>משווים מחירים בכל העולם.</span><span>עם AI שמבין מה אתם צריכים.</span></h1>
+<div class="wm" data-logo><b>בית</b> מלא</div>
+<h1><span>משווים מחירים בכל העולם. </span><span>עם AI שמבין מה אתם צריכים.</span></h1>
 <p>כתבו כל מוצר, בכל שפה. Findly מוצא את הדגמים הנכונים ומשווה ביניהם באמזון, eBay, עלי אקספרס, Walmart ובחנויות מכל העולם, במדינה שלכם.</p>
 <form class="srch" id="srchForm" role="search"><input id="q" type="search" placeholder="חפשו כל דבר: אייפון, שואב אבק רובוטי, נעלי ריצה..." aria-label="חיפוש מוצר" autocomplete="off"><button>השוואה</button></form>
 <div class="chips" id="pop"></div>
@@ -318,6 +319,54 @@ footer{padding:30px 0 90px;font-size:14px;color:var(--mut)}footer .w{display:gri
 <form id="af"><input id="ai" placeholder="מה אתה צריך? למשל: מתנה ליולדת" aria-label="הודעה לעוזר"><button>שלח</button></form>
 </div>
 
+<style id="clean">
+/* עיצוב נקי: לבן, שחור, נקודת צבע אחת */
+:root{--plum:#1d1d1f;--acc:#0a5cff;--hi:#0a5cff;--bg:light-dark(#fff,#000);--ink:light-dark(#1d1d1f,#f5f5f7);--mut:light-dark(#6e6e73,#a1a1a6);--card:light-dark(#f5f5f7,#1c1c1e);--line:light-dark(#e3e3e8,#2c2c2e);--sup:light-dark(#f5f5f7,#111)}
+body{font-family:Heebo,-apple-system,"Segoe UI",Arial,sans-serif}
+h1,h2,h3,h4,.tl b{font-weight:700;letter-spacing:-.025em}
+header{background:light-dark(rgba(255,255,255,.86),rgba(0,0,0,.8));color:var(--ink);backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid var(--line)}
+.logo{font-weight:700}.logo b{background:none;color:var(--acc);padding:0}
+nav a{opacity:1;color:var(--mut)}nav a:hover,nav a.on{background:var(--card);color:var(--ink)}
+.hb{border:1px solid var(--line);color:var(--ink);background:var(--bg)!important;font-weight:500}
+.hero,.hero.ph{background:var(--bg)!important;color:var(--ink)}
+.hero .w{padding-top:84px;padding-bottom:60px}
+.wm{font-size:clamp(54px,9vw,104px);font-weight:700;letter-spacing:-.04em;line-height:1;margin-bottom:18px}.wm b{color:var(--acc);font-weight:700}
+.hero h1{font-size:clamp(24px,3.2vw,36px);font-weight:500;letter-spacing:-.01em}
+.hero h1 span{display:inline}.hero h1 span+span{color:var(--mut)}
+.hero p{color:var(--mut);opacity:1;font-size:17px}
+.srch{background:var(--bg);border:1px solid var(--line);border-radius:999px;box-shadow:0 10px 36px rgba(0,0,0,.08)}
+.srch input{background:none;color:var(--ink);padding:18px 26px}
+.srch button{border-radius:999px;margin:6px;min-height:52px;background:var(--acc);font-weight:700}
+.chips button{background:var(--card);border:0;color:var(--ink)}
+.stats{margin-top:40px}.stats b{color:var(--ink);font-weight:700}.stats span{color:var(--mut)}
+.sec>.w>h2,.sh2{font-weight:700}
+.dg button{background:var(--card)!important;color:var(--ink);font-weight:600;border:1px solid transparent}
+.dg button:hover{border-color:var(--line);transform:none;background:var(--bg)!important;box-shadow:0 8px 24px rgba(0,0,0,.06)}
+.tl a{border-radius:24px}.tl a:not(.ph){background-color:var(--card)!important;color:var(--ink)}
+.tl .ico{box-shadow:0 4px 14px rgba(0,0,0,.08)}
+#kRoom,#kList,#kGift,#kCmp{background:var(--card)!important;color:var(--ink)!important;border-radius:24px}
+.kc .k{background:var(--bg)!important;color:var(--acc)!important;border:1px solid var(--line)}
+.kc label.btn,.btn,.btn.w2{background:var(--acc)!important;color:#fff!important}
+.btn.dk{background:var(--ink)!important;color:var(--bg)!important}
+.pre button{border:1px solid var(--line);color:var(--ink);font-weight:500}.pre button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lf,.fl input,.gpick{border:1px solid var(--line)}.lf button{background:var(--ink);color:var(--bg)}
+.season{border-radius:24px}.season small{background:#fff;color:#1d1d1f}
+.card{background:var(--card);border-radius:24px}.th{border-radius:18px}
+.badge{background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:600}.badge.hot{background:var(--acc);color:#fff;border:0}
+.buy .a1{background:var(--acc)}.buy .a2{border:1px solid var(--line)}
+.tip b,.rh a,.ag .kk{color:var(--acc)}
+.tabs button{border:1px solid var(--line)}.tabs button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.heart{box-shadow:0 2px 10px rgba(0,0,0,.1)}.heart.on{color:#ff2d55}
+.guides{background:var(--card);color:var(--ink)}.g{border-top:2px solid var(--line)}
+.g li::before{border-inline-start-color:var(--acc);border-bottom-color:var(--acc)}
+#find{background:var(--card)}.cr{background:var(--bg);border:1px solid var(--line)}.cr .rk{background:var(--ink);color:var(--bg)}
+.sc a{border:1px solid var(--line)}.sc a span{color:var(--acc)}
+#ab{background:var(--ink);color:var(--bg);font-weight:600}#ab i{background:var(--acc)}
+#ap{border:1px solid var(--line)}.ah{background:var(--ink);color:var(--bg)}.m.u{background:var(--acc)}
+#cmpBar{background:var(--ink);color:var(--bg)}#cmpGo{background:var(--acc)}
+#regView{background:var(--card);color:var(--ink)}.rgi{border:1px solid var(--line)}.rgi button{background:var(--ink);color:var(--bg)}.rgi a{color:var(--acc)}
+.ag a{border-radius:24px}
+</style>
 <script>
 {
 /* ===== הגדרות בעל האתר (ב-Cloudflare הן מוזרקות אוטומטית) ===== */
@@ -337,14 +386,14 @@ const REG=/*REG*/null;
 const SUP=/*SUP*/[];
 const UPDATED='13.12.2026';
 const CATS={baby:'תינוקות',home:'עיצוב הבית',sport:'ספורט',tools:'כלי עבודה ושיפוץ'};
-const COL={baby:'#ffe3ec',home:'#fff3c4',sport:'#e6ddff',tools:'#ffe0b8'};
+const COL={baby:'#eef3ff',home:'#eef3ff',sport:'#eef3ff',tools:'#eef3ff'};
 const CDESC={baby:'עגלות, מוניטורים, בטיחות ושינה',home:'תאורה, שטיחים, צמחים ואחסון',sport:'משקולות, הליכונים והתאוששות',tools:'מברגות, מדידה, צביעה ובטיחות'};
-const ST='fill="none" stroke="#24082c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"';
+const ST='fill="none" stroke="#1d1d1f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"';
 const IC={
-baby:'<svg viewBox="0 0 64 64"><path d="M10 22h34v6a16 16 0 0 1-16 16h-4A14 14 0 0 1 10 30z" fill="#ff3d6e"/><path d="M10 22a17 17 0 0 1 17-14v14z" fill="#24082c"/><path '+ST+' d="M44 22l6-12h6M18 44l-4 8M38 44l4 8"/><circle cx="14" cy="54" r="5" fill="#fff" stroke="#24082c" stroke-width="3.5"/><circle cx="42" cy="54" r="5" fill="#fff" stroke="#24082c" stroke-width="3.5"/></svg>',
-home:'<svg viewBox="0 0 64 64"><path d="M18 6h28l7 18H11z" fill="#ff3d6e" stroke="#24082c" stroke-width="3.5" stroke-linejoin="round"/><path '+ST+' d="M32 24v30"/><rect x="18" y="54" width="28" height="5" rx="2" fill="#24082c"/></svg>',
-sport:'<svg viewBox="0 0 64 64"><rect x="20" y="29" width="24" height="6" rx="2" fill="#24082c"/><rect x="8" y="18" width="10" height="28" rx="3" fill="#ff3d6e" stroke="#24082c" stroke-width="3"/><rect x="46" y="18" width="10" height="28" rx="3" fill="#ff3d6e" stroke="#24082c" stroke-width="3"/><rect x="2" y="24" width="6" height="16" rx="2" fill="#24082c"/><rect x="56" y="24" width="6" height="16" rx="2" fill="#24082c"/></svg>',
-tools:'<svg viewBox="0 0 64 64"><path d="M8 14h34v16H28l-4 26h-12l4-26H8z" fill="#ff3d6e" stroke="#24082c" stroke-width="3.5" stroke-linejoin="round"/><path d="M42 18h8v8h-8z" fill="#24082c"/><path '+ST+' d="M50 22h10"/></svg>'
+baby:'<svg viewBox="0 0 64 64"><path d="M10 22h34v6a16 16 0 0 1-16 16h-4A14 14 0 0 1 10 30z" fill="#0a5cff"/><path d="M10 22a17 17 0 0 1 17-14v14z" fill="#1d1d1f"/><path '+ST+' d="M44 22l6-12h6M18 44l-4 8M38 44l4 8"/><circle cx="14" cy="54" r="5" fill="#fff" stroke="#1d1d1f" stroke-width="3.5"/><circle cx="42" cy="54" r="5" fill="#fff" stroke="#1d1d1f" stroke-width="3.5"/></svg>',
+home:'<svg viewBox="0 0 64 64"><path d="M18 6h28l7 18H11z" fill="#0a5cff" stroke="#1d1d1f" stroke-width="3.5" stroke-linejoin="round"/><path '+ST+' d="M32 24v30"/><rect x="18" y="54" width="28" height="5" rx="2" fill="#1d1d1f"/></svg>',
+sport:'<svg viewBox="0 0 64 64"><rect x="20" y="29" width="24" height="6" rx="2" fill="#1d1d1f"/><rect x="8" y="18" width="10" height="28" rx="3" fill="#0a5cff" stroke="#1d1d1f" stroke-width="3"/><rect x="46" y="18" width="10" height="28" rx="3" fill="#0a5cff" stroke="#1d1d1f" stroke-width="3"/><rect x="2" y="24" width="6" height="16" rx="2" fill="#1d1d1f"/><rect x="56" y="24" width="6" height="16" rx="2" fill="#1d1d1f"/></svg>',
+tools:'<svg viewBox="0 0 64 64"><path d="M8 14h34v16H28l-4 26h-12l4-26H8z" fill="#0a5cff" stroke="#1d1d1f" stroke-width="3.5" stroke-linejoin="round"/><path d="M42 18h8v8h-8z" fill="#1d1d1f"/><path '+ST+' d="M50 22h10"/></svg>'
 };
 const P=[
 {c:'baby',n:'מדיח ומייבש בקבוקים',d:'שוטף, מעקר ומייבש בקבוקים ומשאבות בלחיצה. הורים מספרים שזה המוצר שהכי חסך להם זמן.',t:'בדקו כמה בקבוקים נכנסים בסבב, ושהחלקים נכנסים למדיח.',q:'baby bottle washer sterilizer dryer',tr:1},
