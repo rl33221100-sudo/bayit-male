@@ -671,6 +671,7 @@ $('#mkt').innerHTML=MKT.map(m=>'<option value="'+m[0]+'"'+(m[0]===mkt?' selected
 $('#mkt').addEventListener('change',e=>{mkt=e.target.value;try{localStorage.setItem('bm-mkt',JSON.stringify(mkt))}catch(_){}render();showReg();});
 addEventListener('hashchange',route);
 route();cmpUI();
+{const q0=new URLSearchParams(location.search).get('q');if(q0){$('#q').value=q0.slice(0,120);query=q0.slice(0,120);render();if(AI_ON)runFind(query);}}
 }
 </script>
 </body>

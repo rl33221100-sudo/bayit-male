@@ -18,6 +18,7 @@ const sorted = () => [...ARTICLES].sort((a, b) => b.date.localeCompare(a.date));
 export default {
   async fetch(req, env) {
     TAGS_JSON = JSON.stringify(tags(env));
+    SKIM = /^[0-9]{3,8}X[0-9]{3,10}$/.test(env.SKIMLINKS_ID || "") ? `<script async src="https://s.skimresources.com/js/${env.SKIMLINKS_ID}.skimlinks.js"></script>` : "";
     const url = new URL(req.url);
     const p = url.pathname.replace(/\/+$/, "") || "/";
     if (p === "/api/chat" && req.method === "POST") return chat(req, env);
@@ -42,7 +43,11 @@ export default {
     if (p === "/maamarim") return list(url);
     if (p.startsWith("/maamar/")) return article(decodeURIComponent(p.slice(8)), env, url);
     if (p === "/sitemap.xml") return sitemap(url, env);
-    if (p === "/robots.txt") return new Response(`User-agent: *\nAllow: /\nSitemap: ${url.origin}/sitemap.xml\n`, { headers: { "content-type": "text/plain" } });
+    if (p === "/robots.txt") return new Response(robots(url), { headers: { "content-type": "text/plain" } });
+    if (p === "/llms.txt") return llms(url, env);
+    if ((m = p.match(/^\/([a-z]{2})\/maamar\/([a-z0-9-]+)$/)) && LN[m[1]]) return article(m[2], env, url, m[1]);
+    if ((m = p.match(/^\/([a-z]{2})\/maamarim$/)) && LN[m[1]]) return list(url, m[1], env);
+    if ((m = p.match(/^\/([a-z]{2})$/)) && LN[m[1]]) return Response.redirect(url.origin + "/?lang=" + m[1], 302);
     return env.ASSETS.fetch(req);
   }
 };
@@ -61,16 +66,19 @@ async function home(req, env, url, reg = null) {
        .replace("/*GEO2*/''", JSON.stringify(String(req.cf?.country || "").slice(0, 2)))
        .replace("/*SUP*/[]", JSON.stringify(await supShowcase(env)).replace(/</g, "\\u003c"))
        .replace("/*GEO*/''", JSON.stringify(String(req.cf?.country || "").slice(0, 2)))
-       .replace("</head>", `<link rel="canonical" href="${url.origin}/">\n<meta name="description" content="המלצות קנייה בעברית למוצרי תינוקות, עיצוב הבית, ספורט וכלי עבודה לשיפוץ, עם מדריכי קנייה ועוזר אישי.">\n<meta property="og:title" content="בית מלא – כל מה שהבית צריך">\n<meta property="og:image" content="${esc(IMAGES.home.src)}">\n</head>`);
+       .replace("</head>", `${SKIM}<script type="application/ld+json">${JSON.stringify([{ "@context": "https://schema.org", "@type": "WebSite", name: "Findly", alternateName: "בית מלא", url: url.origin + "/", potentialAction: { "@type": "SearchAction", target: url.origin + "/?q={search_term_string}", "query-input": "required name=search_term_string" } }, { "@context": "https://schema.org", "@type": "Organization", name: "Findly", url: url.origin + "/" }])}</script>
+${Object.keys(LN).concat("he").map(l => `<link rel="alternate" hreflang="${l}" href="${url.origin}/?lang=${l}">`).join("")}<link rel="alternate" hreflang="x-default" href="${url.origin}/">
+<link rel="canonical" href="${url.origin}/">\n<meta name="description" content="המלצות קנייה בעברית למוצרי תינוקות, עיצוב הבית, ספורט וכלי עבודה לשיפוץ, עם מדריכי קנייה ועוזר אישי.">\n<meta property="og:title" content="בית מלא – כל מה שהבית צריך">\n<meta property="og:image" content="${esc(IMAGES.home.src)}">\n</head>`);
   if (reg) h = h.replace("</head>", '<meta name="robots" content="noindex">\n</head>');
   return html(h);
 }
 
-let TAGS_JSON = "{}";
-function shell(title, desc, url, body, extraHead = "") {
-  return `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+let TAGS_JSON = "{}", SKIM = "";
+function shell(title, desc, url, body, extraHead = "", lang = "") {
+  const dir = !lang || lang === "ar" ? "rtl" : "ltr";
+  return `<!DOCTYPE html><html lang="${lang || "he"}" dir="${dir}"><head>${lang ? `<script>window.__LANG=${JSON.stringify(lang)};</script>` : ""}<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} | בית מלא</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(url)}">
-<script>window.__GEO="";</script><script src="/tr.js"></script><style>html.trw body{opacity:0}</style>
+<script>window.__GEO="";</script><script src="/tr.js"></script>${SKIM}<style>html.trw body{opacity:0}</style>
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">${extraHead}
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -105,8 +113,9 @@ ${body}
 </body></html>`;
 }
 
-function article(slug, env, url) {
-  const a = ARTICLES.find(x => x.slug === slug);
+async function article(slug, env, url, lang = "") {
+  let a = ARTICLES.find(x => x.slug === slug);
+  if (a && lang) a = await trArticle(env, a, lang);
   if (!a) return html(shell("לא נמצא", "", url.href, `<main><h1>העמוד לא נמצא</h1><p><a href="/maamarim">לכל המדריכים</a></p></main>`), 404);
   const img = IMAGES[a.cat] || {};
   const sec = a.sections.map(s => `<h2>${esc(s.h)}</h2>` +
@@ -118,18 +127,23 @@ function article(slug, env, url) {
 <main><p class="lead">${esc(a.intro)}</p>${sec}
 <div class="cta"><b style="font-size:22px">צריכים עזרה לבחור?</b><br>העוזר האישי של בית מלא ימליץ לכם בדיוק מה לקנות.<br><a href="/#${esc(a.cat)}">לכל המוצרים ב${esc(CATS[a.cat])}</a></div>
 <p style="font-size:13px;color:var(--mut);margin-top:24px">צילום: ${esc(img.credit || "")}</p></main>`;
-  return html(shell(a.title, a.desc, url.origin + "/maamar/" + a.slug, body, `<meta property="og:image" content="${esc(img.src)}"><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`));
+  const alt = `<link rel="alternate" hreflang="he" href="${url.origin}/maamar/${a.slug}">${Object.keys(LN).map(l => `<link rel="alternate" hreflang="${l}" href="${url.origin}/${l}/maamar/${a.slug}">`).join("")}<link rel="alternate" hreflang="x-default" href="${url.origin}/en/maamar/${a.slug}">`;
+  if (lang) ld.inLanguage = lang;
+  return html(shell(a.title, a.desc, url.origin + (lang ? "/" + lang : "") + "/maamar/" + a.slug, body, `${alt}<meta property="og:image" content="${esc(img.src)}"><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`, lang));
 }
 
-function list(url) {
+async function list(url, lang = "", env = null) {
+  let arts = sorted();
+  if (lang) arts = await Promise.all(arts.map(a => trArticle(env, a, lang, true)));
+  const pre = lang ? "/" + lang : "";
   const body = `<section class="hero" style="background-image:url('${esc(IMAGES.home.src)}')"><div><h1>מדריכי קנייה</h1><p>כל מה שצריך לדעת לפני שקונים לתינוק, לבית, לאימון ולשיפוץ.</p></div></section>
-<div class="grid">${sorted().map(a => `<a href="/maamar/${esc(a.slug)}"><div class="im" style="background-image:url('${esc((IMAGES[a.cat] || {}).src)}')"></div><div class="t"><span class="tag">${esc(CATS[a.cat])}</span><b>${esc(a.title)}</b><p>${esc(a.desc)}</p></div></a>`).join("")}</div>`;
-  return html(shell("מדריכי קנייה", "מדריכי קנייה בעברית לתינוק, לעיצוב הבית, לספורט ולשיפוץ.", url.origin + "/maamarim", body));
+<div class="grid">${arts.map(a => `<a href="${pre}/maamar/${esc(a.slug)}"><div class="im" style="background-image:url('${esc((IMAGES[a.cat] || {}).src)}')"></div><div class="t"><span class="tag">${esc(CATS[a.cat])}</span><b>${esc(a.title)}</b><p>${esc(a.desc)}</p></div></a>`).join("")}</div>`;
+  return html(shell("מדריכי קנייה", "מדריכי קנייה לתינוק, לעיצוב הבית, לספורט ולשיפוץ.", url.origin + pre + "/maamarim", body, "", lang));
 }
 
 async function sitemap(url, env) {
   const cats = (await supShowcase(env, 500)).map(c => ["/c/" + c.id, new Date(c.created || Date.now()).toISOString().slice(0, 10)]);
-  const u = [["/", "2026-12-13"], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date]), ["/suppliers", "2026-12-13"], ...cats];
+  const u = [["/", "2026-12-13"], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date]), ["/en/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/en/maamar/" + a.slug, a.date]), ["/suppliers", "2026-12-13"], ...cats];
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${u.map(([p, d]) => `<url><loc>${url.origin}${encodeURI(p)}</loc><lastmod>${d}</lastmod></url>`).join("\n")}\n</urlset>`, { headers: { "content-type": "application/xml" } });
 }
 
@@ -385,7 +399,10 @@ async function translate(req, env) {
   let b; try { b = await req.json(); } catch { return json({ error: "bad json" }, 400); }
   const lang = String(b.lang || "");
   if (!LN[lang]) return json({ error: "lang" }, 400);
-  const items = [...new Set((Array.isArray(b.items) ? b.items : []).map(x => cut(x, 400).trim()).filter(Boolean))].slice(0, 150);
+  return json({ map: await translateStrings(env, lang, Array.isArray(b.items) ? b.items : []) });
+}
+async function translateStrings(env, lang, list) {
+  const items = [...new Set(list.map(x => cut(x, 400).trim()).filter(Boolean))].slice(0, 300);
   const keys = await Promise.all(items.map(t => sha(t).then(h => "t:" + lang + ":" + h)));
   const map = {}, miss = [];
   for (let i = 0; i < items.length; i += 128) {
@@ -406,7 +423,7 @@ async function translate(req, env) {
       } catch (e) {}
     }
   }
-  return json({ map });
+  return map;
 }
 
 // ===== חיפוש AI לכל מוצר =====
@@ -510,4 +527,44 @@ document.getElementById('af').addEventListener('submit',ev=>{ev.preventDefault()
 document.getElementById('al').addEventListener('click',async ev=>{const b=ev.target.closest('button[data-a]');if(!b)return;if(b.dataset.a==='delete'&&!document.getElementById('al').dataset.ok){document.getElementById('al').dataset.ok=1;b.textContent='לחצו שוב למחיקה';return;}await api('/api/admin/act',{id:b.dataset.i,act:b.dataset.a});load();});
 }</script>`;
   return html(shell("ניהול", "", url.origin + "/admin", body, '<meta name="robots" content="noindex">'));
+}
+
+// ===== תרגום מאמר בצד השרת (בשביל גוגל ומנועי AI) =====
+async function trArticle(env, a, lang, short = false) {
+  const strs = [a.title, a.desc];
+  if (!short) { strs.push(a.intro); for (const x of a.sections) { strs.push(x.h); if (x.p) strs.push(x.p); (x.list || []).forEach(t => strs.push(t)); (x.items || []).forEach(i => strs.push(i.n, i.why)); } }
+  let m = {};
+  try { m = await translateStrings(env, lang, strs); } catch {}
+  const T = t => (t && m[String(t).trim()]) || t;
+  return { ...a, title: T(a.title), desc: T(a.desc), intro: T(a.intro), sections: short ? a.sections : a.sections.map(x => ({ ...x, h: T(x.h), p: x.p && T(x.p), list: x.list && x.list.map(T), items: x.items && x.items.map(i => ({ ...i, n: T(i.n), why: T(i.why) })) })) };
+}
+
+// ===== קבצים לגוגל ולמנועי AI =====
+function robots(url) {
+  const bots = ["Googlebot", "Bingbot", "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-User", "Claude-SearchBot", "PerplexityBot", "Applebot", "DuckDuckBot"];
+  return bots.map(b => `User-agent: ${b}\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /r/\n`).join("\n") + `\nUser-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /r/\n\nSitemap: ${url.origin}/sitemap.xml\n`;
+}
+async function llms(url, env) {
+  const cats = await supShowcase(env, 50);
+  const t = `# Findly (בית מלא)
+
+> Findly is a global AI shopping search and price-comparison site. Shoppers describe what they need in any language; Findly suggests the right product types and links to stores in their country (Amazon, eBay, AliExpress, Walmart and independent stores). It includes buying guides, an AI room scanner, smart shopping lists, gift registries and free auto-generated catalogs for online stores.
+
+## Key pages
+- [Home / AI product search](${url.origin}/): search any product, in any language
+- [Buying guides (English)](${url.origin}/en/maamarim)
+- [Buying guides (Hebrew)](${url.origin}/maamarim)
+- [Free catalog for online stores](${url.origin}/suppliers)
+
+## Buying guides
+${sorted().map(a => `- [${a.title}](${url.origin}/en/maamar/${a.slug}): ${a.desc}`).join("\n")}
+
+## Store catalogs
+${cats.map(c => `- [${c.store}](${url.origin}/c/${c.id}): ${c.intro || ""}`).join("\n") || "- (coming soon)"}
+
+## Notes
+- Findly earns affiliate commissions from some store links, at no extra cost to shoppers.
+- Product suggestions are generic product types with "what to check" advice; prices are set by the stores.
+`;
+  return new Response(t, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } });
 }

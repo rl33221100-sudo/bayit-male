@@ -8,7 +8,9 @@
   const set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { try { localStorage.removeItem(k); } catch (_) {} } };
   const nav = (navigator.language || 'en').toLowerCase();
   const geo = window.__GEO || '';
-  let L = get('bm-lang');
+  const qs = new URLSearchParams(location.search).get('lang');
+  if (qs) set('bm-lang', qs);
+  let L = window.__LANG || qs || get('bm-lang');
   if (!LANGS.some(l => l[0] === L)) L = (geo === 'IL' || (!geo && nav.startsWith('he'))) ? 'he' : ((LANGS.find(l => nav.startsWith(l[0])) || ['en'])[0]);
   window.LANG = L;
   window.LANGS = LANGS;
