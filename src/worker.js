@@ -11,7 +11,7 @@ const CATS = { baby: "תינוקות", home: "עיצוב הבית", sport: "ספ
 const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 const cut = (v, n) => String(v ?? "").slice(0, n);
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json; charset=utf-8" } });
-const html = (h, s = 200) => new Response(h, { status: s, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=600" } });
+const html = (h, s = 200) => new Response(h, { status: s, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=60" } });
 const amz = (env, q) => "https://www.amazon.com/s?k=" + encodeURIComponent(q) + (env.AMAZON_TAG ? "&tag=" + encodeURIComponent(env.AMAZON_TAG) : "");
 const sorted = () => [...ARTICLES].sort((a, b) => b.date.localeCompare(a.date));
 
