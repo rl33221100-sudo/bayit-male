@@ -325,7 +325,8 @@ const CFG={
   amazonTag:'',
   aliParams:'',
   tags:/*TAGS*/{},
-  ebayCamp:/*EBAY*/''
+  ebayCamp:/*EBAY*/'',
+  aliKey:/*ALIKEY*/''
 };
 const GEO=/*GEO*/'';
 const MKT=[['IL','ישראל (משלוח מאמזון ארה״ב)','com'],['US','ארצות הברית','com'],['GB','בריטניה','co.uk'],['CA','קנדה','ca'],['AU','אוסטרליה','com.au'],['DE','גרמניה','de'],['FR','צרפת','fr'],['IT','איטליה','it'],['ES','ספרד','es'],['NL','הולנד','nl'],['BE','בלגיה','com.be'],['SE','שוודיה','se'],['PL','פולין','pl'],['TR','טורקיה','com.tr'],['AE','איחוד האמירויות','ae'],['SA','ערב הסעודית','sa'],['EG','מצרים','eg'],['IN','הודו','in'],['JP','יפן','co.jp'],['SG','סינגפור','sg'],['BR','ברזיל','com.br'],['MX','מקסיקו','com.mx']];
@@ -441,7 +442,7 @@ let mkt=store0.get('bm-mkt',null)||(MKT.find(m=>m[0]===(GEOMAP[GEO]||GEO))||MKT[
 const dom=()=>(MKT.find(m=>m[0]===mkt)||MKT[0])[2];
 const tagFor=d=>(CFG.tags&&CFG.tags[d])||(d==='com'?CFG.amazonTag:'');
 const amz=q=>{const d=dom(),t=tagFor(d);return 'https://www.amazon.'+d+'/s?k='+encodeURIComponent(q)+(t?'&tag='+encodeURIComponent(t):'');};
-const ali=q=>'https://www.aliexpress.com/wholesale?SearchText='+encodeURIComponent(q)+(CFG.aliParams?'&'+CFG.aliParams:'');
+const ali=q=>{const u='https://www.aliexpress.com/wholesale?SearchText='+encodeURIComponent(q);return CFG.aliKey?'https://s.click.aliexpress.com/deep_link.htm?aff_short_key='+encodeURIComponent(CFG.aliKey)+'&dl_target_url='+encodeURIComponent(u):u+(CFG.aliParams?'&'+CFG.aliParams:'');};
 const byQ=q=>P.find(p=>p.q===q);
 const AI_ON=/^https?:$/.test(location.protocol)&&!/claude|anthropic|usercontent|localhost|127\.0\.0\.1/.test(location.hostname);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};

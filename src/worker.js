@@ -62,6 +62,7 @@ async function home(req, env, url, reg = null) {
        .replace("/*ART*/[]", JSON.stringify(art))
        .replace("/*REG*/null", JSON.stringify(reg))
        .replace("/*TAGS*/{}", JSON.stringify(tags(env)))
+       .replace("/*ALIKEY*/''", JSON.stringify(String(env.ALI_SHORTKEY || "").replace(/[^A-Za-z0-9_-]/g, "")))
        .replace("/*EBAY*/''", JSON.stringify(String(env.EBAY_CAMPID || "").replace(/[^0-9]/g, "")))
        .replace("/*GEO2*/''", JSON.stringify(String(req.cf?.country || "").slice(0, 2)))
        .replace("/*SUP*/[]", JSON.stringify(await supShowcase(env)).replace(/</g, "\\u003c"))

@@ -8,7 +8,8 @@
 ## הגדרות ב-Cloudflare (Settings → Variables and Secrets)
 - `ANTHROPIC_API_KEY` (Secret)
 - `AMAZON_TAG` (Text), למשל shisha-20
-- `ALI_PARAMS` (Text, לא חובה)
+- `ALI_SHORTKEY` (Text): המפתח מתוך קישור Deep Link של AliExpress Portals (הערך של aff_short_key)
+- `ALI_PARAMS` (Text, לא חובה, ישן)
 - `EBAY_CAMPID` (Text, לא חובה): מזהה קמפיין מ-eBay Partner Network
 - `SKIMLINKS_ID` (Text, לא חובה): מזהה Skimlinks – הופך קישורים לאלפי חנויות לקישורי שותף
 - `ADMIN_KEY` (Secret): סיסמה לעמוד /admin לאישור קטלוגים של ספקים
