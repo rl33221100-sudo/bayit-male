@@ -132,7 +132,7 @@ async function chat(req, env) {
 - המלץ רק על מוצרים מהקטלוג. אל תמציא מחירים, דירוגים, מותגים או ביקורות.
 - אם יש מדריך שמתאים לשאלה, אפשר להפנות אליו בכתובת שלו.
 - אם שואלים על משהו שלא קשור לקניות לבית, החזר בעדינות לנושא.
-- בסוף התשובה, בשורה נפרדת, כתוב בדיוק: PICKS: ואחריו מזהי המוצרים (העמודה הראשונה) מופרדים ב-|. אם אין המלצה כתוב PICKS: ריק.
+- השורה הראשונה של התשובה חייבת להיות בדיוק: PICKS: ואחריה מזהי המוצרים (העמודה הראשונה) מופרדים ב-|. אם אין המלצה כתוב PICKS: ריק. אחריה, בשורה חדשה, התשובה ללקוח.
 
 הקטלוג (מזהה | שם | מחלקה | מה לבדוק):
 ${catalog}
@@ -143,14 +143,14 @@ ${guides}`;
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-    body: JSON.stringify({ model: MODEL, max_tokens: 450, system, messages })
+    body: JSON.stringify({ model: MODEL, max_tokens: 900, system, messages })
   });
   if (!r.ok) return json({ error: "upstream " + r.status }, 502);
   const data = await r.json();
   const raw = (data.content || []).filter(b => b.type === "text").map(b => b.text).join("\n").trim();
-  const m = raw.match(/PICKS:\s*(.*)\s*$/);
+  const m = raw.match(/PICKS:[ \t]*([^\n]*)/);
   const picks = m ? m[1].split("|").map(s => s.trim()).filter(s => s && s !== "ריק") : [];
-  return json({ reply: raw.replace(/\n?PICKS:.*$/s, "").trim(), picks, raw });
+  return json({ reply: raw.replace(/PICKS:[^\n]*\n?/, "").trim(), picks, raw });
 }
 
 const catLines = body => (Array.isArray(body.catalog) ? body.catalog : []).slice(0, 150)
@@ -160,7 +160,7 @@ async function claude(env, payload) {
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-    body: JSON.stringify({ model: MODEL, max_tokens: 700, ...payload })
+    body: JSON.stringify({ model: MODEL, max_tokens: 1400, ...payload })
   });
   if (!r.ok) throw new Error("upstream " + r.status);
   const d = await r.json();
