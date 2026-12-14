@@ -902,13 +902,29 @@ async function bestAI(env, b) {
   if (!env.ANTHROPIC_API_KEY) return null;
   try {
     const t = await Promise.race([
-      claude(env, { max_tokens: 1200, system: `You write short, honest Hebrew buying advice for a price-comparison site. Return ONLY JSON: {"who":"one sentence: who this product is for","features":["5 things to look for, each one short sentence"],"mistakes":["3 common buying mistakes"],"faq":[{"q":"question","a":"answer, 1-2 sentences"}]} with exactly 3 faq items. Never name brands or models, never give prices, ratings, reviews or statistics. Write natural, simple Hebrew.`, messages: [{ role: "user", content: `מוצר: ${b.n}\nתיאור: ${b.d}\nטיפ: ${b.t}` }] }),
-      new Promise((_, r) => setTimeout(() => r(new Error("slow")), 12000))
+      claude(env, { max_tokens: 1200, system: `You write short, honest Hebrew buying advice for a price-comparison site. Answer ONLY in this exact line format, one item per line, no other text:
+WHO: one sentence - who this product is for
+F: a thing to look for (write exactly 5 F lines)
+M: a common buying mistake (write exactly 3 M lines)
+Q: a question shoppers ask
+A: its answer, 1-2 sentences
+(write exactly 3 Q/A pairs). Never name brands or models, never give prices, ratings, reviews or statistics. Write natural, simple Hebrew.`, messages: [{ role: "user", content: `מוצר: ${b.n}\nתיאור: ${b.d}\nטיפ: ${b.t}` }] }),
+      new Promise((_, r) => setTimeout(() => r(new Error("slow")), 15000))
     ]);
-    const j = pickJSON(t);
-    if (!j || !Array.isArray(j.features)) return null;
-    const S = (v, n) => cut(String(v || ""), n);
-    const o = { who: S(j.who, 220), features: j.features.slice(0, 6).map(x => S(x, 200)), mistakes: (j.mistakes || []).slice(0, 4).map(x => S(x, 200)), faq: (j.faq || []).slice(0, 4).map(f => ({ q: S(f.q, 160), a: S(f.a, 400) })).filter(f => f.q && f.a) };
+    const S = (v, n) => cut(String(v || "").replace(/^[\s*•\-–]+/, "").trim(), n);
+    const o = { who: "", features: [], mistakes: [], faq: [] };
+    for (const raw of String(t).split(/\r?\n/)) {
+      const m = raw.trim().replace(/^[*•\-–\d.)\s]+/, "").match(/^(WHO|F|M|Q|A)\s*[:：]\s*(.+)$/i);
+      if (!m) continue;
+      const k = m[1].toUpperCase(), v = m[2];
+      if (k === "WHO") o.who = S(v, 220);
+      else if (k === "F" && o.features.length < 6) o.features.push(S(v, 200));
+      else if (k === "M" && o.mistakes.length < 4) o.mistakes.push(S(v, 200));
+      else if (k === "Q" && o.faq.length < 4) o.faq.push({ q: S(v, 160), a: "" });
+      else if (k === "A" && o.faq.length && !o.faq[o.faq.length - 1].a) o.faq[o.faq.length - 1].a = S(v, 400);
+    }
+    o.faq = o.faq.filter(f => f.q && f.a);
+    if (o.features.length < 3) return null;
     await doJSON(env, "tput", { map: { [key]: JSON.stringify(o) } });
     return o;
   } catch { return null; }
