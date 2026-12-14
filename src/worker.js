@@ -488,7 +488,7 @@ async function find(req, env) {
   const localP = doJSON(env, "ssearch", { words }).catch(() => []);
   const system = langLine(body.lang || "he") + (b2b ? `You are Findly's B2B sourcing expert. A business (country: ${country}) is looking for wholesale suppliers or manufacturers. In "why" say who it fits (order size, use); in "check" list what to verify with suppliers (MOQ, certifications, samples, lead time, shipping terms). "shops" must be B2B marketplaces or well-known manufacturers' directories.
 ` : "") + `You are the shopping expert of Findly, a global AI shopping search. The shopper (country: ${country}) searches for something.
-Return JSON only: {"intro":"one helpful sentence","related":["3-6 short names of accessories or complementary products people usually buy with it"],"shops":[{"name":"store name","domain":"store domain, e.g. example.com"}],"items":[{"name":"specific product type (you may use a well-known product category or model family)","why":"who it fits, one sentence","check":"what to check before buying, one sentence","query":"short English search query for online stores"}]}
+Return JSON only: {"dept":"the single best matching department name, copied exactly from this list: ${CATEG.filter(c => !c.b2b).map(c => c.n).join(" | ")}","intro":"one helpful sentence","related":["3-6 short names of accessories or complementary products people usually buy with it"],"shops":[{"name":"store name","domain":"store domain, e.g. example.com"}],"items":[{"name":"specific product type (you may use a well-known product category or model family)","why":"who it fits, one sentence","check":"what to check before buying, one sentence","query":"short English search query for online stores"}]}
 3-6 items, ordered from best fit. "shops": 3-8 real, well-known online stores that sell this kind of product and serve shoppers in ${country} (specialty stores first; local stores of that country are welcome). Only include stores you are highly confident really exist with exactly that domain; never guess a domain; fewer is better than wrong.. No prices, ratings, reviews or facts you are not sure of. If the language is not specified above, write in Hebrew.`;
   try {
     const [t, local] = await Promise.all([claude(env, { system, messages: [{ role: "user", content: q }] }), localP]);
@@ -498,7 +498,7 @@ Return JSON only: {"intro":"one helpful sentence","related":["3-6 short names of
     const alive = async d => { if (known(d)) return true; try { const r = await fetch("https://" + d, { method: "HEAD", redirect: "follow", signal: AbortSignal.timeout(1800) }); return r.status < 500; } catch { try { const r = await fetch("https://www." + d, { method: "HEAD", redirect: "follow", signal: AbortSignal.timeout(1500) }); return r.status < 500; } catch { return false; } } };
     const ok = await Promise.all(shops0.map(x => alive(x.domain)));
     const shops = shops0.filter((x, i) => ok[i]).sort((a, b) => known(b.domain) - known(a.domain));
-    return json({ intro: cut(j.intro, 300), related: (j.related || []).slice(0, 6).map(x => cut(x, 60)), shops, items: (j.items || []).slice(0, 6).map(x => ({ name: cut(x.name, 100), why: cut(x.why, 240), check: cut(x.check, 240), query: cut(x.query, 100) })), local });
+    return json({ dept: CATEG.some(c => c.n === j.dept) ? j.dept : "", intro: cut(j.intro, 300), related: (j.related || []).slice(0, 6).map(x => cut(x, 60)), shops, items: (j.items || []).slice(0, 6).map(x => ({ name: cut(x.name, 100), why: cut(x.why, 240), check: cut(x.check, 240), query: cut(x.query, 100) })), local });
   } catch (e) { return json({ error: String(e.message || e) }, 502); }
 }
 
@@ -882,7 +882,8 @@ const FOOTER = `<footer class="ft"><div class="fw">
 
 // ===== דפי "הכי טובים" לגוגל: דף לכל מוצר מבוקש, עם מדריך בחירה והשוואת חנויות =====
 const YR = () => Math.max(2026, new Date().getFullYear());
-function bestLinks(env, q) {
+const BEST_TAGS = { baby: ["תינוקות", "בריאות"], home: ["בית", "רהיטים", "עיצוב"], sport: ["ספורט", "טיולים"], tools: ["כלי עבודה", "שיפוץ"] };
+function bestLinks(env, q, cat) {
   const E = encodeURIComponent;
   const camp = String(env.EBAY_CAMPID || "").replace(/[^0-9]/g, "");
   const ak = String(env.ALI_SHORTKEY || "").replace(/[^A-Za-z0-9_-]/g, "");
@@ -893,7 +894,8 @@ function bestLinks(env, q) {
     ["AliExpress", ak ? "https://s.click.aliexpress.com/deep_link.htm?aff_short_key=" + E(ak) + "&dl_target_url=" + E(aliU) : aliU, "ישר מהיצרן"],
     ["Walmart", "https://www.walmart.com/search?q=" + E(q), "ארצות הברית"],
     ["Temu", "https://www.temu.com/search_result.html?search_key=" + E(q), "חנות בינלאומית"],
-    ["Google Shopping", "https://www.google.com/search?tbm=shop&q=" + E(q), "כל החנויות ברשת"]
+    ...STORES.filter(x => x.s && ((x.c || []).includes("*") || (x.c || []).includes("US")) && !/^(eBay|AliExpress|Temu|Etsy|Walmart)$/.test(x.n) && x.t.some(t => (BEST_TAGS[cat] || []).includes(t))).slice(0, 4).map(x => [x.n, x.s.replace("{q}", E(q)), x.t.join(" · ")]),
+    ["Etsy", "https://www.etsy.com/search?q=" + E(q), "עבודת יד ומתנות"]
   ];
 }
 async function bestAI(env, b) {
@@ -934,7 +936,7 @@ async function bestPage(env, url, slug) {
   const b = BEST.find(x => x.slug === slug);
   if (!b) return html(shell("לא נמצא", "", url.href, `<main><h1>העמוד לא נמצא</h1><p><a href="/best">לכל ההשוואות</a></p></main>`), 404);
   const ai = await bestAI(env, b);
-  const links = bestLinks(env, b.q);
+  const links = bestLinks(env, b.q, b.c);
   const rel = BEST.filter(x => x.c === b.c && x.slug !== b.slug).slice(0, 8);
   const title = `${b.n} הכי טוב ${YR()}: מה לבדוק ואיפה הכי זול`;
   const faq = [...(ai?.faq || []), { q: `איפה הכי זול לקנות ${b.n}?`, a: `המחירים משתנים כל יום ובין מדינות. בטבלה למעלה אפשר לבדוק בלחיצה את המחיר העדכני בכל חנות, כולל משלוח, ולבחור את הזול ביותר.` }];
