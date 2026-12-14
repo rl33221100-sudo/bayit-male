@@ -32,6 +32,7 @@ export default {
     if (p === "/api/q2en" && req.method === "POST") return q2en(req, env);
     if (p === "/api/tr" && req.method === "POST") return translate(req, env);
     if (p === "/api/find" && req.method === "POST") return find(req, env);
+    if (p === "/api/offers" && req.method === "POST") return offers(req, env);
     if (p === "/api/sup/create" && req.method === "POST") return supCreate(req, env);
     if (p === "/api/admin/list" && req.method === "POST") return admin(req, env, "list");
     if (p === "/api/admin/act" && req.method === "POST") return admin(req, env, "act");
@@ -79,6 +80,7 @@ async function home(req, env, url, reg = null) {
        .replace("/*ALIKEY*/''", JSON.stringify(String(env.ALI_SHORTKEY || "").replace(/[^A-Za-z0-9_-]/g, "")))
        .replace("/*EBAY*/''", JSON.stringify(String(env.EBAY_CAMPID || "").replace(/[^0-9]/g, "")))
        .replace("/*GEO2*/''", JSON.stringify(String(req.cf?.country || "").slice(0, 2)))
+       .replace("/*OFFERS*/false", String(!!(env.EBAY_CLIENT_ID && env.EBAY_CLIENT_SECRET)))
        .replace("/*STORES*/[]", JSON.stringify(STORES).replace(/</g, "\\u003c"))
        .replace("/*SUP*/[]", JSON.stringify(await supShowcase(env)).replace(/</g, "\\u003c"))
        .replace("/*GEO*/''", JSON.stringify(String(req.cf?.country || "").slice(0, 2)))
@@ -458,7 +460,7 @@ async function find(req, env) {
   const words = q.toLowerCase().split(/\s+/);
   const localP = doJSON(env, "ssearch", { words }).catch(() => []);
   const system = langLine(body.lang || "he") + `You are the shopping expert of Findly, a global AI shopping search. The shopper (country: ${country}) searches for something.
-Return JSON only: {"intro":"one helpful sentence","shops":[{"name":"store name","domain":"store domain, e.g. example.com"}],"items":[{"name":"specific product type (you may use a well-known product category or model family)","why":"who it fits, one sentence","check":"what to check before buying, one sentence","query":"short English search query for online stores"}]}
+Return JSON only: {"intro":"one helpful sentence","related":["3-6 short names of accessories or complementary products people usually buy with it"],"shops":[{"name":"store name","domain":"store domain, e.g. example.com"}],"items":[{"name":"specific product type (you may use a well-known product category or model family)","why":"who it fits, one sentence","check":"what to check before buying, one sentence","query":"short English search query for online stores"}]}
 3-6 items, ordered from best fit. "shops": 3-8 real, well-known online stores that sell this kind of product and serve shoppers in ${country} (specialty stores first; local stores of that country are welcome). Only include stores you are highly confident really exist with exactly that domain; never guess a domain; fewer is better than wrong.. No prices, ratings, reviews or facts you are not sure of. If the language is not specified above, write in Hebrew.`;
   try {
     const [t, local] = await Promise.all([claude(env, { system, messages: [{ role: "user", content: q }] }), localP]);
@@ -468,7 +470,7 @@ Return JSON only: {"intro":"one helpful sentence","shops":[{"name":"store name",
     const alive = async d => { if (known(d)) return true; try { const r = await fetch("https://" + d, { method: "HEAD", redirect: "follow", signal: AbortSignal.timeout(1800) }); return r.status < 500; } catch { try { const r = await fetch("https://www." + d, { method: "HEAD", redirect: "follow", signal: AbortSignal.timeout(1500) }); return r.status < 500; } catch { return false; } } };
     const ok = await Promise.all(shops0.map(x => alive(x.domain)));
     const shops = shops0.filter((x, i) => ok[i]).sort((a, b) => known(b.domain) - known(a.domain));
-    return json({ intro: cut(j.intro, 300), shops, items: (j.items || []).slice(0, 6).map(x => ({ name: cut(x.name, 100), why: cut(x.why, 240), check: cut(x.check, 240), query: cut(x.query, 100) })), local });
+    return json({ intro: cut(j.intro, 300), related: (j.related || []).slice(0, 6).map(x => cut(x, 60)), shops, items: (j.items || []).slice(0, 6).map(x => ({ name: cut(x.name, 100), why: cut(x.why, 240), check: cut(x.check, 240), query: cut(x.query, 100) })), local });
   } catch (e) { return json({ error: String(e.message || e) }, 502); }
 }
 
@@ -732,4 +734,55 @@ ${groups.map(([c, list]) => `<h2>${esc(CN[c])}</h2><div class="sg">${list.map(x 
 <style>.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.sg a{background:var(--card);border-radius:16px;padding:14px;text-decoration:none;display:grid;gap:4px}.sg a:hover{outline:2px solid var(--acc)}.sg span{font-size:13px;color:var(--mut)}</style>
 <script>{const i=document.getElementById('sf');i.addEventListener('input',()=>{const v=i.value.trim().toLowerCase();document.querySelectorAll('.sg a').forEach(a=>a.style.display=!v||a.dataset.k.includes(v)?'':'none');});}</script>`;
   return html(shell("כל החנויות בעולם", `מדריך חנויות אונליין לפי מדינה וקטגוריה, ${STORES.length}+ חנויות.`, url.origin + "/stores", body));
+}
+
+// ===== מחירים אמיתיים: מנוע הצעות (Offers) =====
+// כל מקור מחזיר הצעות באותו מבנה, וממיינים לפי מחיר. מקורות: eBay (Browse API), קטלוגים של ספקים ב-Findly.
+// מקורות נוספים (עלי אקספרס, אמזון, רשתות שותפים) מתחברים לאותו מבנה כשיש מפתחות.
+let EBAY_TOKEN = null, EBAY_EXP = 0;
+const EBAY_MKT = { US: "EBAY_US", IL: "EBAY_US", GB: "EBAY_GB", DE: "EBAY_DE", FR: "EBAY_FR", IT: "EBAY_IT", ES: "EBAY_ES", CA: "EBAY_CA", AU: "EBAY_AU", NL: "EBAY_NL", PL: "EBAY_PL", BE: "EBAY_BE" };
+async function ebayToken(env) {
+  if (EBAY_TOKEN && Date.now() < EBAY_EXP) return EBAY_TOKEN;
+  const r = await fetch("https://api.ebay.com/identity/v1/oauth2/token", {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded", authorization: "Basic " + btoa(env.EBAY_CLIENT_ID + ":" + env.EBAY_CLIENT_SECRET) },
+    body: "grant_type=client_credentials&scope=" + encodeURIComponent("https://api.ebay.com/oauth/api_scope")
+  });
+  if (!r.ok) throw new Error("ebay token " + r.status);
+  const j = await r.json();
+  EBAY_TOKEN = j.access_token; EBAY_EXP = Date.now() + ((j.expires_in || 7200) - 120) * 1000;
+  return EBAY_TOKEN;
+}
+async function ebayOffers(env, q, country) {
+  if (!env.EBAY_CLIENT_ID || !env.EBAY_CLIENT_SECRET) return [];
+  const tok = await ebayToken(env);
+  const camp = String(env.EBAY_CAMPID || "").replace(/[^0-9]/g, "");
+  const ctx = [camp ? "affiliateCampaignId=" + camp : "", "contextualLocation=country%3D" + (country || "US")].filter(Boolean).join(",");
+  const r = await fetch("https://api.ebay.com/buy/browse/v1/item_summary/search?limit=20&q=" + encodeURIComponent(q), {
+    headers: { authorization: "Bearer " + tok, "X-EBAY-C-MARKETPLACE-ID": EBAY_MKT[country] || "EBAY_US", "X-EBAY-C-ENDUSERCTX": ctx },
+    signal: AbortSignal.timeout(6000)
+  });
+  if (!r.ok) throw new Error("ebay search " + r.status);
+  const j = await r.json();
+  return (j.itemSummaries || []).map(x => ({
+    store: "eBay", title: cut(x.title, 160), price: parseFloat(x.price?.value) || null, cur: cut(x.price?.currency, 3),
+    ship: x.shippingOptions?.[0]?.shippingCost ? parseFloat(x.shippingOptions[0].shippingCost.value) : null,
+    img: okUrl(x.image?.imageUrl || x.thumbnailImages?.[0]?.imageUrl), url: okUrl(x.itemAffiliateWebUrl || x.itemWebUrl), cond: cut(x.condition, 30)
+  })).filter(o => o.url && o.price);
+}
+async function supplierOffers(env, q) {
+  try {
+    const hits = await doJSON(env, "ssearch", { words: q.toLowerCase().split(/\s+/) });
+    return hits.map(h => ({ store: h.store, title: h.n, price: parseFloat(String(h.p).replace(/[^\d.]/g, "")) || null, cur: (String(h.p).match(/[₪$€£]|[A-Z]{3}/) || [""])[0], ship: null, img: h.i, url: h.u, cond: "" })).filter(o => o.url);
+  } catch { return []; }
+}
+async function offers(req, env) {
+  if (limited(req.headers.get("cf-connecting-ip") || "x")) return json({ error: "rate" }, 429);
+  let b; try { b = await req.json(); } catch { return json({ error: "bad json" }, 400); }
+  const q = cut(b.q, 100).trim(); if (!q) return json({ error: "no q" }, 400);
+  const country = cut(b.country, 2).replace(/[^A-Z]/g, "") || "US";
+  const res = await Promise.allSettled([ebayOffers(env, q, country), supplierOffers(env, q)]);
+  const list = res.flatMap(r => r.status === "fulfilled" ? r.value : []);
+  list.sort((a, b) => (a.cur || "").localeCompare(b.cur || "") || (a.price ?? 1e12) + (a.ship || 0) - ((b.price ?? 1e12) + (b.ship || 0)));
+  return json({ offers: list.slice(0, 40), sources: res.map((r, i) => [["eBay", "Findly"][i], r.status === "fulfilled" ? "ok" : "error"]) });
 }

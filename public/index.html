@@ -108,6 +108,10 @@ nav a:hover,nav a.on{background:var(--acc);opacity:1}
 .sc a{display:grid;gap:2px;text-decoration:none;border:2px solid var(--line);border-radius:16px;padding:10px 12px;font-size:14px}
 .sc a b{font-size:16px}.sc a span{color:var(--acc);font-weight:800}
 .sc a:hover{border-color:var(--acc)}
+.ofr{grid-column:1/-1;display:grid;gap:8px}.ofh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.ofh select{font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.of{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;text-decoration:none;border:1px solid var(--line);border-radius:14px;padding:8px}.of img{width:64px;height:64px;object-fit:contain;background:#fff;border-radius:10px}.of b{font-size:14px;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.of small{color:var(--mut)}.of .pr{font-weight:800;font-size:18px;white-space:nowrap}.of .pr small{display:block;font-weight:400;font-size:12px}
+.rel{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 18px}.rel button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:8px 14px;cursor:pointer;font-size:14px}
+.pbtn{border:0;background:var(--ink);color:var(--bg);border-radius:99px;padding:9px 14px;font-weight:700;cursor:pointer;font-size:14px;justify-self:start}
 .fh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;font-size:14px;color:var(--mut)}
 @media(max-width:760px){.cr{grid-template-columns:1fr}}
 .fc h3{font-size:21px}.fc p{margin:0}
@@ -121,6 +125,7 @@ nav a:hover,nav a.on{background:var(--acc);opacity:1}
 <section id="find" hidden><div class="w">
 <h2 id="fTitle">תוצאות חיפוש AI</h2><p id="fIntro"></p>
 <div class="fg" id="fRes"></div>
+<div id="fRel" hidden><b style="display:block;margin-bottom:8px">מוצרים נלווים:</b><div class="rel" id="fRelL"></div></div>
 <div id="fShops" hidden style="margin:-6px 0 18px"><b style="display:block;margin-bottom:8px">חנויות שמתמחות בזה:</b><div class="st" id="fShopsL" data-notr></div></div>
 <div id="fSup" hidden><h3 style="font-size:24px;margin:28px 0 12px">מחנויות שמוכרות ב-Findly</h3><div class="fg" id="fSupL"></div></div>
 </div></section>
@@ -389,6 +394,7 @@ const ART=/*ART*/[];
 const REG=/*REG*/null;
 const SUP=/*SUP*/[];
 const STORES=/*STORES*/[];
+const OFFERS_ON=/*OFFERS*/false;
 const UPDATED='13.12.2026';
 const CATS={baby:'תינוקות',home:'עיצוב הבית',sport:'ספורט',tools:'כלי עבודה ושיפוץ'};
 const COL={baby:'#eef3ff',home:'#eef3ff',sport:'#eef3ff',tools:'#eef3ff'};
@@ -618,9 +624,10 @@ function showFind(q,j){
   {
     $('#fIntro').textContent=j.intro||'';
     const sq=((j.items||[])[0]||{}).query||q;const sh=(j.shops||[]).map(x=>{const d=STORES.find(s=>s.s&&(x.domain===s.d||x.domain.endsWith('.'+s.d)));return [x.name,d?tpl(d.s,sq):'https://www.google.com/search?q='+E('site:'+x.domain+' '+sq)];});
+    const rel=j.related||[];$('#fRel').hidden=!rel.length;$('#fRelL').innerHTML=rel.map(x=>'<button type="button">'+esc(x)+'</button>').join('');
     $('#fShops').hidden=!sh.length;$('#fShopsL').innerHTML=sh.map(([n,u])=>'<a href="'+esc(u)+'" target="_blank" rel="nofollow noopener">'+esc(n)+'</a>').join('');
     const items=j.items||[];$('#fRes').className=items.length?'cmp':'fg';
-    $('#fRes').innerHTML=items.length?'<div class="fh"><span>'+items.length+' התאמות · השוואה ב-'+stores('x').length+' רשתות · '+esc((MKT.find(m=>m[0]===mkt)||MKT[0])[1])+'</span><span>המחיר הסופי נקבע בחנות</span></div>'+items.map((it,n)=>'<div class="cr"><div class="n"><h3><span class="rk">'+(n+1)+'</span>'+esc(it.name)+'</h3><p>'+esc(it.why)+'</p>'+(it.check?'<div class="tip"><b>מה לבדוק:</b> '+esc(it.check)+'</div>':'')+'</div><div class="sc">'+stores(it.query||q).map(([sn,u])=>'<a href="'+esc(u)+'" target="_blank" rel="nofollow sponsored noopener"><b data-notr>'+sn+'</b><span>לבדיקת מחיר ←</span></a>').join('')+'</div></div>').join(''):'<div class="fc">לא מצאתי. נסו לנסח אחרת.'+stBtns(q)+'</div>';
+    $('#fRes').innerHTML=items.length?'<div class="fh"><span>'+items.length+' התאמות · השוואה ב-'+stores('x').length+' רשתות · '+esc((MKT.find(m=>m[0]===mkt)||MKT[0])[1])+'</span><span>המחיר הסופי נקבע בחנות</span></div>'+items.map((it,n)=>'<div class="cr"><div class="n"><h3><span class="rk">'+(n+1)+'</span>'+esc(it.name)+'</h3><p>'+esc(it.why)+'</p>'+(it.check?'<div class="tip"><b>מה לבדוק:</b> '+esc(it.check)+'</div>':'')+(OFFERS_ON&&AI_ON?'<button type="button" class="pbtn" data-oq="'+esc(it.query||q)+'">מחירים אמיתיים, מהזול ליקר</button>':'')+'</div><div class="sc">'+stores(it.query||q).map(([sn,u])=>'<a href="'+esc(u)+'" target="_blank" rel="nofollow sponsored noopener"><b data-notr>'+sn+'</b><span>לבדיקת מחיר ←</span></a>').join('')+'</div></div>').join(''):'<div class="fc">לא מצאתי. נסו לנסח אחרת.'+stBtns(q)+'</div>';
     if((j.local||[]).length){$('#fSup').hidden=false;$('#fSupL').innerHTML=j.local.map(supCard).join('');}
   }
 }
@@ -636,6 +643,20 @@ $('#pop').innerHTML=POP.map(x=>'<button type="button">'+esc(x)+'</button>').join
 $('#pop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#q').value=b.textContent;runFind(b.textContent);});
 $('#stN').textContent=stores('x').length+(SUP.length?'+':'');
 $('#mkt').addEventListener('change',()=>{$('#stN').textContent=stores('x').length+(SUP.length?'+':'');});
+
+/* ===== מחירים אמיתיים ומוצרים נלווים ===== */
+$('#fRelL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#q').value=b.textContent;runFind(b.textContent);});
+const offRow=o=>'<a class="of" href="'+esc(o.url)+'" target="_blank" rel="nofollow sponsored noopener">'+(safeUrl(o.img)?'<img src="'+esc(o.img)+'" alt="" loading="lazy">':'<span></span>')+'<div><b data-tra="en">'+esc(o.title)+'</b><small data-notr>'+esc(o.store)+(o.cond?' · '+esc(o.cond):'')+'</small></div><div class="pr" data-notr>'+(o.price!=null?esc(o.cur)+' '+o.price.toFixed(2):'')+(o.ship!=null?'<small>'+(o.ship?'+ '+o.ship.toFixed(2)+' משלוח':'משלוח חינם')+'</small>':'')+'</div></a>';
+$('#fRes').addEventListener('click',async e=>{
+  const b=e.target.closest('.pbtn');if(!b)return;const row=b.closest('.cr');let box=row.querySelector('.ofr');
+  if(box){box.remove();return;}
+  box=document.createElement('div');box.className='ofr';box.innerHTML=load('מביא מחירים מהחנויות...');row.appendChild(box);
+  try{const j=await post('/api/offers',{q:b.dataset.oq});let L=j.offers||[];
+    if(!L.length){box.textContent='לא נמצאו כרגע הצעות עם מחיר. נסו את כפתורי החנויות.';return;}
+    const draw=dir=>{const s=[...L].sort((a,b)=>(a.cur||'').localeCompare(b.cur||'')||dir*(((a.price??1e12)+(a.ship||0))-((b.price??1e12)+(b.ship||0))));box.innerHTML='<div class="ofh"><b>'+L.length+' הצעות</b><select aria-label="מיון"><option value="1"'+(dir>0?' selected':'')+'>מהזול ליקר</option><option value="-1"'+(dir<0?' selected':'')+'>מהיקר לזול</option></select></div>'+s.map(offRow).join('');box.querySelector('select').onchange=ev=>draw(+ev.target.value);};
+    draw(1);
+  }catch(_){box.textContent='לא הצלחתי להביא מחירים כרגע.';}
+});
 /* ===== השוואה ===== */
 function cmpUI(){const b=$('#cmpBar');b.hidden=!cmp.length;$('#cmpTxt').textContent=cmp.length===2?'2 מוצרים נבחרו':'בחרו עוד מוצר אחד';$('#cmpGo').disabled=cmp.length<2;}
 $('#cmpX').addEventListener('click',()=>{cmp=[];render();cmpUI();});
