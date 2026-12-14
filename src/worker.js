@@ -34,6 +34,7 @@ export default {
     if (p === "/api/tr" && req.method === "POST") return translate(req, env);
     if (p === "/api/find" && req.method === "POST") return find(req, env);
     if (p === "/api/offers" && req.method === "POST") return offers(req, env);
+    if (p === "/api/identify" && req.method === "POST") return identify(req, env);
     if (p === "/api/sup/create" && req.method === "POST") return supCreate(req, env);
     if (p === "/api/admin/list" && req.method === "POST") return admin(req, env, "list");
     if (p === "/api/admin/act" && req.method === "POST") return admin(req, env, "act");
@@ -831,4 +832,20 @@ function dealsPage(url) {
 <main style="max-width:1000px">${L.length ? `<div class="grid" style="padding:0">${L.map(d => `<a href="${esc(d.url)}" target="_blank" rel="nofollow sponsored noopener"><div class="t"><span class="tag">${esc(CN[d.country] || d.country || "")}</span><b>${esc(d.title)}</b><p>${esc(d.store)}${d.until ? " · עד " + esc(d.until) : ""}</p>${d.note ? `<p>${esc(d.note)}</p>` : ""}</div></a>`).join("")}</div>` : `<p class="lead">המבצעים של השבוע בדרך. הסוכן של Findly בודק מבצעים אמיתיים ומעדכן כאן.</p>`}
 <p style="color:var(--mut);font-size:14px;margin-top:24px">תנאי המבצע, המחיר והמלאי נקבעים בחנות. בדקו לפני קנייה.</p></main>`;
   return html(shell("מבצעים מכל העולם", "מבצעים אמיתיים מחנויות בכל העולם, מתעדכן כל שבוע.", url.origin + "/deals", body));
+}
+
+// ===== זיהוי מוצר מתמונה (וברקוד) =====
+async function identify(req, env) {
+  const body = await guard(req, env);
+  if (body instanceof Response) return body;
+  const m = String(body.image || "").match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+  if (!m || m[2].length > 2_000_000) return json({ error: "bad image" }, 400);
+  const code = cut(body.code, 40).replace(/[^0-9A-Za-z-]/g, "");
+  const system = langLine(body.lang || "he") + `Identify the product in the photo for a shopping search. Return JSON only: {"name":"short product name a shopper would search for (brand and model only if clearly visible)","query":"short English search query","code":"barcode digits if readable, else empty"}
+If there is no product, return {"name":"","query":"","code":""}. Do not describe people. If the language is not specified above, write the name in Hebrew.`;
+  try {
+    const t = await claude(env, { max_tokens: 300, system, messages: [{ role: "user", content: [{ type: "image", source: { type: "base64", media_type: m[1], data: m[2] } }, { type: "text", text: code ? "Barcode detected on device: " + code : "What product is this?" }] }] });
+    const j = pickJSON(t);
+    return json({ name: cut(j.name, 100), query: cut(j.query, 100), code: cut(j.code || code, 40) });
+  } catch (e) { return json({ error: String(e.message || e) }, 502); }
 }

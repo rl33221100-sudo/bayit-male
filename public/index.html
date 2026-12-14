@@ -7,6 +7,10 @@
 <meta name="claude:search" content="חנות המלצות בעברית לתינוקות, עיצוב הבית, ספורט וכלי עבודה, עם קישורי שותפים לאמזון ועלי אקספרס. יש בה סורק חדרים עם AI, רשימות קניות חכמות, רשימת מתנות לשמחות שמשתפים בוואטסאפ, השוואת מוצרים ועוזר קנייה בצ׳אט. עיצוב שזיף וורוד-פטל עם צילומים גדולים, אריחי בנטו ושורות גלילה כמו בנטפליקס.">
 <script>window.__GEO=/*GEO2*/'';</script>
 <script src="/tr.js"></script>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0a5cff">
+<link rel="apple-touch-icon" href="/icons/apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -77,6 +81,9 @@ nav a:hover,nav a.on{background:var(--acc);opacity:1}
 .hero p{font-size:19px;max-width:40em;margin:16px auto 28px;opacity:.9}
 .srch{display:flex;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.4);max-width:820px;margin:0 auto}
 .srch input{flex:1;border:0;background:none;color:#1d0f22;padding:20px 22px;font-size:19px;outline:0}
+.srch .sb{border:0;background:none;color:var(--mut);width:48px;display:grid;place-items:center;cursor:pointer;flex:none;min-height:auto!important;margin:0!important;padding:0!important}.srch .sb svg{width:24px;height:24px}.srch .sb:hover{color:var(--acc)}.srch .sb.rec{color:#ff2d55}
+#camO:empty{display:none}#camO{max-width:820px;margin:10px auto 0;display:flex;gap:12px;align-items:center;justify-content:center;color:var(--mut)}#camO img{width:56px;height:56px;object-fit:cover;border-radius:12px}
+#inst{margin:22px auto 0;display:block;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:10px 18px;font-weight:600;cursor:pointer}#inst[hidden]{display:none}
 .srch button{border:0;background:var(--acc);color:#fff;font-weight:900;font-size:18px;padding:0 30px;cursor:pointer;min-height:64px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;justify-content:center}
 .chips button{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:99px;padding:8px 14px;font-size:14px;cursor:pointer}
@@ -87,7 +94,9 @@ nav a:hover,nav a.on{background:var(--acc);opacity:1}
 <div class="wm" data-logo><b>בית</b> מלא</div>
 <h1><span>משווים מחירים בכל העולם. </span><span>עם AI שמבין מה אתם צריכים.</span></h1>
 <p>כתבו כל מוצר, בכל שפה. Findly מוצא את הדגמים הנכונים ומשווה ביניהם באמזון, eBay, עלי אקספרס, Walmart ובחנויות מכל העולם, במדינה שלכם.</p>
-<form class="srch" id="srchForm" role="search"><input id="q" type="search" placeholder="חפשו כל דבר: אייפון, שואב אבק רובוטי, נעלי ריצה..." aria-label="חיפוש מוצר" autocomplete="off"><button>השוואה</button></form>
+<form class="srch" id="srchForm" role="search"><input id="q" type="search" placeholder="חפשו כל דבר: אייפון, שואב אבק רובוטי, נעלי ריצה..." aria-label="חיפוש מוצר" autocomplete="off"><button type="button" class="sb" id="micB" aria-label="חיפוש קולי" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><label class="sb" id="camB" aria-label="חיפוש לפי תמונה או ברקוד"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><input type="file" id="camF" accept="image/*" capture="environment" style="position:absolute;opacity:0;width:1px;height:1px"></label><button class="go">השוואה</button></form>
+<div id="camO" aria-live="polite"></div>
+<button type="button" id="inst" hidden>התקינו את Findly כאפליקציה</button>
 <div class="chips" id="pop"></div>
 <div class="stats"><div><b>22</b><span>מדינות</span></div><div><b>17</b><span>שפות</span></div><div><b id="stN">4+</b><span>רשתות חנויות</span></div><div><b>AI</b><span>המלצה לכל מוצר</span></div></div>
 </div></section>
@@ -404,6 +413,7 @@ select[data-lang]:empty{display:none}
 body:not(.res) #back{display:none}
 body.res .sec,body.res .guides,body.res #season,body.res .season,body.res #regView,body.res .hero .chips,body.res .stats,body.res .hero p,body.res .hero h1,body.res .wm,body.res #more{display:none!important}
 body.res .hero .w{padding-top:22px;padding-bottom:22px}
+body.res .float{display:none}
 body.res #find{min-height:70vh}
 #more{display:block;margin:4px auto 0}
 /* ניווט תחתון */
@@ -766,6 +776,33 @@ addEventListener('popstate',()=>{const q=new URLSearchParams(location.search).ge
   if(a==='deps'){home();$('#deps').scrollIntoView({behavior:'smooth'});}
   if(a==='fav')$('#favBtn').click();
   if(a==='ai')$('#ab').click();});}
+
+/* ===== חיפוש לפי תמונה / ברקוד, חיפוש קולי, אפליקציה ===== */
+$('#camF').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;const o=$('#camO');let data;
+  try{data=await shrink(f);}catch(_){o.textContent='לא הצלחתי לקרוא את התמונה.';return;}
+  o.innerHTML='<img src="'+data+'" alt="">'+load('מזהה את המוצר...');
+  let code='';
+  try{if('BarcodeDetector' in window){const bm=await createImageBitmap(f);const r=await new BarcodeDetector().detect(bm);if(r[0])code=r[0].rawValue;}}catch(_){}
+  if(!AI_ON){o.innerHTML='<img src="'+data+'" alt=""><span>'+(code?'נמצא ברקוד '+esc(code)+'.':'זיהוי מוצר מתמונה עובד באתר החי.')+'</span>';if(code){$('#q').value=code;go(code);}e.target.value='';return;}
+  try{const j=await post('/api/identify',{image:data,code});
+    if(!j.name){o.innerHTML='<img src="'+data+'" alt=""><span>לא זיהיתי מוצר. נסו לצלם מקרוב, עם האריזה או התווית.</span>';return;}
+    o.innerHTML='<img src="'+data+'" alt=""><span>זיהיתי: <b>'+esc(j.name)+'</b></span>';$('#q').value=j.name;go(j.name);
+  }catch(_){o.textContent='משהו השתבש. נסו שוב.';}
+  e.target.value='';
+});
+{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(SR&&AI_ON){const m=$('#micB');m.hidden=false;let rec=null;
+  const LC={he:'he-IL',en:'en-US',es:'es-ES',fr:'fr-FR',de:'de-DE',it:'it-IT',pt:'pt-BR',ru:'ru-RU',ar:'ar-SA',tr:'tr-TR',nl:'nl-NL',pl:'pl-PL',uk:'uk-UA',hi:'hi-IN',ja:'ja-JP',ko:'ko-KR',zh:'zh-CN'};
+  m.addEventListener('click',()=>{if(rec){rec.stop();return;}rec=new SR();rec.lang=LC[window.LANG||'he']||'he-IL';rec.interimResults=true;m.classList.add('rec');
+   rec.onresult=ev=>{const t=[...ev.results].map(r=>r[0].transcript).join('');$('#q').value=t;if(ev.results[ev.results.length-1].isFinal)go(t.trim());};
+   rec.onend=()=>{m.classList.remove('rec');rec=null;};rec.onerror=()=>{m.classList.remove('rec');rec=null;};
+   try{rec.start();}catch(_){m.classList.remove('rec');rec=null;}});}}
+if(AI_ON&&'serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{});}
+{let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#inst').hidden=false;});
+ const ios=/iphone|ipad/i.test(navigator.userAgent)&&!matchMedia('(display-mode: standalone)').matches;
+ if(ios&&AI_ON)$('#inst').hidden=false;
+ $('#inst').addEventListener('click',async()=>{if(dp){dp.prompt();await dp.userChoice;dp=null;$('#inst').hidden=true;}else if(ios){$('#inst').textContent='באייפון: לחצו על כפתור השיתוף ואז "הוסף למסך הבית"';}});}
 /* ===== השוואה ===== */
 function cmpUI(){const b=$('#cmpBar');b.hidden=!cmp.length;$('#cmpTxt').textContent=cmp.length===2?'2 מוצרים נבחרו':'בחרו עוד מוצר אחד';$('#cmpGo').disabled=cmp.length<2;}
 $('#cmpX').addEventListener('click',()=>{cmp=[];render();cmpUI();});
