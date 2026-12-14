@@ -42,13 +42,19 @@ nav a:hover,nav a.on{background:var(--acc);opacity:1}
 .hb{max-width:170px;text-overflow:ellipsis;background:none;border:2px solid rgba(255,255,255,.6);color:#fff;border-radius:99px;padding:8px 16px;cursor:pointer;min-height:44px;white-space:nowrap;font-weight:700}
 @media(max-width:900px){nav{order:3;flex-basis:100%;padding-bottom:8px}}
 </style>
-<header><div class="w">
-<a class="logo" href="/" data-logo><b>בית</b>מלא</a>
-<nav class="scroll" id="nav"><a href="#baby">תינוקות</a><a href="#home">עיצוב הבית</a><a href="#sport">ספורט</a><a href="#tools">כלי עבודה</a><a href="#hot">מחפשים עכשיו</a><a href="#deps">מחלקות</a><a href="#kelim">כלים חכמים</a><a href="#gift">רשימת מתנות</a><a href="/stores">כל החנויות</a><a href="/pro">למעצבים וקבלנים</a><a href="/suppliers">למוכרים: קטלוג חינם</a></nav>
-<select data-lang class="hb" aria-label="שפה" style="background:var(--plum)"></select>
-<select id="mkt" class="hb" aria-label="מדינה לקנייה" style="background:var(--plum)"></select>
-<button class="hb" id="favBtn">המועדפים (<span id="favN">0</span>)</button>
-</div></header>
+<header class="mk"><div class="w mk1">
+<a class="logo" href="/" data-logo><b>בית</b> מלא</a>
+<label class="shipto"><small>משלוח ל</small><select id="mkt" aria-label="מדינה לקנייה"></select></label>
+<form class="srch" id="srchForm" role="search"><input id="q" type="search" placeholder="חפשו כל דבר: אייפון, שואב אבק רובוטי, נעלי ריצה..." aria-label="חיפוש מוצר" autocomplete="off"><button type="button" class="sb" id="micB" aria-label="חיפוש קולי" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><label class="sb" id="camB" aria-label="חיפוש לפי תמונה או ברקוד"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><input type="file" id="camF" accept="image/*" capture="environment" style="position:absolute;opacity:0;width:1px;height:1px"></label><button class="go">השוואה</button></form>
+<select data-lang class="lang" aria-label="שפה"></select>
+<button class="hb" id="favBtn" type="button"><small>שמורים</small><b><span id="favN">0</span> מועדפים</b></button>
+</div>
+<div class="mk2"><div class="w">
+<button type="button" id="allDeps" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>כל המחלקות</button>
+<nav class="scroll" id="nav"><a href="/deals">מבצעים</a><a href="#hot">מחפשים עכשיו</a><a href="/d/b2b">ספקים ומפעלים</a><a href="/pro">למעצבים וקבלנים</a><a href="#kelim">כלים חכמים</a><a href="#gift">רשימת מתנות</a><a href="/stores">כל החנויות</a><a href="/suppliers">למוכרים</a><a href="#baby">תינוקות</a><a href="#home">עיצוב הבית</a><a href="#sport">ספורט</a><a href="#tools">כלי עבודה</a></nav>
+</div></div>
+<div id="mega" hidden><div class="w" id="megaL"></div></div>
+</header>
 
 <style>
 #regView{background:var(--acc);color:#fff;padding:40px 0}
@@ -90,15 +96,27 @@ nav a:hover,nav a.on{background:var(--acc);opacity:1}
 .stats{display:flex;justify-content:center;gap:clamp(18px,5vw,56px);margin-top:34px;flex-wrap:wrap}
 .stats div{display:grid}.stats b{font-size:clamp(28px,4vw,40px);font-weight:900;color:var(--hi);line-height:1}.stats span{font-size:14px;opacity:.85}
 </style>
-<section class="hero" id="hero"><div class="w">
-<div class="wm" data-logo><b>בית</b> מלא</div>
-<h1><span>משווים מחירים בכל העולם. </span><span>עם AI שמבין מה אתם צריכים.</span></h1>
-<p>כתבו כל מוצר, בכל שפה. Findly מוצא את הדגמים הנכונים ומשווה ביניהם באמזון, eBay, עלי אקספרס, Walmart ובחנויות מכל העולם, במדינה שלכם.</p>
-<form class="srch" id="srchForm" role="search"><input id="q" type="search" placeholder="חפשו כל דבר: אייפון, שואב אבק רובוטי, נעלי ריצה..." aria-label="חיפוש מוצר" autocomplete="off"><button type="button" class="sb" id="micB" aria-label="חיפוש קולי" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><label class="sb" id="camB" aria-label="חיפוש לפי תמונה או ברקוד"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><input type="file" id="camF" accept="image/*" capture="environment" style="position:absolute;opacity:0;width:1px;height:1px"></label><button class="go">השוואה</button></form>
+<span id="stN" hidden></span>
+<section class="hero" id="hero"><div class="w mkh">
+<div class="car" id="car" aria-roledescription="carousel">
+<div class="sl" id="slides">
+<a class="slide s1" href="#kelim"><div><small>חדש ב-Findly</small><b>צלמו מוצר, וה-AI ימצא אותו בזול</b><span>חיפוש לפי תמונה, ברקוד או קול</span><em>לנסות עכשיו</em></div></a>
+<a class="slide s2" href="/deals"><div><small>מתעדכן כל שבוע</small><b>מבצעים מכל העולם</b><span>אמזון, eBay, עלי אקספרס וחנויות מקומיות</span><em>לכל המבצעים</em></div></a>
+<a class="slide s3" href="/d/b2b"><div><small>לעסקים</small><b>ספקים ומפעלים מכל העולם</b><span>Alibaba, DHgate, IndiaMART ועוד, בהשוואה אחת</span><em>למחלקת הספקים</em></div></a>
+<a class="slide s4" href="/pro"><div><small>Findly Pro</small><b>קישור קנייה אחד לכל פרויקט</b><span>למעצבי פנים, אדריכלים וקבלנים</span><em>להתחיל פרויקט</em></div></a>
+</div>
+<div class="dots" id="dots"></div>
+</div>
+<div class="side">
+<a class="tile t1" href="#gift"><b>רשימת מתנות</b><span>ללידה, חתונה ובר מצווה</span></a>
+<a class="tile t2" href="#kBasket"><b>השוו את כל הסל</b><span>כל המוצרים מול כל החנויות</span></a>
+<a class="tile t3" href="/stores"><b>80+ חנויות</b><span>ב-22 מדינות</span></a>
+</div>
+</div>
+<div class="w">
 <div id="camO" aria-live="polite"></div>
-<button type="button" id="inst" hidden>התקינו את Findly כאפליקציה</button>
 <div class="chips" id="pop"></div>
-<div class="stats"><div><b>22</b><span>מדינות</span></div><div><b>17</b><span>שפות</span></div><div><b id="stN">4+</b><span>רשתות חנויות</span></div><div><b>AI</b><span>המלצה לכל מוצר</span></div></div>
+<button type="button" id="inst" hidden>התקינו את Findly כאפליקציה</button>
 </div></section>
 
 
@@ -438,6 +456,89 @@ body.res #find{min-height:70vh}
  header .hb{max-width:120px}#favBtn{display:none}header nav#nav{display:none}
  .hero .w{padding-top:40px!important}
 }
+</style>
+<style id="market">
+/* ===== עיצוב בסגנון חנות ענק ===== */
+:root{--acc:#ff4747;--hi:#ff4747;--top:#131921;--top2:#232f3e;--srch:#febd69;--bg:light-dark(#f2f3f5,#0f1111);--card:light-dark(#fff,#1b1d1f);--ink:light-dark(#0f1111,#f2f2f2);--mut:light-dark(#565959,#a7abab);--line:light-dark(#e3e6e6,#2d2f31)}
+body{background:var(--bg);font-family:Heebo,Arial,sans-serif}
+h1,h2,h3{letter-spacing:0}
+header.mk{background:var(--top);color:#fff;border:0;backdrop-filter:none;position:sticky;top:0;z-index:30}
+.mk1{display:flex;align-items:center;gap:14px;min-height:64px;flex-wrap:nowrap}
+.mk .logo{color:#fff;font-size:26px;font-weight:800;white-space:nowrap}.mk .logo b{color:var(--srch)!important;background:none}
+.shipto{display:grid;line-height:1.1;color:#fff;cursor:pointer}.shipto small{font-size:12px;color:#ccc}
+.shipto select{background:none;border:0;color:#fff;font-weight:700;font-size:14px;max-width:150px;padding:0;cursor:pointer}
+.shipto select option,.mk .lang option{color:#111}
+.mk .srch{flex:1;max-width:none;margin:0;border-radius:10px;box-shadow:none;border:0;background:#fff}
+.mk .srch input{padding:12px 14px;font-size:16px;color:#111}
+.mk .srch .go{background:var(--srch)!important;color:#111!important;border-radius:0!important;margin:0!important;min-height:46px!important;padding:0 20px!important;font-weight:700}
+.mk .srch .sb{color:#555}
+.mk .lang{background:none;border:1px solid #ffffff55;color:#fff;border-radius:8px;padding:6px 8px;max-width:110px}
+.mk .hb{background:none!important;border:0!important;color:#fff!important;display:grid;line-height:1.1;text-align:start;padding:4px 6px!important;min-height:44px;max-width:none}.mk .hb small{font-size:12px;color:#ccc}.mk .hb b{font-size:14px}
+.mk2{background:var(--top2)}.mk2 .w{display:flex;align-items:center;gap:6px;min-height:42px}
+#allDeps{display:flex;align-items:center;gap:6px;background:none;border:1px solid transparent;color:#fff;font-weight:700;padding:6px 10px;border-radius:6px;cursor:pointer;white-space:nowrap}#allDeps:hover{border-color:#fff}#allDeps svg{width:20px;height:20px}
+.mk2 nav{flex:1;gap:2px!important}.mk2 nav a{color:#fff!important;opacity:1!important;padding:6px 10px!important;border-radius:6px!important;font-size:14px;border:1px solid transparent}.mk2 nav a:hover,.mk2 nav a.on{background:none!important;border-color:#fff}
+#mega{position:absolute;inset-inline:0;top:100%;background:var(--card);color:var(--ink);box-shadow:0 20px 40px rgba(0,0,0,.25);padding:20px 0;max-height:70vh;overflow:auto}
+#megaL{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px 18px}
+#megaL a{display:flex;gap:10px;align-items:center;padding:8px;border-radius:8px;text-decoration:none;color:var(--ink)}#megaL a:hover{background:var(--bg);color:var(--acc)}#megaL svg{width:22px;height:22px;color:var(--acc)}
+#megaL a small{display:block;color:var(--mut);font-size:12px}
+/* hero = carousel + tiles */
+.hero,.hero.ph{background:transparent!important;color:var(--ink);text-align:start}
+.hero .w{padding:0 20px!important}.mkh{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:14px;padding-top:16px!important}
+.float,.wm,.stats{display:none!important}
+.car{position:relative;border-radius:14px;overflow:hidden;min-height:300px}
+.sl{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;height:100%;scrollbar-width:none}.sl::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;min-height:300px;display:flex;align-items:center;padding:34px 40px;text-decoration:none;color:#fff}
+.slide div{max-width:520px;display:grid;gap:8px}.slide small{font-weight:700;opacity:.9}.slide b{font-size:clamp(26px,3.4vw,42px);font-weight:800;line-height:1.1}.slide span{font-size:17px;opacity:.95}
+.slide em{font-style:normal;justify-self:start;background:#fff;color:#111;font-weight:700;border-radius:99px;padding:10px 20px;margin-top:8px}
+.s1{background:linear-gradient(120deg,#ff4747,#ff8a00)}.s2{background:linear-gradient(120deg,#7b2ff7,#f107a3)}.s3{background:linear-gradient(120deg,#0a5cff,#00c6ff)}.s4{background:linear-gradient(120deg,#131921,#3a4a63)}
+.dots{position:absolute;bottom:12px;inset-inline-start:40px;display:flex;gap:6px}.dots button{width:10px;height:10px;border-radius:50%;border:0;background:#ffffff88;cursor:pointer;padding:0}.dots button.on{background:#fff;width:26px;border-radius:99px}
+.side{display:grid;gap:10px}
+.tile{border-radius:14px;padding:16px;text-decoration:none;color:#111;display:grid;align-content:center;gap:4px}.tile b{font-size:18px}.tile span{font-size:14px;opacity:.8}
+.t1{background:#ffe7e7}.t2{background:#fff3d6}.t3{background:#e4f0ff}
+.hero .chips{justify-content:flex-start;margin:12px 0 0}.hero .chips button{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+#inst{margin:12px 0 0}
+#camO{justify-content:flex-start}
+@media(max-width:860px){.mkh{grid-template-columns:1fr}.side{grid-template-columns:repeat(3,1fr)}.tile{padding:12px}.tile b{font-size:15px}.tile span{display:none}.slide{padding:24px;min-height:220px}.car{min-height:220px}
+ .mk1{flex-wrap:wrap;gap:8px;padding-top:8px;padding-bottom:8px}.mk .srch{order:5;flex-basis:100%}.shipto{margin-inline-start:auto}.mk .hb{display:none}.mk2 nav#nav{display:flex!important}}
+/* sections on gray bg -> white panels */
+.sec>.w{background:var(--card);border-radius:14px;padding:22px}
+.sec{padding:16px 0 0}
+.sec>.w>h2,.sh2{font-size:clamp(22px,2.6vw,28px)!important;font-weight:800!important;margin-bottom:14px}
+/* category circles */
+.dg{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))!important;gap:8px!important}
+.dg a,.dg button{background:none!important;border:0!important;box-shadow:none!important;min-height:0!important;padding:6px!important;gap:6px!important}
+.dg .di{width:78px;height:78px;border-radius:50%!important;background:linear-gradient(135deg,#fff1f1,#eef4ff)!important;color:var(--acc)!important;transition:transform .15s}
+.dg a:hover .di{transform:scale(1.06)}.dg .di svg{width:36px;height:36px}
+.dg .dn{font-size:14px!important;font-weight:600}.dg small{display:none}
+/* product cards: dense */
+.rs{grid-auto-columns:minmax(200px,220px)!important;gap:10px!important}
+#grid.grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))!important;gap:10px!important}
+.card{border-radius:10px!important;padding:8px 8px 12px!important;border:1px solid var(--line);gap:6px!important;background:var(--card)!important}
+.card:hover{box-shadow:0 6px 20px rgba(0,0,0,.1)}
+.th{height:170px!important;border-radius:8px!important}
+.card .cat,.card .tip,.cbx{display:none!important}
+.card h3{font-size:15px!important;font-weight:500!important;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card p{font-size:13px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .in{padding:0 4px!important;gap:6px!important}
+.badge{font-size:11px!important}.badge.hot{background:var(--acc)!important}
+.buy{flex-direction:column;gap:6px!important}.buy a{padding:9px!important;font-size:14px!important;border-radius:8px!important}
+.buy .a1{background:var(--srch)!important;color:#111!important}.buy .a2{border:1px solid var(--line)!important}
+.heart{top:14px!important;inset-inline-end:14px!important;width:36px!important;height:36px!important}
+.tabs button{border-radius:99px;font-size:14px;padding:6px 14px;min-height:36px}
+.tabs button.on{background:var(--top)!important;border-color:var(--top)!important;color:#fff!important}
+/* tools & others */
+.kc{border-radius:14px!important}#kRoom,#kList,#kGift,#kCmp,#kBasket{background:var(--bg)!important}
+.btn,.kc label.btn{background:var(--acc)!important;color:#fff!important;border-radius:8px!important}
+#find{background:transparent!important;padding:16px 0}#find>.w{background:var(--card);border-radius:14px;padding:22px}
+.cr{border-radius:10px!important}.cr .rk{background:var(--acc)!important;color:#fff!important}
+.sc a{border-radius:8px!important}.sc a span{color:var(--acc)!important}
+#ab{background:var(--top)!important;color:#fff!important}#ab i{background:var(--srch)!important}
+.guides{background:var(--top2)!important;color:#fff!important;margin-top:16px}.g li::before{border-color:var(--srch)!important}.g{border-top-color:var(--srch)!important}
+.ft{background:var(--top)!important;color:#ccc}.ft .fc>b,.ft .fl{color:#fff!important}.ft a{color:#ccc!important}.ft .fd{border-color:#ffffff22!important}
+body.res .hero{display:none!important}
+.hero .w.mkh{padding-top:16px!important}
+section.sec:has(> .w > .tl){display:none}
+#back{color:var(--acc)!important}
 </style>
 <script>
 {
@@ -830,6 +931,20 @@ $('#bGo').addEventListener('click',async()=>{
   const sv=$('#bSave');if(sv)sv.onclick=async()=>{sv.textContent='שומר...';try{const j=await post('/api/proj/create',{proj:{title:'הסל שלי',country:mkt,items:L.map(n=>({r:'סל',n,k:1,q:n}))}});const link=location.origin+'/p/'+j.id;sv.outerHTML='<a href="'+esc(link)+'" style="background:var(--ink);color:var(--bg)">לסל המשותף</a><a href="https://wa.me/?text='+encodeURIComponent('הסל שלי\n'+link)+'" target="_blank" rel="noopener">שליחה בוואטסאפ</a>';}catch(_){sv.textContent='לא נשמר, נסו שוב';}};
 });
 if(MODE==='b2b'){const t=document.createElement('div');t.className='b2bt';t.innerHTML='מצב ספקים וסיטונאות · <a href="/">חזרה לקניות רגילות</a>';$('#hero .w').prepend(t);$('#q').placeholder='מה אתם צריכים לייצר או לקנות בכמויות?';}
+
+/* ===== חנות ענק: תפריט מחלקות וקרוסלה ===== */
+$('#megaL').innerHTML=DEPS.map(([n,d])=>{const sl=slugOf(n);return '<a href="'+(sl?'/d/'+sl:'/?q='+encodeURIComponent(n))+'">'+SV(DI[n]||DI['בית ועיצוב'])+'<span>'+esc(n)+'<small>'+esc(d)+'</small></span></a>';}).join('');
+{const b=$('#allDeps'),m=$('#mega');b.addEventListener('click',()=>{m.hidden=!m.hidden;b.setAttribute('aria-expanded',!m.hidden);});document.addEventListener('click',e=>{if(!e.target.closest('#mega,#allDeps'))m.hidden=true;});document.addEventListener('keydown',e=>{if(e.key==='Escape')m.hidden=true;});}
+{const sl=$('#slides'),n=sl.children.length,dots=$('#dots');let cur=0,t;
+ dots.innerHTML=[...Array(n)].map((_,k)=>'<button type="button" aria-label="באנר '+(k+1)+'"></button>').join('');
+ const show=k=>{cur=(k+n)%n;sl.children[cur].scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});[...dots.children].forEach((d,j)=>d.classList.toggle('on',j===cur));};
+ const dir=()=>getComputedStyle(sl).direction==='rtl'?-1:1;
+ sl.addEventListener('scroll',()=>{const k=Math.round(Math.abs(sl.scrollLeft)/sl.clientWidth);if(k!==cur){cur=k;[...dots.children].forEach((d,j)=>d.classList.toggle('on',j===cur));}},{passive:true});
+ dots.addEventListener('click',e=>{const b=e.target.closest('button');if(b){show([...dots.children].indexOf(b));restart();}});
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const restart=()=>{clearInterval(t);if(!reduce)t=setInterval(()=>{if(!document.hidden)show(cur+1);},6000);};
+ [...dots.children][0].classList.add('on');restart();
+ $('#car').addEventListener('pointerenter',()=>clearInterval(t));$('#car').addEventListener('pointerleave',restart);}
 /* ===== השוואה ===== */
 function cmpUI(){const b=$('#cmpBar');b.hidden=!cmp.length;$('#cmpTxt').textContent=cmp.length===2?'2 מוצרים נבחרו':'בחרו עוד מוצר אחד';$('#cmpGo').disabled=cmp.length<2;}
 $('#cmpX').addEventListener('click',()=>{cmp=[];render();cmpUI();});
