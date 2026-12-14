@@ -190,3 +190,6 @@ html.a11y-na *,html.a11y-na *::before,html.a11y-na *::after{animation:none!impor
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
+
+/* מחלקה נוכחית גלויה בפס המחלקות */
+(() => { const go = () => document.querySelector('.dnav [aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' }); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go(); })();

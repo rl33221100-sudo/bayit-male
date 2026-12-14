@@ -56,7 +56,7 @@ nav a:hover,nav a.on{background:var(--acc);opacity:1}
 </div>
 <div class="mk2"><div class="w">
 <button type="button" id="allDeps" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>כל המחלקות</button>
-<nav class="scroll" id="nav"><a href="/deals">מבצעים</a><a href="#hot">מחפשים עכשיו</a><a href="/d/b2b">ספקים ומפעלים</a><a href="/pro">למעצבים וקבלנים</a><a href="#kelim">כלים חכמים</a><a href="#gift">רשימת מתנות</a><a href="/stores">כל החנויות</a><a href="/suppliers">למוכרים</a><a href="#baby">תינוקות</a><a href="#home">עיצוב הבית</a><a href="#sport">ספורט</a><a href="#tools">כלי עבודה</a></nav>
+<nav class="scroll" id="nav"><a href="/deals">מבצעים</a><a href="#hot">מחפשים עכשיו</a><a href="/d/b2b">ספקים ומפעלים</a><a href="/pro">למעצבים וקבלנים</a><a href="#kelim">כלים חכמים</a><a href="#gift">רשימת מתנות</a><a href="/stores">כל החנויות</a><a href="/suppliers">למוכרים</a><a href="/best">השוואות</a><a href="/d/electronics">אלקטרוניקה</a><a href="/d/phones">טלפונים</a><a href="/d/appliances">מוצרי חשמל</a><a href="/d/fashion">אופנה</a><a href="/d/baby">תינוקות</a><a href="/d/home">בית ועיצוב</a><a href="/d/sport">ספורט</a><a href="/d/tools">כלי עבודה</a><a href="/d/grocery">סופר ומזון</a></nav>
 </div></div>
 <div id="mega" hidden><div class="w" id="megaL"></div></div>
 </header>
@@ -629,6 +629,31 @@ section.sec:has(> .w > .tl){display:none}
 .cbtn{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:8px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 </style>
 <style>.cbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-4px 0 14px;font-size:13px;color:var(--mut)}.cch{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer}.cch.me{background:var(--top);color:#fff;border-color:var(--top);cursor:default}.cadd{border:1px dashed var(--acc);background:none;color:var(--acc);border-radius:99px;padding:5px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}</style>
+<style>
+@view-transition{navigation:auto}
+/* ===== עיצוב השוואה ===== */
+.cmpw{margin:0 0 22px}.cmpw .sh2{margin:0 0 10px}
+.cmpT{display:grid;border:1px solid var(--line);border-radius:16px;overflow:auto;background:var(--card)}
+.cmpT .ch,.cmpT .crw{display:grid;grid-template-columns:110px repeat(var(--n),minmax(170px,1fr))}
+.cmpT span{padding:12px 14px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.5}
+.cmpT .ch span{background:var(--bg);display:flex;flex-direction:column;gap:6px;align-items:flex-start}.cmpT .ch b{font-size:15px}
+.cmpT [role=rowheader]{font-weight:700;color:var(--mut);background:var(--bg)}
+.cmpT .crw:last-child span{border-bottom:0}
+.cgo{color:var(--acc);font-weight:800;text-decoration:none}
+.lv{display:inline-block;font-size:12px;font-weight:800;color:var(--c);border:1px solid var(--c);border-radius:99px;padding:1px 9px}
+.rhd{display:flex;gap:12px;align-items:center;margin-bottom:6px}.rhd h3{margin:0 0 4px}
+.ri{position:relative;flex:none;width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#ffe3d8,#dfe8ff);color:var(--acc);display:grid;place-items:center}.ri svg{width:30px;height:30px}
+.ri b{position:absolute;top:-6px;inset-inline-start:-6px;background:var(--acc);color:#fff;width:22px;height:22px;border-radius:50%;font-size:12px;display:grid;place-items:center}
+.cr .rk{display:none}
+.pc{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.pc span{font-size:13px;border-radius:99px;padding:3px 10px}.pp{background:#e6f6ec;color:#0a6b2e}.cn{background:#fdecec;color:#a32020}
+:root[data-theme=dark] .pp{background:#12351f;color:#8fe0aa}:root[data-theme=dark] .cn{background:#3a1616;color:#f3a3a3}:root[data-theme=dark] .ri{background:linear-gradient(135deg,#2a1d1f,#1b2230)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pp{background:#12351f;color:#8fe0aa}:root:not([data-theme=light]) .cn{background:#3a1616;color:#f3a3a3}:root:not([data-theme=light]) .ri{background:linear-gradient(135deg,#2a1d1f,#1b2230)}}
+#fRes[data-z=""] .zt:not(.open) .zr:nth-child(n+6){display:none}
+.zmore{border:1px dashed var(--line);background:none;color:var(--ink);border-radius:12px;padding:10px;font:inherit;font-weight:700;cursor:pointer}.zmore:hover{border-color:var(--acc);color:var(--acc)}
+#fRes:not([data-z=""]) .zmore{display:none}
+.cr{scroll-margin-top:130px}
+@media(max-width:760px){.cmpT .ch,.cmpT .crw{grid-template-columns:88px repeat(var(--n),minmax(150px,1fr))}}
+</style>
 <script>
 {
 /* ===== הגדרות בעל האתר (ב-Cloudflare הן מוזרקות אוטומטית) ===== */
@@ -895,6 +920,11 @@ async function runFind(q){
     showFind(q,j);
   }catch(_){if(my!==findSeq)return;showFind(q,localFind());}
 }
+const LV={budget:['חסכוני','#0a8f3c'],mid:['ביניים','#0a5cff'],premium:['פרימיום','#8a3ffc']};
+const lvl=l=>LV[l]?'<span class="lv" style="--c:'+LV[l][1]+'">'+LV[l][0]+'</span>':'';
+const zMore=q=>{const n=stores(q).length-5;return n>0?'<button type="button" class="zmore">עוד '+n+' חנויות ▾</button>':'';};
+const cmpTable=items=>{if(items.length<2)return '';const R=[['מתאים ל','why'],['יתרון','pro'],['חיסרון','con'],['מה לבדוק','check']].filter(([,k])=>items.some(i=>i[k]));
+  return '<div class="cmpw"><h2 class="sh2">השוואה מהירה</h2><div class="cmpT" role="table" style="--n:'+items.length+'"><div class="ch" role="row"><span role="columnheader"></span>'+items.map((it,n)=>'<span role="columnheader"><b>'+esc(it.name)+'</b>'+lvl(it.level)+'</span>').join('')+'</div>'+R.map(([l,k])=>'<div class="crw" role="row"><span role="rowheader">'+l+'</span>'+items.map(it=>'<span role="cell">'+esc(it[k]||'—')+'</span>').join('')+'</div>').join('')+'<div class="crw" role="row"><span role="rowheader"></span>'+items.map((it,n)=>'<span role="cell"><a class="cgo" href="#it'+n+'">להשוואת מחירים ↓</a></span>').join('')+'</div></div></div>';};
 let LASTF=null;
 const ctryBar=()=>{const nm=c=>(MKT.find(m=>m[0]===c)||[c,c])[1].replace(/\s*\(.*\)/,'');return '<div class="cbar"><span>חנויות מ:</span><b class="cch me">'+esc(nm(mkt))+'</b>'+(CX.includes('ALL')?'<button type="button" class="cch" data-cx="-ALL">כל העולם ✕</button>':CX.map(c=>'<button type="button" class="cch" data-cx="-'+c+'">'+esc(nm(c))+' ✕</button>').join('')+'<select class="cadd" aria-label="הוספת מדינה"><option value="">+ עוד מדינה</option><option value="ALL">כל העולם</option>'+MKT.filter(m=>m[0]!==mkt&&!CX.includes(m[0])).map(m=>'<option value="'+m[0]+'">'+esc(m[1].replace(/\s*\(.*\)/,''))+'</option>').join('')+'</select>')+'</div>';};
 function showFind(q,j){LASTF=[q,j];
@@ -904,7 +934,7 @@ function showFind(q,j){LASTF=[q,j];
     const rel=j.related||[];$('#fRel').hidden=!rel.length;$('#fRelL').innerHTML=rel.map(x=>'<button type="button">'+esc(x)+'</button>').join('');
     $('#fShops').hidden=!sh.length;$('#fShopsL').innerHTML=sh.map(([n,u])=>'<a href="'+esc(u)+'" target="_blank" rel="nofollow noopener">'+esc(n)+'</a>').join('');
     const items=j.items||[];$('#fRes').className=items.length?'cmp':'fg';
-    $('#fRes').dataset.z='';$('#fRes').innerHTML=items.length?'<div class="fh"><span>'+items.length+' התאמות · השוואה ב-'+stores('x').length+' רשתות · '+esc((MKT.find(m=>m[0]===mkt)||MKT[0])[1])+'</span>'+zFilt(q)+'</div>'+ctryBar()+items.map((it,n)=>'<div class="cr"><div class="n"><h3><span class="rk">'+(n+1)+'</span>'+esc(it.name)+'</h3><p>'+esc(it.why)+'</p>'+(it.check?'<div class="tip"><b>מה לבדוק:</b> '+esc(it.check)+'</div>':'')+'<div class="nbt">'+(OFFERS_ON&&AI_ON?'<button type="button" class="pbtn" data-oq="'+esc(it.query||q)+'">מחירים אמיתיים, מהזול ליקר</button>':'')+'<button type="button" class="addc" data-n="'+esc(it.name)+'" data-q="'+esc(it.query||q)+'">+ הוספה לסל</button><button type="button" class="ib alb" data-n="'+esc(it.name)+'" data-q="'+esc(it.query||q)+'">'+BELL+'התראת מחיר</button><button type="button" class="ib shb" data-n="'+esc(it.name)+'">'+SHR+'שיתוף</button></div></div><div class="zt">'+zRows(it.query||q)+'</div></div>').join('')+'<p class="znote">המחיר הסופי, המשלוח והזמינות נקבעים בחנות. החנות נפתחת בלשונית חדשה, והתוצאות נשארות פתוחות כאן.</p>':'<div class="fc">לא מצאתי. נסו לנסח אחרת.'+stBtns(q)+'</div>';
+    $('#fRes').dataset.z='';$('#fRes').innerHTML=items.length?'<div class="fh"><span>'+items.length+' התאמות · השוואה ב-'+stores('x').length+' רשתות · '+esc((MKT.find(m=>m[0]===mkt)||MKT[0])[1])+'</span>'+zFilt(q)+'</div>'+ctryBar()+cmpTable(items)+items.map((it,n)=>'<div class="cr" id="it'+n+'"><div class="n"><div class="rhd"><span class="ri">'+SV(DI[DEPT]||'<path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/>')+'<b>'+(n+1)+'</b></span><div><h3>'+esc(it.name)+'</h3>'+lvl(it.level)+'</div></div><p>'+esc(it.why)+'</p>'+(it.pro||it.con?'<div class="pc">'+(it.pro?'<span class="pp">✓ '+esc(it.pro)+'</span>':'')+(it.con?'<span class="cn">✕ '+esc(it.con)+'</span>':'')+'</div>':'')+(it.check?'<div class="tip"><b>מה לבדוק:</b> '+esc(it.check)+'</div>':'')+'<div class="nbt">'+(OFFERS_ON&&AI_ON?'<button type="button" class="pbtn" data-oq="'+esc(it.query||q)+'">מחירים אמיתיים, מהזול ליקר</button>':'')+'<button type="button" class="addc" data-n="'+esc(it.name)+'" data-q="'+esc(it.query||q)+'">+ הוספה לסל</button><button type="button" class="ib alb" data-n="'+esc(it.name)+'" data-q="'+esc(it.query||q)+'">'+BELL+'התראת מחיר</button><button type="button" class="ib shb" data-n="'+esc(it.name)+'">'+SHR+'שיתוף</button></div></div><div class="zt">'+zRows(it.query||q)+zMore(it.query||q)+'</div></div>').join('')+'<p class="znote">המחיר הסופי, המשלוח והזמינות נקבעים בחנות. החנות נפתחת בלשונית חדשה, והתוצאות נשארות פתוחות כאן.</p>':'<div class="fc">לא מצאתי. נסו לנסח אחרת.'+stBtns(q)+'</div>';
     setTimeout(()=>{try{saveCart();}catch(_){}} ,0);
     if((j.local||[]).length){$('#fSup').hidden=false;$('#fSupL').innerHTML=j.local.map(supCard).join('');}
   }
@@ -1269,6 +1299,7 @@ $('#cartP').addEventListener('click',async e=>{const b=e.target.closest('[data-s
 });
 {const sp=new URLSearchParams(location.search);const sy=sp.get('sync'),ct=sp.get('cart');
  if(sy&&/^[a-z0-9]{6,20}\.[a-z0-9]{10,40}$/.test(sy)){const [id,key]=sy.split('.');SY={id,key};store.set('fl-sync',SY);history.replaceState(null,'',location.pathname);syncPull().then(()=>{toast('הסנכרון פעיל ✓');openCart();});}
+ else if(ct==='open'){history.replaceState(null,'',location.pathname);openCart();}
  else if(ct){try{if(mergeIn(b64d(ct).map(x=>({...x,id:x.id||((x.k==='o'?'o:':'q:')+(x.url||x.q))})),[]))toast('הסל ששותף נוסף לסל שלכם ✓');history.replaceState(null,'',location.pathname);openCart();}catch(_){}}
  else syncPull();}
 
@@ -1276,6 +1307,8 @@ $('#cartP').addEventListener('click',async e=>{const b=e.target.closest('[data-s
 const setCX=v=>{CX=v;store.set('fl-ctry',CX);if(LASTF)showFind(LASTF[0],LASTF[1]);};
 $('#fRes').addEventListener('change',e=>{const s=e.target.closest('.cadd');if(!s||!s.value)return;setCX(s.value==='ALL'?['ALL']:[...CX.filter(c=>c!=='ALL'),s.value]);});
 $('#fRes').addEventListener('click',e=>{const b=e.target.closest('[data-cx]');if(!b)return;const c=b.dataset.cx.slice(1);setCX(CX.filter(x=>x!==c));});
+
+$('#fRes').addEventListener('click',e=>{const b=e.target.closest('.zmore');if(b){b.parentElement.classList.add('open');b.remove();return;}const a=e.target.closest('a.cgo');if(a){e.preventDefault();document.querySelector(a.getAttribute('href'))?.scrollIntoView({behavior:'smooth',block:'start'});}});
 }
 </script>
 </body>
