@@ -33,6 +33,7 @@ export default {
     CFG_JSON = JSON.stringify({ tags: tags(env), aliKey: String(env.ALI_SHORTKEY || "").replace(/[^A-Za-z0-9_-]/g, ""), ebayCamp: String(env.EBAY_CAMPID || "").replace(/[^0-9]/g, "") }).replace(/</g, "\\u003c");
     GEO_NOW = String(req.cf?.country || "").replace(/[^A-Z]/g, "").slice(0, 2);
     SKIM = (/^[0-9]{3,8}X[0-9]{3,10}$/.test(env.SKIMLINKS_ID || "") ? `<script async src="https://s.skimresources.com/js/${env.SKIMLINKS_ID}.skimlinks.js"></script>` : "")
+      + (/^[a-f0-9]{32}$/.test(env.SOVRN_KEY || "") ? `<script>var vglnk={key:"${env.SOVRN_KEY}"};</script><script async src="https://cdn.viglink.com/api/vglnk.js"></script>` : "")
       + (/^[a-f0-9]{32}$/.test(env.CF_BEACON || "") ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${env.CF_BEACON}"}'></script>` : "");
     const url = new URL(req.url);
     const p = url.pathname.replace(/\/+$/, "") || "/";

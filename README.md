@@ -13,6 +13,7 @@
 - `EBAY_CLIENT_ID` + `EBAY_CLIENT_SECRET` (Secret): מפתחות מ-eBay Developers – מפעילים מחירים אמיתיים מהזול ליקר
 - `EBAY_CAMPID` (Text, לא חובה): מזהה קמפיין מ-eBay Partner Network
 - `SKIMLINKS_ID` (Text, לא חובה): מזהה Skimlinks – הופך קישורים לאלפי חנויות לקישורי שותף
+- `SOVRN_KEY` (Text, לא חובה): מפתח Sovrn Commerce – חלופה ל-Skimlinks
 - `ADMIN_KEY` (Secret): סיסמה לעמוד /admin לאישור קטלוגים של ספקים
 - `CANONICAL_HOST` (Text): הדומיין הראשי, `fin-dly.com`. מפעיל העברה אוטומטית מ-workers.dev ומ-www לכתובת הראשית
 - `CF_BEACON` (Text, לא חובה): הטוקן של Cloudflare Web Analytics – למדידת כניסות
