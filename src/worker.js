@@ -18,6 +18,8 @@ const sorted = () => [...ARTICLES].sort((a, b) => b.date.localeCompare(a.date));
 export default {
   async fetch(req, env) {
     TAGS_JSON = JSON.stringify(tags(env));
+    CFG_JSON = JSON.stringify({ tags: tags(env), aliKey: String(env.ALI_SHORTKEY || "").replace(/[^A-Za-z0-9_-]/g, ""), ebayCamp: String(env.EBAY_CAMPID || "").replace(/[^0-9]/g, "") }).replace(/</g, "\\u003c");
+    GEO_NOW = String(req.cf?.country || "").replace(/[^A-Z]/g, "").slice(0, 2);
     SKIM = (/^[0-9]{3,8}X[0-9]{3,10}$/.test(env.SKIMLINKS_ID || "") ? `<script async src="https://s.skimresources.com/js/${env.SKIMLINKS_ID}.skimlinks.js"></script>` : "")
       + (/^[a-f0-9]{32}$/.test(env.CF_BEACON || "") ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${env.CF_BEACON}"}'></script>` : "");
     const url = new URL(req.url);
@@ -33,6 +35,9 @@ export default {
     if (p === "/api/admin/list" && req.method === "POST") return admin(req, env, "list");
     if (p === "/api/admin/act" && req.method === "POST") return admin(req, env, "act");
     if (p === "/suppliers") return suppliersPage(url);
+    if (p === "/pro") return proPage(url, req);
+    if (p === "/api/pro/ai" && req.method === "POST") return proAI(req, env);
+    if (p === "/api/proj/create" && req.method === "POST") return projWrite(req, env, "pcreate");
     if (p === "/privacy" || p === "/terms" || p === "/about" || p === "/contact") return legalPage(p.slice(1), url);
     if (p === "/api/contact" && req.method === "POST") return contact(req, env);
     if (p === "/admin") return adminPage(url);
@@ -42,6 +47,10 @@ export default {
     if ((m = p.match(/^\/api\/reg\/([a-z0-9]{6,12})\/take$/)) && req.method === "POST") return regTake(req, env, m[1]);
     if ((m = p.match(/^\/r\/([a-z0-9]{6,12})$/))) return home(req, env, url, m[1]);
     if ((m = p.match(/^\/c\/([a-z0-9]{6,12})$/))) return catalogPage(env, url, m[1]);
+    if ((m = p.match(/^\/p\/([a-z0-9]{6,12})$/))) return projPage(url, m[1]);
+    if ((m = p.match(/^\/api\/proj\/([a-z0-9]{6,12})$/)) && req.method === "GET") return regDO(env, "pget", { id: m[1] });
+    if ((m = p.match(/^\/api\/proj\/([a-z0-9]{6,12})\/update$/)) && req.method === "POST") return projWrite(req, env, "pupdate", m[1]);
+    if ((m = p.match(/^\/api\/proj\/([a-z0-9]{6,12})\/mark$/)) && req.method === "POST") return projMark(req, env, m[1]);
     if (p === "/" || p === "/index.html") return home(req, env, url);
     if (p === "/maamarim") return list(url);
     if (p.startsWith("/maamar/")) return article(decodeURIComponent(p.slice(8)), env, url);
@@ -77,12 +86,12 @@ ${Object.keys(LN).concat("he").map(l => `<link rel="alternate" hreflang="${l}" h
   return html(h);
 }
 
-let TAGS_JSON = "{}", SKIM = "";
+let TAGS_JSON = "{}", SKIM = "", CFG_JSON = "{}", GEO_NOW = "";
 function shell(title, desc, url, body, extraHead = "", lang = "") {
   const dir = !lang || lang === "ar" ? "rtl" : "ltr";
   return `<!DOCTYPE html><html lang="${lang || "he"}" dir="${dir}"><head>${lang ? `<script>window.__LANG=${JSON.stringify(lang)};</script>` : ""}<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} | בית מלא</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(url)}">
-<script>window.__GEO="";</script><script src="/tr.js"></script>${SKIM}<style>html.trw body{opacity:0}</style>
+<script>window.__GEO=${JSON.stringify(GEO_NOW)};window.__CFG=${CFG_JSON};</script><script src="/tr.js"></script>${SKIM}<style>html.trw body{opacity:0}</style>
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">${extraHead}
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -91,7 +100,7 @@ function shell(title, desc, url, body, extraHead = "", lang = "") {
 a{color:inherit}h1,h2{font-weight:700;letter-spacing:-.01em;line-height:1.12;margin:0}
 header{background:light-dark(rgba(255,255,255,.86),rgba(0,0,0,.8));color:var(--ink);backdrop-filter:blur(18px);border-bottom:1px solid #8883;position:sticky;top:0;z-index:5}header div{max-width:1000px;margin:auto;padding:14px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 .logo{font-size:26px;font-weight:700;text-decoration:none}.logo b{color:var(--acc)}
-header nav{display:flex;gap:14px;flex-wrap:wrap}header nav a{text-decoration:none;opacity:.85;padding:6px 10px;border-radius:8px}header nav a:hover{background:var(--card);opacity:1}
+header nav{display:flex;gap:6px;flex:1;overflow-x:auto;white-space:nowrap;scrollbar-width:none}header nav::-webkit-scrollbar{display:none}header div{flex-wrap:nowrap!important}header nav a{text-decoration:none;opacity:.85;padding:6px 10px;border-radius:8px}header nav a:hover{background:var(--card);opacity:1}
 .hero{position:relative;color:#fff;background:#1d1d1f center/cover no-repeat;min-height:420px;display:flex;align-items:end}
 .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.72))}
 .hero div{position:relative;max-width:1000px;margin:auto;width:100%;padding:48px 20px}.hero h1{font-size:clamp(34px,5.6vw,60px)}.hero p{margin:10px 0 0;opacity:.9}
@@ -110,7 +119,7 @@ ul.l{padding-inline-start:22px}ul.l li{margin:6px 0}
 .grid .im{height:190px;background:#e3e3e8 center/cover}.grid div.t{padding:16px 18px 20px}.grid b{font-size:21px;line-height:1.3;display:block;margin:6px 0}.grid p{margin:0;color:var(--mut);font-size:16px}
 footer{border-top:1px solid #8883;padding:24px 20px;text-align:center;font-size:14px;color:var(--mut)}
 </style></head><body>
-<header><div><a class="logo" href="/" data-logo><b>בית</b> מלא</a><nav><a href="/#baby">תינוקות</a><a href="/#home">עיצוב הבית</a><a href="/#sport">ספורט</a><a href="/#tools">כלי עבודה</a><a href="/#kelim">כלים חכמים</a><a href="/#gift">רשימת מתנות</a><a href="/maamarim">מדריכים</a><a href="/suppliers">למוכרים</a></nav><select data-lang aria-label="שפה" style="margin-inline-start:auto;background:var(--bg);color:var(--ink);border:1px solid #8884;border-radius:99px;padding:6px 10px"></select></div></header>
+<header><div><a class="logo" href="/" data-logo><b>בית</b> מלא</a><nav><a href="/#baby">תינוקות</a><a href="/#home">עיצוב הבית</a><a href="/#sport">ספורט</a><a href="/#tools">כלי עבודה</a><a href="/#kelim">כלים חכמים</a><a href="/#gift">רשימת מתנות</a><a href="/maamarim">מדריכים</a><a href="/pro">למעצבים וקבלנים</a><a href="/suppliers">למוכרים</a></nav><select data-lang aria-label="שפה" style="margin-inline-start:auto;background:var(--bg);color:var(--ink);border:1px solid #8884;border-radius:99px;padding:6px 10px"></select></div></header>
 ${body}
 <script>{try{const m=JSON.parse(localStorage.getItem("bm-mkt")||"null");const D={IL:"com",US:"com",GB:"co.uk",CA:"ca",AU:"com.au",DE:"de",FR:"fr",IT:"it",ES:"es",NL:"nl",BE:"com.be",SE:"se",PL:"pl",TR:"com.tr",AE:"ae",SA:"sa",EG:"eg",IN:"in",JP:"co.jp",SG:"sg",BR:"com.br",MX:"com.mx"};const d=D[m];const T=${TAGS_JSON.replace(/</g, "\\u003c")};if(d&&d!=="com")for(const a of document.querySelectorAll('a[href^="https://www.amazon.com/s"]')){const u=new URL(a.href);const k=u.searchParams.get("k");a.href="https://www.amazon."+d+"/s?k="+encodeURIComponent(k)+(T[d]?"&tag="+encodeURIComponent(T[d]):"");}}catch(e){}}</script>
 <footer><div><a href="/about">אודות</a> · <a href="/privacy">מדיניות פרטיות</a> · <a href="/terms">תנאי שימוש</a> · <a href="/contact">צור קשר</a> · <a href="/suppliers">למוכרים</a></div><div style="margin-top:8px">גילוי נאות: האתר משתתף בתוכניות שותפים, בהן של אמזון, eBay ועלי אקספרס. קנייה דרך הקישורים עשויה לזכות אותנו בעמלה, בלי תוספת למחיר שלכם.</div><div data-notr dir="ltr" style="margin-top:4px">As an Amazon Associate I earn from qualifying purchases.</div></footer>
@@ -147,7 +156,7 @@ async function list(url, lang = "", env = null) {
 
 async function sitemap(url, env) {
   const cats = (await supShowcase(env, 500)).map(c => ["/c/" + c.id, new Date(c.created || Date.now()).toISOString().slice(0, 10)]);
-  const u = [["/", "2026-12-13"], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date]), ["/en/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/en/maamar/" + a.slug, a.date]), ["/suppliers", "2026-12-13"], ["/about", "2026-12-14"], ["/privacy", "2026-12-14"], ["/terms", "2026-12-14"], ["/contact", "2026-12-14"], ...cats];
+  const u = [["/", "2026-12-13"], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date]), ["/en/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/en/maamar/" + a.slug, a.date]), ["/suppliers", "2026-12-13"], ["/pro", "2026-12-14"], ["/about", "2026-12-14"], ["/privacy", "2026-12-14"], ["/terms", "2026-12-14"], ["/contact", "2026-12-14"], ...cats];
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${u.map(([p, d]) => `<url><loc>${url.origin}${encodeURI(p)}</loc><lastmod>${d}</lastmod></url>`).join("\n")}\n</urlset>`, { headers: { "content-type": "application/xml" } });
 }
 
@@ -309,7 +318,7 @@ export class Registry {
       await s.put("l:" + id, { title: b.title, name: b.name, occasion: b.occasion, key, created: Date.now(), items: b.items.map(q => ({ q, t: 0 })) });
       return json({ id, key });
     }
-    if (["tget", "tput", "screate", "sget", "slist", "sact", "ssearch", "madd", "mlist"].includes(op)) return this.more(op, b);
+    if (["tget", "tput", "screate", "sget", "slist", "sact", "ssearch", "madd", "mlist", "pcreate", "pget", "pupdate", "pmark"].includes(op)) return this.more(op, b);
     const L = await s.get("l:" + b.id);
     if (!L) return json({ error: "not found" }, 404);
     if (op === "get") return json({ title: L.title, name: L.name, occasion: L.occasion, items: L.items.map(i => ({ q: i.q, t: !!i.t })) });
@@ -348,6 +357,10 @@ export class Registry {
       else if (b.act === "delete") await s.delete("s:" + b.id);
       return json({ ok: true });
     }
+    if (op === "pcreate") { let id; do { id = rid(8); } while (await s.get("p:" + id)); const key = rid(20); await s.put("p:" + id, { ...b.proj, key, created: Date.now() }); return json({ id, key }); }
+    if (op === "pget") { const P = await s.get("p:" + b.id); if (!P) return json({ error: "not found" }, 404); const { key, ...pub } = P; return json(pub); }
+    if (op === "pupdate") { const P = await s.get("p:" + b.id); if (!P) return json({ error: "not found" }, 404); if (P.key !== b.key) return json({ error: "denied" }, 403); const old = new Map(P.items.map(i => [i.n + "|" + i.r, i.b])); b.proj.items.forEach(i => { if (old.get(i.n + "|" + i.r)) i.b = true; }); await s.put("p:" + b.id, { ...P, ...b.proj, key: P.key, updated: Date.now() }); return json({ ok: true }); }
+    if (op === "pmark") { const P = await s.get("p:" + b.id); if (!P) return json({ error: "not found" }, 404); const it = P.items[b.i]; if (!it) return json({ error: "no item" }, 404); it.b = !!b.b; await s.put("p:" + b.id, P); return json({ ok: true }); }
     if (op === "madd") { await s.put("m:" + Date.now() + ":" + rid(4), { ...b.msg, at: Date.now() }); return json({ ok: true }); }
     if (op === "mlist") { const out = []; for (const [, m] of await s.list({ prefix: "m:", reverse: true, limit: 200 })) out.push(m); return json(out); }
     if (op === "ssearch") {
@@ -549,7 +562,7 @@ async function trArticle(env, a, lang, short = false) {
 // ===== קבצים לגוגל ולמנועי AI =====
 function robots(url) {
   const bots = ["Googlebot", "Bingbot", "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-User", "Claude-SearchBot", "PerplexityBot", "Applebot", "DuckDuckBot"];
-  return bots.map(b => `User-agent: ${b}\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /r/\n`).join("\n") + `\nUser-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /r/\n\nSitemap: ${url.origin}/sitemap.xml\n`;
+  return bots.map(b => `User-agent: ${b}\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /r/\nDisallow: /p/\n`).join("\n") + `\nUser-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /r/\nDisallow: /p/\n\nSitemap: ${url.origin}/sitemap.xml\n`;
 }
 async function llms(url, env) {
   const cats = await supShowcase(env, 50);
@@ -611,4 +624,91 @@ const LEGAL = {
 function legalPage(k, url) {
   const [t, b] = LEGAL[k];
   return html(shell(t, t + " – Findly", url.origin + "/" + k, `<main><h1 style="font-size:clamp(32px,5vw,48px);margin-bottom:18px">${t}</h1>${b}</main>`));
+}
+
+// ===== Findly Pro: פרויקטים למעצבים, אדריכלים וקבלנים =====
+function cleanProj(x) {
+  const items = (Array.isArray(x?.items) ? x.items : []).slice(0, 300).map(i => ({ r: cut(i.r, 40).trim() || "כללי", n: cut(i.n, 120).trim(), k: Math.max(1, Math.min(9999, parseInt(i.k) || 1)), s: cut(i.s, 200).trim(), q: cut(i.q, 120).trim(), u: okUrl(i.u) })).filter(i => i.n);
+  return { title: cut(x?.title, 80).trim() || "פרויקט", by: cut(x?.by, 60).trim(), client: cut(x?.client, 60).trim(), country: cut(x?.country, 2).replace(/[^A-Z]/g, "") || "US", items };
+}
+async function projWrite(req, env, op, id) {
+  if (limited(req.headers.get("cf-connecting-ip") || "x")) return json({ error: "rate" }, 429);
+  let b; try { b = await req.json(); } catch { return json({ error: "bad json" }, 400); }
+  const proj = cleanProj(b.proj);
+  if (!proj.items.length) return json({ error: "no items" }, 400);
+  return regDO(env, op, { id, key: cut(b.key, 40), proj });
+}
+async function projMark(req, env, id) {
+  let b; try { b = await req.json(); } catch { return json({ error: "bad json" }, 400); }
+  return regDO(env, "pmark", { id, i: Math.max(0, parseInt(b.i) || 0), b: !!b.b });
+}
+async function proAI(req, env) {
+  const body = await guard(req, env);
+  if (body instanceof Response) return body;
+  const brief = cut(body.brief, 1500).trim();
+  if (!brief) return json({ error: "no brief" }, 400);
+  const country = cut(body.country, 2).replace(/[^A-Z]/g, "") || "US";
+  const system = langLine(body.lang || "he") + `You are a procurement assistant for interior designers, architects and contractors on Findly Pro. From the project brief, build a complete purchase list grouped by room/area (country: ${country}).
+Return JSON only: {"title":"short project title","rooms":[{"room":"room or area name","items":[{"n":"item name","k":quantity,"s":"spec: size, material, color or standard","q":"short English search query for online stores"}]}]}
+Include everything the brief implies (furniture, lighting, textiles, decor, fixtures, and materials or tools if it is renovation). Realistic quantities. 10-60 items in total. No prices, no brand names unless the brief names them. If the language is not specified above, write in Hebrew.`;
+  try {
+    const t = await claude(env, { max_tokens: 5000, system, messages: [{ role: "user", content: brief }] });
+    const j = pickJSON(t);
+    return json({ title: cut(j.title, 80), rooms: (j.rooms || []).slice(0, 20).map(r => ({ room: cut(r.room, 40), items: (r.items || []).slice(0, 60).map(i => ({ n: cut(i.n, 120), k: Math.max(1, Math.min(9999, parseInt(i.k) || 1)), s: cut(i.s, 200), q: cut(i.q, 120) })) })) });
+  } catch (e) { return json({ error: String(e.message || e) }, 502); }
+}
+const PRO_CSS = `<style>
+.pw{max-width:1000px;margin:auto;padding:32px 20px 80px}
+.box{background:var(--card);border-radius:24px;padding:22px;margin-bottom:18px}
+.box h2{font-size:24px;margin-bottom:12px}
+.pw input,.pw textarea,.pw select{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid #8884;background:var(--bg);color:var(--ink);width:100%}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.pb{background:var(--acc);color:#fff;border:0;border-radius:99px;padding:13px 22px;font-weight:700;cursor:pointer;font-size:16px}
+.pb.dk{background:var(--ink);color:var(--bg)}
+.room{margin-top:18px}.room h3{font-size:20px;margin-bottom:8px}.room h3 small{font-size:14px;color:var(--mut);font-weight:400}
+.it{display:grid;grid-template-columns:84px 1fr 44px;gap:10px;align-items:start;background:var(--bg);border:1px solid #8883;border-radius:16px;padding:10px;margin-bottom:8px}
+.it .tx{display:grid;gap:6px}.it .x{border:0;background:none;font-size:24px;cursor:pointer;color:var(--mut);height:44px}
+.lk{font-size:13px;color:var(--acc)}
+.empty{padding:26px;text-align:center;color:var(--mut)}
+.ld{display:inline-flex;gap:10px;align-items:center;font-weight:700}.ld i{width:16px;height:16px;border-radius:50%;border:3px solid var(--acc);border-top-color:transparent;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.done{background:var(--bg);border:1px solid #8883;border-radius:18px;padding:16px;display:grid;gap:10px}.lnk{word-break:break-all;font-weight:700}
+.sh{display:flex;gap:8px;flex-wrap:wrap}.sh a,.sh button{border:0;border-radius:99px;padding:10px 16px;font-weight:700;cursor:pointer;text-decoration:none;font-size:15px;background:var(--card);color:var(--ink)}.sh .wa{background:#25d366;color:#0b2e16}.sh .op{background:var(--ink);color:var(--bg)}
+.row{display:grid;grid-template-columns:90px minmax(0,1fr) minmax(0,1.3fr);gap:12px;align-items:center;background:var(--bg);border:1px solid #8883;border-radius:16px;padding:12px;margin-bottom:8px}
+.row.bought{opacity:.55}.row.bought b{text-decoration:line-through}
+.chk{display:flex;gap:6px;align-items:center;font-size:14px;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.nm{display:block}.nm b{margin-inline-end:8px}.nm .qty{font-weight:700;color:var(--acc)}.nm small{display:block}.nm small{color:var(--mut)}
+.stl{display:flex;flex-wrap:wrap;gap:6px}.stl a{border:1px solid #8884;border-radius:99px;padding:7px 12px;font-size:14px;font-weight:600;text-decoration:none}.stl a:first-child{background:var(--acc);color:#fff;border-color:var(--acc)}
+.bar{height:10px;background:var(--card);border-radius:99px;overflow:hidden;margin:14px 0 6px}.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+@media(max-width:700px){.row{grid-template-columns:1fr}.it{grid-template-columns:70px 1fr 40px}}
+</style>`;
+function proPage(url) {
+  const body = `<section class="hero" style="min-height:360px"><div><span class="tag">Findly Pro</span><h1>לכל פרויקט, קישור קנייה אחד</h1><p>למעצבי פנים, אדריכלים וקבלנים. מתארים את הפרויקט, ה-AI בונה רשימת רכש מלאה לפי חדרים, מוסיפים מוצרים מכל חנות בעולם, והלקוח מקבל קישור אחד לקנות הכול, בכל מדינה.</p></div></section>
+${PRO_CSS}
+<div class="pw">
+<div class="box"><h2>1. פרטי הפרויקט</h2><div class="g2">
+<input id="pTitle" maxlength="80" placeholder="שם הפרויקט, למשל: דירת 4 חדרים בתל אביב" aria-label="שם הפרויקט">
+<input id="pBy" maxlength="60" placeholder="שם המעצב/ת או החברה" aria-label="שם המעצב">
+<input id="pClient" maxlength="60" placeholder="שם הלקוח (לא חובה)" aria-label="שם הלקוח">
+<select id="pCountry" aria-label="מדינת המשלוח"></select></div></div>
+<div class="box"><h2>2. תארו את הפרויקט, וה-AI יבנה רשימת רכש</h2>
+<form id="aiForm" style="display:grid;gap:10px"><textarea id="brief" rows="4" maxlength="1500" placeholder="למשל: סלון 30 מ״ר בסגנון סקנדינבי, חדר שינה הורים, חדר ילדים לשני בנים, מטבח פתוח. תקציב בינוני. צבעים: לבן, עץ אלון וירוק זית." aria-label="תיאור הפרויקט"></textarea><button class="pb">בנו לי רשימה</button></form>
+<div id="aiOut" aria-live="polite" style="margin-top:10px"></div></div>
+<div class="box"><h2>3. הוספת פריט מכל חנות בעולם</h2>
+<form id="addForm" class="g2"><input id="aN" maxlength="120" placeholder="שם הפריט" aria-label="שם הפריט"><input id="aK" type="number" min="1" max="9999" value="1" aria-label="כמות"><input id="aR" list="rlist" maxlength="40" placeholder="חדר / אזור" aria-label="חדר"><input id="aS" maxlength="200" placeholder="מפרט (לא חובה)" aria-label="מפרט"><input id="aU" type="url" placeholder="קישור למוצר בכל חנות (לא חובה)" aria-label="קישור למוצר" data-notr><button class="pb dk">הוספה</button><datalist id="rlist"></datalist></form></div>
+<div class="box"><h2>רשימת הרכש <small id="count" style="font-size:15px;color:var(--mut);font-weight:400"></small></h2><div id="items"></div>
+<div style="margin-top:16px;display:grid;gap:10px"><button class="pb" id="save" type="button">שמירה וקבלת קישור קנייה</button><div id="saveOut" aria-live="polite"></div></div></div>
+<div class="box" id="mine" hidden><h2>הפרויקטים שלי</h2><ul class="l" id="mineL"></ul></div>
+</div>
+<script src="/stores.js"></script><script src="/pro.js"></script>`;
+  return html(shell("Findly Pro: קישור קנייה אחד לכל פרויקט", "למעצבי פנים, אדריכלים וקבלנים: AI בונה רשימת רכש לפי חדרים, מוסיפים מוצרים מכל חנות בעולם, והלקוח מקבל קישור אחד לקנות הכול.", url.origin + "/pro", body));
+}
+function projPage(url, id) {
+  const body = `${PRO_CSS}<div class="pw">
+<div class="box" style="background:var(--ink);color:var(--bg)"><span class="tag">Findly Pro</span><h1 id="pT" style="font-size:clamp(28px,4.5vw,44px);margin:10px 0 6px">טוען...</h1><div id="pM" style="opacity:.75"></div>
+<div class="bar"><i id="prog"></i></div><div id="progT" style="font-size:14px;opacity:.8"></div>
+<div class="sh" style="margin-top:14px"><button type="button" id="csv">ייצוא לאקסל (CSV)</button><button type="button" id="copy">העתקת כל הקישורים</button><button type="button" id="wa" class="wa">שליחה בוואטסאפ</button></div></div>
+<div id="pv"><div class="empty"><span class="ld"><i></i>טוען את הפרויקט...</span></div></div>
+<p style="color:var(--mut);font-size:14px;margin-top:20px">המחירים, המשלוח לכל מדינה והמלאי נקבעים בכל חנות. <a href="/pro">רוצים פרויקט משלכם? Findly Pro</a></p>
+</div><script>window.__PROJ=${JSON.stringify(id)};</script><script src="/stores.js"></script><script src="/proj.js"></script>`;
+  return html(shell("פרויקט ב-Findly Pro", "רשימת רכש מלאה לפרויקט, עם קישורי קנייה מכל העולם.", url.origin + "/p/" + id, body, '<meta name="robots" content="noindex">'));
 }
