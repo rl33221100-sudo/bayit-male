@@ -22,3 +22,6 @@ class_name = "Registry"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Registry"]
+
+[vars]
+CANONICAL_HOST = "fin-dly.com"
