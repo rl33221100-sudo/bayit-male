@@ -1,3 +1,20 @@
+/* מצב לילה: נטען מוקדם בכל עמוד, וכפתור החלפה בעמודים הפנימיים */
+(() => {
+  let t = null; try { t = JSON.parse(localStorage.getItem('fl-theme')); } catch (e) {}
+  const R = document.documentElement; if (t === 'dark' || t === 'light') R.dataset.theme = t;
+  const st = document.createElement('style'); st.textContent = ':root[data-theme=dark]{color-scheme:dark}:root[data-theme=light]{color-scheme:light}.thb2{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid #ffffff44;background:none;color:#fff;cursor:pointer;display:grid;place-items:center;padding:0}.thb2 svg{width:18px;height:18px}';
+  document.head.appendChild(st);
+  const dark = () => R.dataset.theme ? R.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  const ic = d => d ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+  const go = () => {
+    if (document.getElementById('thB')) return;
+    const sel = document.querySelector('header select[data-lang]'); if (!sel) return;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'thb2'; b.setAttribute('aria-label', 'מצב לילה'); b.innerHTML = ic(dark());
+    b.onclick = () => { const n = dark() ? 'light' : 'dark'; R.dataset.theme = n; try { localStorage.setItem('fl-theme', JSON.stringify(n)); } catch (e) {} b.innerHTML = ic(dark()); };
+    sel.after(b);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
 /* Findly / בית מלא – שכבת תרגום אוטומטית לכל השפות.
    הטקסט באתר כתוב בעברית. בכל שפה אחרת, כל מחרוזת מתורגמת פעם אחת ע"י Claude,
    נשמרת בשרת ובדפדפן, ומוחלפת במקום. תוכן שהסוכן מוסיף מתורגם לבד. */
