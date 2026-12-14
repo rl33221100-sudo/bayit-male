@@ -20,6 +20,15 @@ const sorted = () => [...ARTICLES].sort((a, b) => b.date.localeCompare(a.date));
 
 export default {
   async fetch(req, env) {
+    // מעבר לכתובת הראשית (למשל fin-dly.com): פעיל רק כשמוגדר CANONICAL_HOST ב-Cloudflare
+    const canon = String(env.CANONICAL_HOST || "").toLowerCase().replace(/[^a-z0-9.-]/g, "");
+    if (canon) {
+      const u0 = new URL(req.url);
+      if (u0.hostname !== canon && (u0.hostname.endsWith(".workers.dev") || u0.hostname === "www." + canon)) {
+        u0.hostname = canon; u0.protocol = "https:"; u0.port = "";
+        return Response.redirect(u0.toString(), 301);
+      }
+    }
     TAGS_JSON = JSON.stringify(tags(env));
     CFG_JSON = JSON.stringify({ tags: tags(env), aliKey: String(env.ALI_SHORTKEY || "").replace(/[^A-Za-z0-9_-]/g, ""), ebayCamp: String(env.EBAY_CAMPID || "").replace(/[^0-9]/g, "") }).replace(/</g, "\\u003c");
     GEO_NOW = String(req.cf?.country || "").replace(/[^A-Z]/g, "").slice(0, 2);
