@@ -897,12 +897,12 @@ function bestLinks(env, q) {
   ];
 }
 async function bestAI(env, b) {
-  const key = "t:best1:" + b.slug;
+  const key = "t:best2:" + b.slug;
   try { const got = await doJSON(env, "tget", { keys: [key] }); if (got[key]) return JSON.parse(got[key]); } catch {}
   if (!env.ANTHROPIC_API_KEY) return null;
   try {
     const t = await Promise.race([
-      claude(env, { max_tokens: 1200, system: `You write short, honest Hebrew buying advice for a price-comparison site. Answer ONLY in this exact line format, one item per line, no other text:
+      claude(env, { max_tokens: 3000, system: `You write short, honest Hebrew buying advice for a price-comparison site. Answer ONLY in this exact line format, one item per line, no other text:
 WHO: one sentence - who this product is for
 F: a thing to look for (write exactly 5 F lines)
 M: a common buying mistake (write exactly 3 M lines)
@@ -924,7 +924,8 @@ A: its answer, 1-2 sentences
       else if (k === "A" && o.faq.length && !o.faq[o.faq.length - 1].a) o.faq[o.faq.length - 1].a = S(v, 400);
     }
     o.faq = o.faq.filter(f => f.q && f.a);
-    if (o.features.length < 3) return null;
+    if (o.features.length < 4 || o.faq.length < 2 || !o.mistakes.length) return null;
+    if (/[\u0590-\u05FF]$/.test(o.faq[o.faq.length - 1].a) && o.faq[o.faq.length - 1].a.length < 15) return null;
     await doJSON(env, "tput", { map: { [key]: JSON.stringify(o) } });
     return o;
   } catch { return null; }
