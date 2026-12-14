@@ -883,7 +883,7 @@ function showFind(q,j){
     $('#fShops').hidden=!sh.length;$('#fShopsL').innerHTML=sh.map(([n,u])=>'<a href="'+esc(u)+'" target="_blank" rel="nofollow noopener">'+esc(n)+'</a>').join('');
     const items=j.items||[];$('#fRes').className=items.length?'cmp':'fg';
     $('#fRes').dataset.z='';$('#fRes').innerHTML=items.length?'<div class="fh"><span>'+items.length+' התאמות · השוואה ב-'+stores('x').length+' רשתות · '+esc((MKT.find(m=>m[0]===mkt)||MKT[0])[1])+'</span>'+zFilt(q)+'</div>'+items.map((it,n)=>'<div class="cr"><div class="n"><h3><span class="rk">'+(n+1)+'</span>'+esc(it.name)+'</h3><p>'+esc(it.why)+'</p>'+(it.check?'<div class="tip"><b>מה לבדוק:</b> '+esc(it.check)+'</div>':'')+'<div class="nbt">'+(OFFERS_ON&&AI_ON?'<button type="button" class="pbtn" data-oq="'+esc(it.query||q)+'">מחירים אמיתיים, מהזול ליקר</button>':'')+'<button type="button" class="addc" data-n="'+esc(it.name)+'" data-q="'+esc(it.query||q)+'">+ הוספה לסל</button></div></div><div class="zt">'+zRows(it.query||q)+'</div></div>').join('')+'<p class="znote">המחיר הסופי, המשלוח והזמינות נקבעים בחנות. החנות נפתחת בלשונית חדשה, והתוצאות נשארות פתוחות כאן.</p>':'<div class="fc">לא מצאתי. נסו לנסח אחרת.'+stBtns(q)+'</div>';
-    if(typeof saveCart==='function')setTimeout(saveCart,0);
+    setTimeout(()=>{try{saveCart();}catch(_){}} ,0);
     if((j.local||[]).length){$('#fSup').hidden=false;$('#fSupL').innerHTML=j.local.map(supCard).join('');}
   }
 }
