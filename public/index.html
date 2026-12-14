@@ -234,6 +234,10 @@ nav a:hover,nav a.on{background:var(--acc);opacity:1}
 <p>מסמנים "להשוואה" על שני מוצרים, ו-Claude מסביר בעברית פשוטה מה ההבדל ולמי מתאים כל אחד.</p>
 <a class="btn dk" href="#shop">לבחירת מוצרים</a>
 <div id="cmpOut" class="out" aria-live="polite"></div></div>
+<div class="kc" id="kBasket" style="grid-column:1/-1"><span class="k">חדש</span><h3>השוו את כל הסל</h3>
+<p>כותבים רשימת קניות, מוצר בכל שורה, ומקבלים טבלה אחת עם כל המוצרים מול כל החנויות. אפשר לשמור ולשתף כפרויקט.</p>
+<textarea id="bIn" rows="4" placeholder="מכונת קפה&#10;שואב אבק רובוטי&#10;סיר לחץ" aria-label="רשימת מוצרים" style="font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"></textarea>
+<button class="btn" id="bGo" type="button">השוו את הסל</button><div id="bOut" class="out" aria-live="polite"></div></div>
 </div></div></section>
 
 <style>
@@ -299,13 +303,14 @@ footer{padding:30px 0 90px;font-size:14px;color:var(--mut)}footer .w{display:gri
 <h2 class="sh2">לפני שקונים: 3 דברים לבדוק</h2>
 <div class="gg" id="gg"></div>
 </div></section>
-<footer><div class="w">
-<div><b>בית מלא</b> · המלצות קנייה לבית, לתינוק, לאימון ולשיפוץ</div>
-<div><a href="/about">אודות</a> · <a href="/privacy">מדיניות פרטיות</a> · <a href="/terms">תנאי שימוש</a> · <a href="/contact">צור קשר</a></div>
-<div>גילוי נאות: האתר משתתף בתוכניות שותפים, בהן של אמזון, eBay ועלי אקספרס. קנייה דרך הקישורים עשויה לזכות אותנו בעמלה קטנה, בלי שום תוספת למחיר שלכם. המחירים והזמינות נקבעים בחנויות עצמן.</div>
-<div data-notr dir="ltr">As an Amazon Associate I earn from qualifying purchases.</div>
-<div><a href="/suppliers">יש לך חנות? קבלו קטלוג אוטומטי בחינם</a> · צילומי אווירה: Unsplash.</div>
-</div></footer>
+<footer class="ft"><div class="fw">
+<div class="fc"><b class="fl" data-logo><b>בית</b> מלא</b><p>השוואת מחירים עם AI, בכל חנות ובכל מדינה.</p></div>
+<div class="fc"><b>קניות</b><a href="#deps">כל המחלקות</a><a href="/deals">מבצעים</a><a href="/stores">כל החנויות</a><a href="/maamarim">מדריכי קנייה</a></div>
+<div class="fc"><b>כלים</b><a href="#kelim">סורק חדרים</a><a href="#gift">רשימת מתנות</a><a href="/pro">Findly Pro למעצבים</a><a href="/d/b2b">ספקים ומפעלים</a></div>
+<div class="fc"><b>לעסקים</b><a href="/suppliers">קטלוג חינם לחנויות</a><a href="/pro">פרויקטים וקבלנים</a><a href="/contact">צור קשר</a></div>
+<div class="fc"><b>מידע</b><a href="/about">אודות</a><a href="/privacy">מדיניות פרטיות</a><a href="/terms">תנאי שימוש</a></div>
+</div><div class="fd">האתר משתתף בתוכניות שותפים, בהן של אמזון, eBay ועלי אקספרס. קנייה דרך הקישורים עשויה לזכות אותנו בעמלה, בלי תוספת למחיר. <span data-notr dir="ltr">As an Amazon Associate I earn from qualifying purchases.</span> צילומי אווירה: Unsplash.</div></footer>
+<style>.ft{background:var(--card);padding:44px 20px 100px;font-size:14px;color:var(--mut)}.ft .fw{max-width:1240px;margin:auto;display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:24px}.ft .fc{display:grid;gap:8px;align-content:start}.ft .fc>b{color:var(--ink);font-size:15px}.ft a{text-decoration:none;color:var(--mut)}.ft a:hover{color:var(--acc)}.ft .fl{font-size:24px;font-weight:700;color:var(--ink)}.ft .fl b{color:var(--acc)}.ft p{margin:0}.ft .fd{max-width:1240px;margin:28px auto 0;padding-top:16px;border-top:1px solid var(--line);font-size:12px;line-height:1.6}@media(max-width:760px){.ft .fw{grid-template-columns:1fr 1fr}.ft .fc:first-child{grid-column:1/-1}}</style>
 
 <style>
 #cmpBar{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:25;background:var(--plum);color:#fff;border-radius:99px;padding:8px 8px 8px 18px;display:flex;gap:12px;align-items:center;box-shadow:0 12px 34px rgba(0,0,0,.35);max-width:calc(100vw - 40px)}
@@ -387,6 +392,10 @@ select[data-lang]:empty{display:none}
 .ag a{border-radius:24px}
 </style>
 <style id="ux">
+.bt{border-collapse:collapse;width:100%;font-size:14px}.bt th,.bt td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:start;white-space:nowrap}.bt a{color:var(--acc);font-weight:600;text-decoration:none}.b2bt{display:inline-block;background:var(--card);border-radius:99px;padding:6px 14px;font-size:14px;margin-bottom:18px}
+
+.th.tg{display:grid;place-items:center;position:relative}.th .bi{width:92px;height:92px;border-radius:28px;background:rgba(255,255,255,.75);color:var(--acc);display:grid;place-items:center;box-shadow:0 12px 30px rgba(10,92,255,.12)}.th .bi svg{width:50px;height:50px}.th .tt{position:absolute;top:12px;inset-inline-start:12px;background:var(--acc);color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px}
+
 /* בועות */
 .hero{overflow:hidden}
 .float span{position:absolute;width:58px;height:58px;border-radius:18px;background:var(--card);color:var(--acc);display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.08);animation:fl 7s ease-in-out infinite;animation-delay:calc(var(--i)*-.9s)}
@@ -404,6 +413,7 @@ select[data-lang]:empty{display:none}
 #ac .ai{color:var(--mut);display:grid}#ac svg{width:18px;height:18px}
 /* מחלקות עם אייקונים */
 .dg{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))!important}
+.dg a{border-radius:22px;padding:18px 10px;text-decoration:none;color:var(--ink);background:var(--card);display:flex;flex-direction:column;align-items:center;gap:8px;min-height:132px;text-align:center;border:1px solid transparent}.dg a:hover{border-color:var(--line);background:var(--bg);box-shadow:0 8px 24px rgba(0,0,0,.06)}
 .dg button{align-items:center;text-align:center!important;justify-content:flex-start!important;gap:8px;min-height:132px!important;padding:18px 10px!important}
 .dg .di{width:52px;height:52px;border-radius:16px;background:var(--bg);color:var(--acc);display:grid;place-items:center}
 .dg .di svg{width:28px;height:28px}.dg .dn{font-weight:600;font-size:16px}
@@ -449,6 +459,8 @@ const SUP=/*SUP*/[];
 const STORES=/*STORES*/[];
 const OFFERS_ON=/*OFFERS*/false;
 const DEALS=/*DEALS*/[];
+const CATEG=/*CATEG*/[];
+let MODE=new URLSearchParams(location.search).get('b2b')?'b2b':'retail';
 const UPDATED='13.12.2026';
 const CATS={baby:'תינוקות',home:'עיצוב הבית',sport:'ספורט',tools:'כלי עבודה ושיפוץ'};
 const COL={baby:'#eef3ff',home:'#eef3ff',sport:'#eef3ff',tools:'#eef3ff'};
@@ -574,7 +586,7 @@ const wa=(t,l)=>'https://wa.me/?text='+encodeURIComponent(t+'\n'+l);
 if(IMG.home){
   const h=$('#hero');h.classList.add('ph');h.style.setProperty('--hbg','url("'+encodeURI(IMG.home.src)+'")');
 }
-$('#tl').innerHTML=Object.keys(CATS).map(k=>{const ph=photo(k,0);return '<a href="#'+k+'" class="'+(ph?'ph':'')+'" style="background-color:'+COL[k]+(ph?';background-image:linear-gradient(180deg,rgba(36,8,44,0) 20%,rgba(36,8,44,.85)),url(&quot;'+encodeURI(ph)+'&quot;)':'')+'">'+ico(k)+'<b>'+CATS[k]+'</b><span>'+CDESC[k]+' · '+P.filter(p=>p.c===k).length+' מוצרים</span></a>';}).join('');
+$('#tl').innerHTML=Object.keys(CATS).map(k=>{const ph='';return '<a href="#'+k+'" class="'+(ph?'ph':'')+'" style="background-color:'+COL[k]+(ph?';background-image:linear-gradient(180deg,rgba(36,8,44,0) 20%,rgba(36,8,44,.85)),url(&quot;'+encodeURI(ph)+'&quot;)':'')+'">'+ico(k)+'<b>'+CATS[k]+'</b><span>'+CDESC[k]+' · '+P.filter(p=>p.c===k).length+' מוצרים</span></a>';}).join('');
 
 /* ===== עונה ומדריכים ===== */
 const SEA=ART.find(a=>a.season);
@@ -587,9 +599,10 @@ $('#gg').innerHTML=G.map(g=>'<div class="g"><h3>'+g.h+'</h3><ul>'+g.l.map(x=>'<l
 let fav=store.get('bm-fav',[]),cmp=[];
 let cat='all',query='',onlyFav=false,showAll=false;
 const heart='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="currentColor"/></svg>';
-const card=(p,i)=>{const ph=photo(p.c,i);return '<article class="card">'+
+const CI={baby:'תינוקות',home:'בית ועיצוב',sport:'ספורט',tools:'כלי עבודה'};const GR={baby:['#e8f0ff','#fde8f1'],home:['#eef3ff','#fff4dc'],sport:['#e7f6ef','#e8f0ff'],tools:['#fff1e0','#eef3ff']};
+const card=(p,i)=>{const ph='';return '<article class="card">'+
  '<button class="heart'+(fav.includes(p.q)?' on':'')+'" data-f="'+esc(p.q)+'" aria-label="שמירה למועדפים">'+heart+'</button>'+
- '<div class="th" style="background-color:'+COL[p.c]+(ph?';background-image:linear-gradient(180deg,rgba(36,8,44,0) 45%,rgba(36,8,44,.55)),url(&quot;'+encodeURI(ph)+'&quot;)':'')+'">'+ico(p.c)+'</div>'+
+ '<div class="th tg" style="background:linear-gradient(135deg,'+GR[p.c][0]+','+GR[p.c][1]+')"><span class="bi">'+(typeof SV==='function'?SV(DI[CI[p.c]]):IC[p.c])+'</span>'+(p.tr?'<span class="tt">טרנד</span>':'')+'</div>'+
  '<div class="in"><span class="cat">'+CATS[p.c]+'</span><h3>'+esc(p.n)+'</h3>'+(p.tr?'<span class="badge hot">מחפשים עכשיו</span>':p.b?'<span class="badge">'+esc(p.b)+'</span>':'')+
  '<p>'+esc(p.d)+'</p><div class="tip"><b>מה לבדוק:</b> '+esc(p.t)+'</div>'+
  '<label class="cbx"><input type="checkbox" data-c="'+esc(p.q)+'"'+(cmp.includes(p.q)?' checked':'')+'> להשוואה</label>'+
@@ -653,7 +666,8 @@ const LOCAL={
 const GSH={IL:'iw',US:'en',GB:'en',CA:'en',AU:'en',DE:'de',FR:'fr',IT:'it',ES:'es',NL:'nl',JP:'ja',BR:'pt-BR',MX:'es',IN:'en',AE:'ar',SA:'ar',TR:'tr',PL:'pl',SE:'sv',BE:'nl',SG:'en',EG:'ar'};
 const tpl=(s,q)=>s.replace('{q}',E(q));
 const dirLocal=()=>STORES.filter(x=>x.s&&x.c.includes(mkt)&&!/^(Amazon|eBay|AliExpress)$/.test(x.n)&&x.t.some(t=>t==='הכול'||t==='השוואת מחירים')).slice(0,5);
-const stores=q=>[
+const b2bStores=q=>STORES.filter(x=>x.b2b).map(x=>[x.n,x.s?tpl(x.s,q):'https://www.google.com/search?q='+E('site:'+x.d+' '+q)]).concat([['כל הספקים (Google)','https://www.google.com/search?q='+E(q+' manufacturer wholesale supplier')]]);
+const stores=q=>MODE==='b2b'?b2bStores(q):[
  ['Amazon',amz(q)],['eBay',ebay(q)],['AliExpress',ali(q)],
  ...(STORES.length?dirLocal().map(x=>[x.n,tpl(x.s,q)]):(LOCAL[mkt]||[]).map(([n,u,end])=>[n,u+E(q)+(end||'')])),
  ['Temu','https://www.temu.com/search_result.html?search_key='+E(q)],
@@ -666,11 +680,11 @@ function supCard(x){return '<a class="fs" href="'+esc(safeUrl(x.u)||('/c/'+encod
 let findSeq=0;
 async function runFind(q){
   const sec=$('#find');sec.hidden=false;const my=++findSeq;
-  $('#fTitle').textContent='תוצאות עבור "'+q+'"';$('#fIntro').textContent='';
+  $('#fTitle').textContent=(MODE==='b2b'?'ספקים ומפעלים: ':'תוצאות עבור ')+'"'+q+'"';$('#fIntro').textContent='';
   $('#fRes').innerHTML='<div class="fc">'+load('ה-AI מחפש בשבילכם בכל החנויות...')+'</div>';$('#fSup').hidden=true;
   if(!document.body.classList.contains('res'))sec.scrollIntoView({behavior:'smooth'});
   const localFind=()=>{const m=P.filter(p=>(p.n+' '+p.d).includes(q)).slice(0,4);return {intro:'השוואה בין כל החנויות במדינה שבחרתם.',items:[{name:q,why:'בדקו את המחיר בכל אחת מהחנויות, ובחרו את הזול ביותר.',check:'',query:q},...m.map(p=>({name:p.n,why:p.d,check:p.t,query:p.q}))],local:[]};};
-  try{const j=AI_ON?await post('/api/find',{q}):localFind();if(my!==findSeq)return;
+  try{const j=AI_ON?await post('/api/find',{q,b2b:MODE==='b2b'}):localFind();if(my!==findSeq)return;
     showFind(q,j);
   }catch(_){if(my!==findSeq)return;showFind(q,localFind());}
 }
@@ -689,7 +703,7 @@ $('#srchForm').addEventListener('submit',()=>{const q=$('#q').value.trim();if(q)
 if(SUP.length){$('#stores').hidden=false;$('#storesL').innerHTML=SUP.map(c=>'<a href="/c/'+encodeURIComponent(c.id)+'" data-tra="'+esc(c.lang||'')+'">'+(safeUrl(c.img)?'<div class="im" style="background-image:url(&quot;'+esc(c.img)+'&quot;)"></div>':'<div class="im"></div>')+'<div class="t"><span class="kk">'+esc(c.country||'')+'</span><b>'+esc(c.store)+'</b><p>'+esc(c.intro||'')+'</p></div></a>').join('');}
 
 /* ===== מחלקות וחיפושים פופולריים ===== */
-const DEPS=[['אלקטרוניקה','טלוויזיות, רמקולים, מצלמות','#e6ddff'],['טלפונים','סמארטפונים ואביזרים','#ffe3ec'],['מחשבים','ניידים, מסכים, מקלדות','#d9f0ff'],['גיימינג','קונסולות ואביזרים','#e2ffe8'],['מוצרי חשמל','שואבים, מכונות קפה, מטבח','#fff3c4'],['אופנה','בגדים, נעליים, תיקים','#ffe0d6'],['טיפוח ויופי','שיער, עור, איפור','#ffe3f6'],['בריאות','ויטמינים ומכשירי מדידה','#e4fff8'],['תינוקות','עגלות, בטיחות ושינה','#ffe3ec'],['צעצועים','לכל גיל','#fff3c4'],['בית ועיצוב','תאורה, שטיחים, אחסון','#f1e6f5'],['כלי עבודה','מברגות, מדידה, שיפוץ','#ffe0b8'],['ספורט','כושר, ריצה, אופניים','#e6ddff'],['רכב','רכבים, חלפים, אביזרים','#d9f0ff'],['חיות מחמד','מזון, צעצועים, מיטות','#e2ffe8'],['גינה','כלים, השקיה, ריהוט','#e4fff8'],['משרד','כיסאות, שולחנות, ציוד','#ffe0d6'],['טיולים','מזוודות, ציוד שטח','#fff3c4'],['סופר ומזון','מזון, משקאות, מוצרי ניקיון','#e2ffe8'],['ספרים ולימודים','ספרים, ציוד לימודים','#f1e6f5'],['מוזיקה','כלי נגינה וציוד','#ffe0d6']];
+const DEPS=[['אלקטרוניקה','טלוויזיות, רמקולים, מצלמות','#e6ddff'],['טלפונים','סמארטפונים ואביזרים','#ffe3ec'],['מחשבים','ניידים, מסכים, מקלדות','#d9f0ff'],['גיימינג','קונסולות ואביזרים','#e2ffe8'],['מוצרי חשמל','שואבים, מכונות קפה, מטבח','#fff3c4'],['אופנה','בגדים, נעליים, תיקים','#ffe0d6'],['טיפוח ויופי','שיער, עור, איפור','#ffe3f6'],['בריאות','ויטמינים ומכשירי מדידה','#e4fff8'],['תינוקות','עגלות, בטיחות ושינה','#ffe3ec'],['צעצועים','לכל גיל','#fff3c4'],['בית ועיצוב','תאורה, שטיחים, אחסון','#f1e6f5'],['כלי עבודה','מברגות, מדידה, שיפוץ','#ffe0b8'],['ספורט','כושר, ריצה, אופניים','#e6ddff'],['רכב','רכבים, חלפים, אביזרים','#d9f0ff'],['חיות מחמד','מזון, צעצועים, מיטות','#e2ffe8'],['גינה','כלים, השקיה, ריהוט','#e4fff8'],['משרד','כיסאות, שולחנות, ציוד','#ffe0d6'],['טיולים','מזוודות, ציוד שטח','#fff3c4'],['סופר ומזון','מזון, משקאות, מוצרי ניקיון','#e2ffe8'],['ספרים ולימודים','ספרים, ציוד לימודים','#f1e6f5'],['מוזיקה','כלי נגינה וציוד','#ffe0d6'],['ספקים ומפעלים','סיטונאות מאליבאבא ומפעלים','#e6ddff']];
 $('#dg').innerHTML=DEPS.map(([n,d,c])=>'<button type="button" data-q="'+esc(n)+'" style="background:'+c+'">'+esc(n)+'<small>'+esc(d)+'</small></button>').join('');
 $('#dg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q='המוצרים הכי מומלצים בקטגוריה: '+b.dataset.q;$('#q').value=b.dataset.q;go(AI_ON?q:b.dataset.q);});
 const POP=['אייפון','שואב אבק רובוטי','נעלי ריצה','מכונת קפה','אוזניות אלחוטיות','מזוודה','שעון חכם','טאבלט לילדים'];
@@ -736,10 +750,12 @@ const DI={
 'טיולים':'<rect x="6" y="6" width="12" height="15" rx="2"/><path d="M10 6V3h4v3M9 21v1M15 21v1M12 10v7"/>',
 'סופר ומזון':'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l3 12h11l2-8H6"/>',
 'ספרים ולימודים':'<path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM8 7h7"/>',
-'מוזיקה':'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'
+'מוזיקה':'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+'ספקים ומפעלים':'<path d="M3 21V9l6 4V9l6 4V5h6v16z"/><path d="M7 17h2M12 17h2M17 17h2"/>'
 };
 // אריחי מחלקות עם אייקון
-$('#dg').innerHTML=DEPS.map(([n,d])=>'<button type="button" data-q="'+esc(n)+'"><span class="di">'+SV(DI[n]||DI['בית ועיצוב'])+'</span><span class="dn">'+esc(n)+'</span><small>'+esc(d)+'</small></button>').join('');
+const slugOf=n=>(CATEG.find(c=>c.n===n)||{}).slug;
+$('#dg').innerHTML=DEPS.map(([n,d])=>{const sl=slugOf(n);const inner='<span class="di">'+SV(DI[n]||DI['בית ועיצוב'])+'</span><span class="dn">'+esc(n)+'</span><small>'+esc(d)+'</small>';return sl?'<a href="/d/'+sl+'">'+inner+'</a>':'<button type="button" data-q="'+esc(n)+'">'+inner+'</button>';}).join('');
 // בועות מוצרים מרחפות סביב החיפוש
 {const ks=['טלפונים','בית ועיצוב','אופנה','תינוקות','כלי עבודה','גיימינג','סופר ומזון','ספורט'];const f=document.createElement('div');f.className='float';f.setAttribute('aria-hidden','true');f.innerHTML=ks.map((k,n)=>'<span style="--i:'+n+'">'+SV(DI[k])+'</span>').join('');$('#hero').prepend(f);}
 // השלמה אוטומטית
@@ -803,6 +819,17 @@ if(AI_ON&&'serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js
  const ios=/iphone|ipad/i.test(navigator.userAgent)&&!matchMedia('(display-mode: standalone)').matches;
  if(ios&&AI_ON)$('#inst').hidden=false;
  $('#inst').addEventListener('click',async()=>{if(dp){dp.prompt();await dp.userChoice;dp=null;$('#inst').hidden=true;}else if(ios){$('#inst').textContent='באייפון: לחצו על כפתור השיתוף ואז "הוסף למסך הבית"';}});}
+
+/* ===== השוואת סל ===== */
+$('#bGo').addEventListener('click',async()=>{
+  const L=$('#bIn').value.split(/\n/).map(x=>x.trim()).filter(Boolean).slice(0,30);const o=$('#bOut');
+  if(!L.length){o.textContent='כתבו לפחות מוצר אחד.';return;}
+  const st=stores('x').map(s=>s[0]);
+  o.innerHTML='<div class="scroll"><table class="bt"><thead><tr><th>מוצר</th>'+st.map(n=>'<th data-notr>'+esc(n)+'</th>').join('')+'</tr></thead><tbody>'+L.map(q=>'<tr><td><b>'+esc(q)+'</b></td>'+stores(q).map(([n,u])=>'<td><a href="'+esc(u)+'" target="_blank" rel="nofollow sponsored noopener">למחיר</a></td>').join('')+'</tr>').join('')+'</tbody></table></div>'+
+   (AI_ON?'<div class="shr"><button type="button" id="bSave">שמירה ושיתוף כפרויקט</button></div>':'');
+  const sv=$('#bSave');if(sv)sv.onclick=async()=>{sv.textContent='שומר...';try{const j=await post('/api/proj/create',{proj:{title:'הסל שלי',country:mkt,items:L.map(n=>({r:'סל',n,k:1,q:n}))}});const link=location.origin+'/p/'+j.id;sv.outerHTML='<a href="'+esc(link)+'" style="background:var(--ink);color:var(--bg)">לסל המשותף</a><a href="https://wa.me/?text='+encodeURIComponent('הסל שלי\n'+link)+'" target="_blank" rel="noopener">שליחה בוואטסאפ</a>';}catch(_){sv.textContent='לא נשמר, נסו שוב';}};
+});
+if(MODE==='b2b'){const t=document.createElement('div');t.className='b2bt';t.innerHTML='מצב ספקים וסיטונאות · <a href="/">חזרה לקניות רגילות</a>';$('#hero .w').prepend(t);$('#q').placeholder='מה אתם צריכים לייצר או לקנות בכמויות?';}
 /* ===== השוואה ===== */
 function cmpUI(){const b=$('#cmpBar');b.hidden=!cmp.length;$('#cmpTxt').textContent=cmp.length===2?'2 מוצרים נבחרו':'בחרו עוד מוצר אחד';$('#cmpGo').disabled=cmp.length<2;}
 $('#cmpX').addEventListener('click',()=>{cmp=[];render();cmpUI();});

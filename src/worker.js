@@ -4,6 +4,7 @@ import ARTICLES from "../content/articles.json";
 import IMAGES from "../content/images.json";
 import STORES from "../content/stores.json";
 import DEALS from "../content/deals.json";
+import CATEG from "../content/categories.json";
 
 const MODEL = "claude-haiku-5-5";
 const LIMIT = 20, WINDOW = 10 * 60e3;
@@ -42,6 +43,7 @@ export default {
     if (p === "/pro") return proPage(url, req);
     if (p === "/stores") return storesPage(url);
     if (p === "/deals") return dealsPage(url);
+    if (p === "/b2b") return Response.redirect(url.origin + "/d/b2b", 302);
     if (p === "/api/click" && req.method === "POST") return click(req, env);
     if (p === "/api/clicks" && req.method === "GET") return clicks(url, env);
     if (p === "/api/pro/ai" && req.method === "POST") return proAI(req, env);
@@ -56,6 +58,7 @@ export default {
     if ((m = p.match(/^\/r\/([a-z0-9]{6,12})$/))) return home(req, env, url, m[1]);
     if ((m = p.match(/^\/c\/([a-z0-9]{6,12})$/))) return catalogPage(env, url, m[1]);
     if ((m = p.match(/^\/p\/([a-z0-9]{6,12})$/))) return projPage(url, m[1]);
+    if ((m = p.match(/^\/d\/([a-z0-9-]{2,20})$/))) return deptPage(url, m[1]);
     if ((m = p.match(/^\/api\/proj\/([a-z0-9]{6,12})$/)) && req.method === "GET") return regDO(env, "pget", { id: m[1] });
     if ((m = p.match(/^\/api\/proj\/([a-z0-9]{6,12})\/update$/)) && req.method === "POST") return projWrite(req, env, "pupdate", m[1]);
     if ((m = p.match(/^\/api\/proj\/([a-z0-9]{6,12})\/mark$/)) && req.method === "POST") return projMark(req, env, m[1]);
@@ -86,6 +89,7 @@ async function home(req, env, url, reg = null) {
        .replace("/*EBAY*/''", JSON.stringify(String(env.EBAY_CAMPID || "").replace(/[^0-9]/g, "")))
        .replace("/*GEO2*/''", JSON.stringify(String(req.cf?.country || "").slice(0, 2)))
        .replace("/*OFFERS*/false", String(!!(env.EBAY_CLIENT_ID && env.EBAY_CLIENT_SECRET)))
+       .replace("/*CATEG*/[]", JSON.stringify(CATEG.map(c => ({ slug: c.slug, n: c.n }))))
        .replace("/*DEALS*/[]", JSON.stringify(liveDeals().slice(0, 12)).replace(/</g, "\\u003c"))
        .replace("/*STORES*/[]", JSON.stringify(STORES).replace(/</g, "\\u003c"))
        .replace("/*SUP*/[]", JSON.stringify(await supShowcase(env)).replace(/</g, "\\u003c"))
@@ -111,7 +115,7 @@ function shell(title, desc, url, body, extraHead = "", lang = "") {
 a{color:inherit}h1,h2{font-weight:700;letter-spacing:-.01em;line-height:1.12;margin:0}
 header{background:light-dark(rgba(255,255,255,.86),rgba(0,0,0,.8));color:var(--ink);backdrop-filter:blur(18px);border-bottom:1px solid #8883;position:sticky;top:0;z-index:5}header div{max-width:1000px;margin:auto;padding:14px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 .logo{font-size:26px;font-weight:700;text-decoration:none}.logo b{color:var(--acc)}
-header nav{display:flex;gap:6px;flex:1;overflow-x:auto;white-space:nowrap;scrollbar-width:none}header nav::-webkit-scrollbar{display:none}header div{flex-wrap:nowrap!important}header nav a{text-decoration:none;opacity:.85;padding:6px 10px;border-radius:8px}header nav a:hover{background:var(--card);opacity:1}
+header nav{display:flex;gap:6px;flex:1;overflow-x:auto;white-space:nowrap;scrollbar-width:none}header nav::-webkit-scrollbar{display:none}header nav a{flex:none}header div{flex-wrap:nowrap!important}header nav a{text-decoration:none;opacity:.85;padding:6px 10px;border-radius:8px}header nav a:hover{background:var(--card);opacity:1}
 .hero{position:relative;color:#fff;background:#1d1d1f center/cover no-repeat;min-height:420px;display:flex;align-items:end}
 .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.72))}
 .hero div{position:relative;max-width:1000px;margin:auto;width:100%;padding:48px 20px}.hero h1{font-size:clamp(34px,5.6vw,60px)}.hero p{margin:10px 0 0;opacity:.9}
@@ -128,12 +132,12 @@ ul.l{padding-inline-start:22px}ul.l li{margin:6px 0}
 .grid{max-width:1000px;margin:auto;padding:32px 20px 60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
 .grid a{background:var(--card);border-radius:28px;transition:transform .2s}.grid a:hover{transform:translateY(-4px)}.grid a{overflow:hidden;text-decoration:none;display:flex;flex-direction:column}
 .grid .im{height:190px;background:#e3e3e8 center/cover}.grid div.t{padding:16px 18px 20px}.grid b{font-size:21px;line-height:1.3;display:block;margin:6px 0}.grid p{margin:0;color:var(--mut);font-size:16px}
-footer{border-top:1px solid #8883;padding:24px 20px;text-align:center;font-size:14px;color:var(--mut)}
+footer{border-top:1px solid #8883;padding:40px 20px 30px;font-size:14px;color:var(--mut);background:var(--card)}
 </style></head><body>
 <header><div><a class="logo" href="/" data-logo><b>בית</b> מלא</a><nav><a href="/#baby">תינוקות</a><a href="/#home">עיצוב הבית</a><a href="/#sport">ספורט</a><a href="/#tools">כלי עבודה</a><a href="/#kelim">כלים חכמים</a><a href="/#gift">רשימת מתנות</a><a href="/maamarim">מדריכים</a><a href="/deals">מבצעים</a><a href="/stores">כל החנויות</a><a href="/pro">למעצבים וקבלנים</a><a href="/suppliers">למוכרים</a></nav><select data-lang aria-label="שפה" style="margin-inline-start:auto;background:var(--bg);color:var(--ink);border:1px solid #8884;border-radius:99px;padding:6px 10px"></select></div></header>
 ${body}
 <script>{try{const m=JSON.parse(localStorage.getItem("bm-mkt")||"null");const D={IL:"com",US:"com",GB:"co.uk",CA:"ca",AU:"com.au",DE:"de",FR:"fr",IT:"it",ES:"es",NL:"nl",BE:"com.be",SE:"se",PL:"pl",TR:"com.tr",AE:"ae",SA:"sa",EG:"eg",IN:"in",JP:"co.jp",SG:"sg",BR:"com.br",MX:"com.mx"};const d=D[m];const T=${TAGS_JSON.replace(/</g, "\\u003c")};if(d&&d!=="com")for(const a of document.querySelectorAll('a[href^="https://www.amazon.com/s"]')){const u=new URL(a.href);const k=u.searchParams.get("k");a.href="https://www.amazon."+d+"/s?k="+encodeURIComponent(k)+(T[d]?"&tag="+encodeURIComponent(T[d]):"");}}catch(e){}}</script>
-<footer><div><a href="/about">אודות</a> · <a href="/privacy">מדיניות פרטיות</a> · <a href="/terms">תנאי שימוש</a> · <a href="/contact">צור קשר</a> · <a href="/suppliers">למוכרים</a></div><div style="margin-top:8px">גילוי נאות: האתר משתתף בתוכניות שותפים, בהן של אמזון, eBay ועלי אקספרס. קנייה דרך הקישורים עשויה לזכות אותנו בעמלה, בלי תוספת למחיר שלכם.</div><div data-notr dir="ltr" style="margin-top:4px">As an Amazon Associate I earn from qualifying purchases.</div></footer>
+${FOOTER}
 </body></html>`;
 }
 
@@ -167,7 +171,7 @@ async function list(url, lang = "", env = null) {
 
 async function sitemap(url, env) {
   const cats = (await supShowcase(env, 500)).map(c => ["/c/" + c.id, new Date(c.created || Date.now()).toISOString().slice(0, 10)]);
-  const u = [["/", "2026-12-13"], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date]), ["/en/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/en/maamar/" + a.slug, a.date]), ["/suppliers", "2026-12-13"], ["/pro", "2026-12-14"], ["/stores", "2026-12-14"], ["/deals", new Date().toISOString().slice(0, 10)], ["/about", "2026-12-14"], ["/privacy", "2026-12-14"], ["/terms", "2026-12-14"], ["/contact", "2026-12-14"], ...cats];
+  const u = [["/", "2026-12-13"], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date]), ["/en/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/en/maamar/" + a.slug, a.date]), ["/suppliers", "2026-12-13"], ["/pro", "2026-12-14"], ["/stores", "2026-12-14"], ["/deals", new Date().toISOString().slice(0, 10)], ...CATEG.map(c => ["/d/" + c.slug, "2026-12-14"]), ["/about", "2026-12-14"], ["/privacy", "2026-12-14"], ["/terms", "2026-12-14"], ["/contact", "2026-12-14"], ...cats];
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${u.map(([p, d]) => `<url><loc>${url.origin}${encodeURI(p)}</loc><lastmod>${d}</lastmod></url>`).join("\n")}\n</urlset>`, { headers: { "content-type": "application/xml" } });
 }
 
@@ -467,8 +471,10 @@ async function find(req, env) {
   if (!q) return json({ error: "no q" }, 400);
   const country = cut(body.country, 2).replace(/[^A-Z]/g, "") || "US";
   const words = q.toLowerCase().split(/\s+/);
+  const b2b = !!body.b2b;
   const localP = doJSON(env, "ssearch", { words }).catch(() => []);
-  const system = langLine(body.lang || "he") + `You are the shopping expert of Findly, a global AI shopping search. The shopper (country: ${country}) searches for something.
+  const system = langLine(body.lang || "he") + (b2b ? `You are Findly's B2B sourcing expert. A business (country: ${country}) is looking for wholesale suppliers or manufacturers. In "why" say who it fits (order size, use); in "check" list what to verify with suppliers (MOQ, certifications, samples, lead time, shipping terms). "shops" must be B2B marketplaces or well-known manufacturers' directories.
+` : "") + `You are the shopping expert of Findly, a global AI shopping search. The shopper (country: ${country}) searches for something.
 Return JSON only: {"intro":"one helpful sentence","related":["3-6 short names of accessories or complementary products people usually buy with it"],"shops":[{"name":"store name","domain":"store domain, e.g. example.com"}],"items":[{"name":"specific product type (you may use a well-known product category or model family)","why":"who it fits, one sentence","check":"what to check before buying, one sentence","query":"short English search query for online stores"}]}
 3-6 items, ordered from best fit. "shops": 3-8 real, well-known online stores that sell this kind of product and serve shoppers in ${country} (specialty stores first; local stores of that country are welcome). Only include stores you are highly confident really exist with exactly that domain; never guess a domain; fewer is better than wrong.. No prices, ratings, reviews or facts you are not sure of. If the language is not specified above, write in Hebrew.`;
   try {
@@ -848,4 +854,36 @@ If there is no product, return {"name":"","query":"","code":""}. Do not describe
     const j = pickJSON(t);
     return json({ name: cut(j.name, 100), query: cut(j.query, 100), code: cut(j.code || code, 40) });
   } catch (e) { return json({ error: String(e.message || e) }, 502); }
+}
+
+// ===== פוטר מסודר, משותף לכל העמודים =====
+const FOOTER = `<footer class="ft"><div class="fw">
+<div class="fc"><b class="fl" data-logo><b>בית</b> מלא</b><p>השוואת מחירים עם AI, בכל חנות ובכל מדינה.</p></div>
+<div class="fc"><b>קניות</b><a href="/#deps">כל המחלקות</a><a href="/deals">מבצעים</a><a href="/stores">כל החנויות</a><a href="/maamarim">מדריכי קנייה</a></div>
+<div class="fc"><b>כלים</b><a href="/#kelim">סורק חדרים</a><a href="/#gift">רשימת מתנות</a><a href="/pro">Findly Pro למעצבים</a><a href="/d/b2b">ספקים ומפעלים</a></div>
+<div class="fc"><b>לעסקים</b><a href="/suppliers">קטלוג חינם לחנויות</a><a href="/pro">פרויקטים וקבלנים</a><a href="/contact">צור קשר</a></div>
+<div class="fc"><b>מידע</b><a href="/about">אודות</a><a href="/privacy">מדיניות פרטיות</a><a href="/terms">תנאי שימוש</a></div>
+</div><div class="fd">האתר משתתף בתוכניות שותפים, בהן של אמזון, eBay ועלי אקספרס. קנייה דרך הקישורים עשויה לזכות אותנו בעמלה, בלי תוספת למחיר. <span data-notr dir="ltr">As an Amazon Associate I earn from qualifying purchases.</span></div></footer>
+<style>.ft .fw{max-width:1100px;margin:auto;display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:24px}.ft .fc{display:grid;gap:8px;align-content:start}.ft .fc>b{color:var(--ink);font-size:15px}.ft a{text-decoration:none;color:var(--mut)}.ft a:hover{color:var(--acc)}.ft .fl{font-size:24px;font-weight:700;color:var(--ink)}.ft .fl b{color:var(--acc)}.ft p{margin:0}.ft .fd{max-width:1100px;margin:28px auto 0;padding-top:16px;border-top:1px solid #8883;font-size:12px;line-height:1.6}@media(max-width:760px){.ft .fw{grid-template-columns:1fr 1fr}.ft .fc:first-child{grid-column:1/-1}}</style>`;
+
+// ===== עמודי מחלקה עם תתי-קטגוריות =====
+function deptPage(url, slug) {
+  const c = CATEG.find(x => x.slug === slug);
+  if (!c) return html(shell("לא נמצא", "", url.href, `<main><h1>המחלקה לא נמצאה</h1><p><a href="/#deps">לכל המחלקות</a></p></main>`), 404);
+  const sv = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const q = x => "/?q=" + encodeURIComponent(x) + (c.b2b ? "&b2b=1" : "");
+  const st = STORES.filter(x => c.b2b ? x.b2b : x.t.includes(c.n) || x.t.some(t => c.n.includes(t))).slice(0, 24);
+  const body = `<section class="dh"><div><span class="dic">${sv(c.icon)}</span><h1>${esc(c.n)}</h1><p>${esc(c.d)}. ${c.b2b ? "מצאו ספקים, מפעלים וסיטונאים בכל העולם, והשוו ביניהם עם AI." : "בחרו תת-קטגוריה, וה-AI ימצא את המוצרים המתאימים וישווה מחירים בכל החנויות."}</p>
+<form class="ds" action="/" method="get"><input name="q" placeholder="${c.b2b ? "מה אתם צריכים לייצר או לקנות בכמויות?" : "חיפוש ב" + esc(c.n)}" aria-label="חיפוש">${c.b2b ? '<input type="hidden" name="b2b" value="1">' : ""}<button>חיפוש</button></form></div></section>
+<main style="max-width:1100px">
+<h2>תתי-קטגוריות</h2><div class="sub">${c.subs.map(x => `<a href="${q(x)}">${esc(x)}</a>`).join("")}</div>
+${st.length ? `<h2>${c.b2b ? "פלטפורמות ספקים וסיטונאות" : "חנויות במחלקה"}</h2><div class="sg">${st.map(x => `<a href="https://${esc(x.d)}" target="_blank" rel="nofollow noopener"><b data-notr>${esc(x.n)}</b><span>${esc(x.t.join(" · "))}</span></a>`).join("")}</div>` : ""}
+${c.b2b ? `<div class="cta"><b style="font-size:20px">יש לכם מפעל או חברת סיטונאות?</b><br>הצטרפו בחינם וקבלו קטלוג בכל השפות. <a href="/suppliers">להצטרפות</a></div>` : ""}
+<h2>עוד מחלקות</h2><div class="sub">${CATEG.filter(x => x.slug !== slug).map(x => `<a href="/d/${x.slug}">${esc(x.n)}</a>`).join("")}</div>
+</main>
+<style>.dh{background:var(--card);padding:56px 20px 44px;text-align:center}.dh>div{max-width:760px;margin:auto}.dic{width:84px;height:84px;border-radius:24px;background:var(--bg);color:var(--acc);display:inline-grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.08)}.dic svg{width:44px;height:44px}.dh h1{font-size:clamp(34px,5vw,54px);margin:16px 0 8px}.dh p{color:var(--mut);margin:0 0 22px}
+.ds{display:flex;background:var(--bg);border:1px solid #8884;border-radius:999px;overflow:hidden;max-width:620px;margin:auto}.ds input{flex:1;border:0;background:none;font:inherit;font-size:17px;padding:14px 20px;color:var(--ink);outline:0}.ds button{border:0;background:var(--acc);color:#fff;font-weight:700;padding:0 24px;margin:5px;border-radius:999px;cursor:pointer}
+.sub{display:flex;flex-wrap:wrap;gap:10px}.sub a{background:var(--card);border-radius:99px;padding:10px 18px;text-decoration:none;font-weight:500}.sub a:hover{background:var(--acc);color:#fff}
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.sg a{background:var(--card);border-radius:16px;padding:14px;text-decoration:none;display:grid;gap:4px}.sg span{font-size:13px;color:var(--mut)}</style>`;
+  return html(shell(c.n + (c.b2b ? " – ספקים וסיטונאות" : " – השוואת מחירים"), c.n + ": " + c.subs.slice(0, 6).join(", ") + ". השוואת מחירים עם AI בכל החנויות.", url.origin + "/d/" + slug, body));
 }
