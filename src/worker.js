@@ -20,6 +20,10 @@ const amz = (env, q) => "https://www.amazon.com/s?k=" + encodeURIComponent(q) + 
 const sorted = () => [...ARTICLES].sort((a, b) => b.date.localeCompare(a.date));
 
 export default {
+  async scheduled(event, env, ctx) {
+    // כל יום: התראות מחיר. ביום ראשון: גם הניוזלטר השבועי
+    ctx.waitUntil((async () => { try { await runAlerts(env); } catch {} if (new Date(event.scheduledTime).getUTCDay() === 0) { try { await runNewsletter(env); } catch {} } })());
+  },
   async fetch(req, env) {
     // מעבר לכתובת הראשית (למשל fin-dly.com): פעיל רק כשמוגדר CANONICAL_HOST ב-Cloudflare
     const canon = String(env.CANONICAL_HOST || "").toLowerCase().replace(/[^a-z0-9.-]/g, "");
@@ -61,6 +65,11 @@ export default {
     if (p === "/deals") return dealsPage(url);
     if (p === "/best") return bestIndex(url);
     if (p === "/b2b") return Response.redirect(url.origin + "/d/b2b", 302);
+    if (p === "/api/sub" && req.method === "POST") return subscribe(req, env);
+    if (p === "/api/sub/set" && req.method === "POST") return subSet(req, env);
+    if (p === "/sub/ok") return subPage(url, env, "ok");
+    if (p === "/sub/off") return subPage(url, env, "off");
+    if (p === "/sub/me") return subPage(url, env, "me");
     if (p === "/api/click" && req.method === "POST") return click(req, env);
     if (p === "/api/clicks" && req.method === "GET") return clicks(url, env);
     if (p === "/api/pro/ai" && req.method === "POST") return proAI(req, env);
@@ -70,6 +79,8 @@ export default {
     if (p === "/admin") return adminPage(url);
     if (p === "/api/reg/create" && req.method === "POST") return regCreate(req, env);
     let m;
+    if (p === "/api/sync" && req.method === "POST") return syncApi(req, env, "");
+    if ((m = p.match(/^\/api\/sync\/([a-z0-9]{6,20})$/)) && req.method === "POST") return syncApi(req, env, m[1]);
     if ((m = p.match(/^\/api\/reg\/([a-z0-9]{6,12})$/)) && req.method === "GET") return regDO(env, "get", { id: m[1] });
     if ((m = p.match(/^\/api\/reg\/([a-z0-9]{6,12})\/take$/)) && req.method === "POST") return regTake(req, env, m[1]);
     if ((m = p.match(/^\/r\/([a-z0-9]{6,12})$/))) return home(req, env, url, m[1]);
@@ -351,7 +362,7 @@ export class Registry {
       await s.put("l:" + id, { title: b.title, name: b.name, occasion: b.occasion, key, created: Date.now(), items: b.items.map(q => ({ q, t: 0 })) });
       return json({ id, key });
     }
-    if (["tget", "tput", "screate", "sget", "slist", "sact", "ssearch", "madd", "mlist", "pcreate", "pget", "pupdate", "pmark", "cinc", "cget", "ctop"].includes(op)) return this.more(op, b);
+    if (["tget", "tput", "screate", "sget", "slist", "sact", "ssearch", "madd", "mlist", "pcreate", "pget", "pupdate", "pmark", "cinc", "cget", "ctop", "uadd", "uconf", "uget", "uset", "ulist", "useen", "unl", "ustats", "ycreate", "ysync"].includes(op)) return this.more(op, b);
     const L = await s.get("l:" + b.id);
     if (!L) return json({ error: "not found" }, 404);
     if (op === "get") return json({ title: L.title, name: L.name, occasion: L.occasion, items: L.items.map(i => ({ q: i.q, t: !!i.t })) });
@@ -397,6 +408,28 @@ export class Registry {
     if (op === "pget") { const P = await s.get("p:" + b.id); if (!P) return json({ error: "not found" }, 404); const { key, ...pub } = P; return json(pub); }
     if (op === "pupdate") { const P = await s.get("p:" + b.id); if (!P) return json({ error: "not found" }, 404); if (P.key !== b.key) return json({ error: "denied" }, 403); const old = new Map(P.items.map(i => [i.n + "|" + i.r, i.b])); b.proj.items.forEach(i => { if (old.get(i.n + "|" + i.r)) i.b = true; }); await s.put("p:" + b.id, { ...P, ...b.proj, key: P.key, updated: Date.now() }); return json({ ok: true }); }
     if (op === "pmark") { const P = await s.get("p:" + b.id); if (!P) return json({ error: "not found" }, 404); const it = P.items[b.i]; if (!it) return json({ error: "no item" }, 404); it.b = !!b.b; await s.put("p:" + b.id, P); return json({ ok: true }); }
+    if (op === "uadd") {
+      const ek = "ue:" + b.email; let id = await s.get(ek); let u = id ? await s.get("u:" + id) : null;
+      if (!u) { const n = (await s.get("ucount")) || 0; if (n > 50000) return json({ error: "full" }); do { id = rid(10); } while (await s.get("u:" + id)); u = { id, email: b.email, t: rid(24), confirmed: false, news: false, alerts: [], lang: b.lang || "he", created: Date.now() }; await s.put(ek, id); await s.put("ucount", n + 1); }
+      if (b.news) u.news = true;
+      if (b.alert) { u.alerts = u.alerts.filter(a => a.q !== b.alert.q); u.alerts.unshift({ id: rid(6), ...b.alert, created: Date.now() }); u.alerts = u.alerts.slice(0, 30); }
+      await s.put("u:" + id, u); return json({ id, t: u.t, confirmed: u.confirmed });
+    }
+    if (op === "uconf") { const u = await s.get("u:" + b.id); if (!u || u.t !== b.t) return json({ error: "bad" }); u.confirmed = true; u.confAt = Date.now(); await s.put("u:" + b.id, u); return json({ ok: true, email: u.email }); }
+    if (op === "uget") { const u = await s.get("u:" + b.id); if (!u || u.t !== b.t) return json({ error: "bad" }); return json({ email: u.email, news: u.news, alerts: u.alerts.map(a => ({ id: a.id, q: a.q, n: a.n, max: a.max, cur: a.cur })) }); }
+    if (op === "uset") {
+      const u = await s.get("u:" + b.id); if (!u || u.t !== b.t) return json({ error: "bad" });
+      if (b.off) { await s.delete(["u:" + b.id, "ue:" + u.email]); await s.put("ucount", Math.max(0, ((await s.get("ucount")) || 1) - 1)); return json({ ok: true }); }
+      if (typeof b.news === "boolean") u.news = b.news;
+      if (b.del) u.alerts = u.alerts.filter(a => a.id !== b.del);
+      await s.put("u:" + b.id, u); return json({ ok: true });
+    }
+    if (op === "ulist") { const out = []; for (const [, u] of await s.list({ prefix: "u:", limit: 5000 })) if (u.confirmed) out.push(u); return json(out); }
+    if (op === "useen") { const u = await s.get("u:" + b.id); if (!u) return json({ ok: false }); const a = u.alerts.find(x => x.id === b.aid); if (a) { a.seen = a.seen ? Math.min(a.seen, b.seen) : b.seen; if (b.last) { a.last = b.last; a.seen = b.seen; } } await s.put("u:" + b.id, u); return json({ ok: true }); }
+    if (op === "unl") { const u = await s.get("u:" + b.id); if (u) { u.nl = Date.now(); await s.put("u:" + b.id, u); } return json({ ok: true }); }
+    if (op === "ustats") { let n = 0, c = 0, a = 0, nw = 0; for (const [, u] of await s.list({ prefix: "u:", limit: 5000 })) { n++; if (u.confirmed) { c++; a += u.alerts.length; if (u.news) nw++; } } return json({ total: n, confirmed: c, alerts: a, newsletter: nw }); }
+    if (op === "ycreate") { let id; do { id = rid(10); } while (await s.get("y:" + id)); const key = rid(24); await s.put("y:" + id, { key, data: b.data, at: Date.now() }); return json({ id, key }); }
+    if (op === "ysync") { const y = await s.get("y:" + b.id); if (!y || y.key !== b.key) return json({ error: "denied" }); if (b.data) { y.data = b.data; y.at = Date.now(); await s.put("y:" + b.id, y); } return json({ data: y.data, at: y.at }); }
     if (op === "madd") { await s.put("m:" + Date.now() + ":" + rid(4), { ...b.msg, at: Date.now() }); return json({ ok: true }); }
     if (op === "mlist") { const out = []; for (const [, m] of await s.list({ prefix: "m:", reverse: true, limit: 200 })) out.push(m); return json(out); }
     if (op === "ssearch") {
@@ -553,7 +586,7 @@ ${c.approved ? "" : `<div style="background:#ffd166;color:#1d0f22;text-align:cen
 }
 function suppliersPage(url) {
   const opts = [["IL","ישראל"],["US","ארה״ב"],["GB","בריטניה"],["CA","קנדה"],["AU","אוסטרליה"],["DE","גרמניה"],["FR","צרפת"],["IT","איטליה"],["ES","ספרד"],["NL","הולנד"],["IN","הודו"],["AE","איחוד האמירויות"],["JP","יפן"],["CN","סין"],["BR","ברזיל"],["MX","מקסיקו"],["OT","אחר"]].map(([v, n]) => `<option value="${v}">${n}</option>`).join("");
-  const body = `<section class="hero"><div><span class="tag">חינם</span><h1>יש לך חנות? קבל קטלוג אוטומטי, בכל השפות</h1><p>מעלים את המוצרים פעם אחת. ה-AI בונה לכם עמוד קטלוג יפה, מתרגם אותו לכל שפה, ומכניס את המוצרים לחיפוש ולהשוואת המחירים של Findly. הקונים עוברים ישר לחנות שלכם.</p></div></section>
+  const body = `<section class="hero"><div><span class="tag">חינם</span><h1>יש לך חנות? קבל קטלוג אוטומטי, בכל השפות</h1><p>מעלים את המוצרים פעם אחת. Findly בונה לכם עמוד קטלוג יפה, מתרגם אותו לכל שפה, ומכניס את המוצרים לחיפוש ולהשוואת המחירים של Findly. הקונים עוברים ישר לחנות שלכם.</p></div></section>
 <main style="max-width:860px">
 <div class="cta" style="margin-top:0"><b style="font-size:22px">כמה לקוחות Findly שלח לחנות שלכם?</b><form id="rf" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><input id="rd" placeholder="כתובת האתר, למשל myshop.com" aria-label="כתובת האתר" data-notr style="flex:1;min-width:200px;font:inherit;padding:12px;border-radius:12px;border:1px solid #8885"><button style="background:var(--acc);color:#fff;border:0;border-radius:99px;padding:12px 18px;font-weight:700;cursor:pointer">בדיקה</button></form><div id="ro" aria-live="polite" style="margin-top:10px"></div></div>
 <script>{const f=document.getElementById('rf'),o=document.getElementById('ro');f.addEventListener('submit',async e=>{e.preventDefault();const d=document.getElementById('rd').value.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').split('/')[0];if(!d)return;o.textContent='בודק...';try{const j=await (await fetch('/api/clicks?d='+encodeURIComponent(d))).json();const t=Object.values(j.months||{}).reduce((a,b)=>a+b,0);o.textContent=t?('ב-3 החודשים האחרונים Findly שלח '+t+' קליקים של קונים לאתר שלכם. הצטרפו בחינם, וקבלו קטלוג מעוצב בכל השפות.'):'עדיין לא נשלחו קליקים לאתר הזה. הצטרפו בחינם, והמוצרים שלכם ייכנסו לחיפוש.';}catch(_){o.textContent='לא הצלחתי לבדוק כרגע.';}});}</script>
@@ -594,7 +627,7 @@ const api=async(u,b)=>{const r=await fetch(u,{method:'POST',headers:{'content-ty
 async function load(){const l=await api('/api/admin/list',{});const al=document.getElementById('al');
 if(!Array.isArray(l)){al.textContent='אין גישה. בדקו את ADMIN_KEY בהגדרות Cloudflare.';return;}
 al.innerHTML=l.map(c=>'<div style="background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px"><b>'+e(c.store)+'</b> · '+e(c.country)+' · '+c.n+' מוצרים · '+(c.approved?'מאושר':'ממתין')+'<br><a href="/c/'+e(c.id)+'" target="_blank">צפייה</a> · <a href="'+e(c.site)+'" target="_blank" rel="noopener">האתר</a> · '+e(c.email)+'<br><button data-a="approve" data-i="'+e(c.id)+'">אישור</button> <button data-a="hide" data-i="'+e(c.id)+'">הסתרה</button> <button data-a="delete" data-i="'+e(c.id)+'">מחיקה</button></div>').join('')||'אין קטלוגים עדיין.';}
-document.getElementById('af').addEventListener('submit',async ev=>{ev.preventDefault();await load();const m=await api('/api/admin/list',{what:'msgs'});const t=await api('/api/admin/list',{what:'top'});if(Array.isArray(t)&&t.length)document.getElementById('al').insertAdjacentHTML('afterbegin','<h2>חנויות להזמנה (הכי הרבה קליקים החודש, עוד לא הצטרפו)</h2><p>טיוטה לשליחה ידנית, דרך עמוד יצירת הקשר של החנות: "שלום, Findly – אתר השוואת מחירים עם AI – שלח החודש לקוחות לאתר שלכם. אפשר לראות את המספר ב-'+location.origin+'/suppliers, ולהצטרף בחינם לקטלוג בכל השפות."</p>'+t.map(([d,n])=>'<div style="background:var(--card);border-radius:12px;padding:10px;margin-bottom:6px"><b data-notr>'+e(d)+'</b> · '+n+' קליקים · <a href="https://'+e(d)+'" target="_blank" rel="noopener">לאתר</a></div>').join(''));if(Array.isArray(m))document.getElementById('al').insertAdjacentHTML('afterbegin','<h2>הודעות מ"צור קשר" ('+m.length+')</h2>'+m.map(x=>'<div style="background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px"><b>'+e(x.name)+'</b> · '+e(x.email)+' · '+new Date(x.at).toLocaleString()+'<br>'+e(x.text)+'</div>').join('')+'<h2>קטלוגים</h2>');});
+document.getElementById('af').addEventListener('submit',async ev=>{ev.preventDefault();await load();const m=await api('/api/admin/list',{what:'msgs'});const t=await api('/api/admin/list',{what:'top'});if(Array.isArray(t)&&t.length)document.getElementById('al').insertAdjacentHTML('afterbegin','<h2>חנויות להזמנה (הכי הרבה קליקים החודש, עוד לא הצטרפו)</h2><p>טיוטה לשליחה ידנית, דרך עמוד יצירת הקשר של החנות: "שלום, Findly – אתר השוואת מחירים חכם – שלח החודש לקוחות לאתר שלכם. אפשר לראות את המספר ב-'+location.origin+'/suppliers, ולהצטרף בחינם לקטלוג בכל השפות."</p>'+t.map(([d,n])=>'<div style="background:var(--card);border-radius:12px;padding:10px;margin-bottom:6px"><b data-notr>'+e(d)+'</b> · '+n+' קליקים · <a href="https://'+e(d)+'" target="_blank" rel="noopener">לאתר</a></div>').join(''));if(Array.isArray(m))document.getElementById('al').insertAdjacentHTML('afterbegin','<h2>הודעות מ"צור קשר" ('+m.length+')</h2>'+m.map(x=>'<div style="background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px"><b>'+e(x.name)+'</b> · '+e(x.email)+' · '+new Date(x.at).toLocaleString()+'<br>'+e(x.text)+'</div>').join('')+'<h2>קטלוגים</h2>');});
 document.getElementById('al').addEventListener('click',async ev=>{const b=ev.target.closest('button[data-a]');if(!b)return;if(b.dataset.a==='delete'&&!document.getElementById('al').dataset.ok){document.getElementById('al').dataset.ok=1;b.textContent='לחצו שוב למחיקה';return;}await api('/api/admin/act',{id:b.dataset.i,act:b.dataset.a});load();});
 }</script>`;
   return html(shell("ניהול", "", url.origin + "/admin", body, '<meta name="robots" content="noindex">'));
@@ -650,8 +683,8 @@ async function contact(req, env) {
   return json(await doJSON(env, "madd", { msg }));
 }
 const LEGAL = {
-  about: ["אודות Findly (בית מלא)", `<p class="lead">Findly הוא אתר חיפוש והשוואת מחירים עם AI. כותבים מה מחפשים, בכל שפה, ו-Findly עוזר להבין איזה מוצר מתאים ומפנה לחנויות במדינה שלכם.</p>
-<h2>מה תמצאו כאן</h2><ul class="l"><li>חיפוש AI לכל מוצר, והשוואה בין חנויות כמו אמזון, eBay, עלי אקספרס וחנויות מקומיות.</li><li>מדריכי קנייה שמסבירים מה חשוב לבדוק לפני שקונים.</li><li>כלים חכמים: סורק חדרים, רשימות קניות, רשימות מתנות והשוואת מוצרים.</li><li>קטלוג חינם לחנויות מכל העולם.</li></ul>
+  about: ["אודות Findly (בית מלא)", `<p class="lead">Findly הוא אתר חיפוש והשוואת מחירים חכם. כותבים מה מחפשים, בכל שפה, ו-Findly עוזר להבין איזה מוצר מתאים ומפנה לחנויות במדינה שלכם.</p>
+<h2>מה תמצאו כאן</h2><ul class="l"><li>חיפוש חכם לכל מוצר, והשוואה בין חנויות כמו אמזון, eBay, עלי אקספרס וחנויות מקומיות.</li><li>מדריכי קנייה שמסבירים מה חשוב לבדוק לפני שקונים.</li><li>כלים חכמים: סורק חדרים, רשימות קניות, רשימות מתנות והשוואת מוצרים.</li><li>קטלוג חינם לחנויות מכל העולם.</li></ul>
 <h2>איך האתר מתפרנס</h2><p>חלק מהקישורים לחנויות הם קישורי שותפים. כשקונים דרכם, החנות עשויה לשלם לנו עמלה, בלי שום תוספת למחיר שלכם. העמלה לא קובעת אילו מוצרים אנחנו ממליצים.</p>
 <h2>על ההמלצות</h2><p>ההמלצות נכתבות בעזרת AI ומבוססות על מידע כללי. הן לא מחליפות בדיקה שלכם: המחיר, הזמינות ותנאי המשלוח נקבעים בחנות עצמה. אנחנו לא ממציאים ביקורות או דירוגים.</p>`],
   privacy: ["מדיניות פרטיות", `<p class="lead">מעודכן ל-14.12.2026. אנחנו אוספים מעט ככל האפשר, ולא מוכרים מידע אישי.</p>
@@ -740,7 +773,7 @@ const PRO_CSS = `<style>
 @media(max-width:700px){.row{grid-template-columns:1fr}.it{grid-template-columns:70px 1fr 40px}}
 </style>`;
 function proPage(url) {
-  const body = `<section class="hero" style="min-height:360px"><div><span class="tag">Findly Pro</span><h1>לכל פרויקט, קישור קנייה אחד</h1><p>למעצבי פנים, אדריכלים וקבלנים. מתארים את הפרויקט, ה-AI בונה רשימת רכש מלאה לפי חדרים, מוסיפים מוצרים מכל חנות בעולם, והלקוח מקבל קישור אחד לקנות הכול, בכל מדינה.</p></div></section>
+  const body = `<section class="hero" style="min-height:360px"><div><span class="tag">Findly Pro</span><h1>לכל פרויקט, קישור קנייה אחד</h1><p>למעצבי פנים, אדריכלים וקבלנים. מתארים את הפרויקט, ו-Findly בונה רשימת רכש מלאה לפי חדרים, מוסיפים מוצרים מכל חנות בעולם, והלקוח מקבל קישור אחד לקנות הכול, בכל מדינה.</p></div></section>
 ${PRO_CSS}
 <div class="pw">
 <div class="box"><h2>1. פרטי הפרויקט</h2><div class="g2">
@@ -748,7 +781,7 @@ ${PRO_CSS}
 <input id="pBy" maxlength="60" placeholder="שם המעצב/ת או החברה" aria-label="שם המעצב">
 <input id="pClient" maxlength="60" placeholder="שם הלקוח (לא חובה)" aria-label="שם הלקוח">
 <select id="pCountry" aria-label="מדינת המשלוח"></select></div></div>
-<div class="box"><h2>2. תארו את הפרויקט, וה-AI יבנה רשימת רכש</h2>
+<div class="box"><h2>2. תארו את הפרויקט, ו-Findly יבנה רשימת רכש</h2>
 <form id="aiForm" style="display:grid;gap:10px"><textarea id="brief" rows="4" maxlength="1500" placeholder="למשל: סלון 30 מ״ר בסגנון סקנדינבי, חדר שינה הורים, חדר ילדים לשני בנים, מטבח פתוח. תקציב בינוני. צבעים: לבן, עץ אלון וירוק זית." aria-label="תיאור הפרויקט"></textarea><button class="pb">בנו לי רשימה</button></form>
 <div id="aiOut" aria-live="polite" style="margin-top:10px"></div></div>
 <div class="box"><h2>3. הוספת פריט מכל חנות בעולם</h2>
@@ -758,7 +791,7 @@ ${PRO_CSS}
 <div class="box" id="mine" hidden><h2>הפרויקטים שלי</h2><ul class="l" id="mineL"></ul></div>
 </div>
 <script src="/stores.js"></script><script src="/pro.js"></script>`;
-  return html(shell("Findly Pro: קישור קנייה אחד לכל פרויקט", "למעצבי פנים, אדריכלים וקבלנים: AI בונה רשימת רכש לפי חדרים, מוסיפים מוצרים מכל חנות בעולם, והלקוח מקבל קישור אחד לקנות הכול.", url.origin + "/pro", body));
+  return html(shell("Findly Pro: קישור קנייה אחד לכל פרויקט", "למעצבי פנים, אדריכלים וקבלנים: בניית רשימת רכש אוטומטית לפי חדרים, מוסיפים מוצרים מכל חנות בעולם, והלקוח מקבל קישור אחד לקנות הכול.", url.origin + "/pro", body));
 }
 function projPage(url, id) {
   const body = `${PRO_CSS}<div class="pw">
@@ -775,7 +808,7 @@ function projPage(url, id) {
 const CN = { "*": "בכל העולם", IL: "ישראל", US: "ארצות הברית", GB: "בריטניה", DE: "גרמניה", FR: "צרפת", NL: "הולנד", BE: "בלגיה", ES: "ספרד", IT: "איטליה", PL: "פולין", TR: "טורקיה", AE: "איחוד האמירויות", SA: "ערב הסעודית", EG: "מצרים", IN: "הודו", JP: "יפן", SG: "סינגפור", MX: "מקסיקו", BR: "ברזיל", CA: "קנדה", AU: "אוסטרליה" };
 function storesPage(url) {
   const groups = Object.keys(CN).map(c => [c, STORES.filter(x => x.c.includes(c))]).filter(g => g[1].length);
-  const body = `<section class="hero" style="min-height:320px"><div><span class="tag">${STORES.length}+ חנויות</span><h1>כל החנויות בעולם, במקום אחד</h1><p>חנויות אונליין לפי מדינה וקטגוריה. בכל חיפוש ב-Findly, ה-AI מוסיף גם חנויות מתמחות, כך שאפשר להשוות בכל חנות שמוכרת את המוצר.</p></div></section>
+  const body = `<section class="hero" style="min-height:320px"><div><span class="tag">${STORES.length}+ חנויות</span><h1>כל החנויות בעולם, במקום אחד</h1><p>חנויות אונליין לפי מדינה וקטגוריה. בכל חיפוש ב-Findly מתווספות גם חנויות מתמחות, כך שאפשר להשוות בכל חנות שמוכרת את המוצר.</p></div></section>
 <main style="max-width:1100px"><input id="sf" placeholder="חיפוש חנות או קטגוריה" aria-label="חיפוש חנות" style="width:100%;font:inherit;font-size:16px;padding:14px;border-radius:999px;border:1px solid #8884;background:var(--card);color:var(--ink)">
 ${groups.map(([c, list]) => `<h2>${esc(CN[c])}</h2><div class="sg">${list.map(x => `<a href="https://${esc(x.d)}" target="_blank" rel="nofollow noopener" data-k="${esc((x.n + " " + x.t.join(" ")).toLowerCase())}"><b data-notr>${esc(x.n)}</b><span>${esc(x.t.join(" · "))}</span></a>`).join("")}</div>`).join("")}
 <p style="color:var(--mut);margin-top:30px">יש לך חנות? <a href="/suppliers">הצטרפו בחינם וקבלו קטלוג בכל השפות</a>.</p></main>
@@ -855,6 +888,116 @@ async function clicks(url, env) {
   return json({ domain: d, months: await doJSON(env, "cget", { d, months }) });
 }
 
+// ===== מנויים: התראות מחיר וניוזלטר. מיילים נשלחים דרך Resend רק כשמוגדר RESEND_API_KEY =====
+const mailOn = env => /^re_[A-Za-z0-9_]{8,}$/.test(env.RESEND_API_KEY || "");
+const okEmail = e => /^[^\s@<>"'(),;:]{1,64}@[a-z0-9-]{1,63}(\.[a-z0-9-]{1,63})*\.[a-z]{2,}$/i.test(e) && e.length < 200;
+const SITE = env => "https://" + (String(env.CANONICAL_HOST || "fin-dly.com").replace(/[^a-z0-9.-]/gi, "") || "fin-dly.com");
+async function sendMail(env, to, subject, inner, offUrl) {
+  if (!mailOn(env)) return false;
+  const from = /^[^<>]{1,60}<[^@\s]+@[^>\s]+>$|^[^@\s]+@[^@\s]+$/.test(env.MAIL_FROM || "") ? env.MAIL_FROM : "Findly <hello@" + SITE(env).slice(8) + ">";
+  const body = `<!DOCTYPE html><html dir="rtl" lang="he"><body style="margin:0;background:#f2f3f5;font-family:Arial,Helvetica,sans-serif;color:#111"><div style="max-width:600px;margin:0 auto;background:#fff">
+<div style="background:#131921;padding:18px 22px"><a href="${SITE(env)}" style="color:#fff;font-size:24px;font-weight:800;text-decoration:none">Find<span style="color:#febd69">ly</span></a></div>
+<div style="padding:22px;font-size:16px;line-height:1.6">${inner}</div>
+<div style="padding:16px 22px;background:#f7f7f8;color:#666;font-size:12px;line-height:1.6">קיבלתם את המייל כי נרשמתם ב-Findly. ${offUrl ? `<a href="${offUrl}" style="color:#666">להסרה מכל המיילים בלחיצה אחת</a>.` : ""} Findly לא מוכר מוצרים. המחיר הקובע הוא המחיר בחנות.</div></div></body></html>`;
+  const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: "Bearer " + env.RESEND_API_KEY, "content-type": "application/json" }, body: JSON.stringify({ from, to: [to], subject, html: body, headers: offUrl ? { "List-Unsubscribe": `<${offUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } : undefined }) });
+  return r.ok;
+}
+const subLinks = (env, id, t) => ({ ok: `${SITE(env)}/sub/ok?i=${id}&t=${t}`, me: `${SITE(env)}/sub/me?i=${id}&t=${t}`, off: `${SITE(env)}/sub/off?i=${id}&t=${t}` });
+async function subscribe(req, env) {
+  if (limited(req.headers.get("cf-connecting-ip") || "x")) return json({ error: "rate" }, 429);
+  let b; try { b = await req.json(); } catch { return json({ error: "bad json" }, 400); }
+  const email = cut(b.email, 200).trim().toLowerCase();
+  if (!okEmail(email)) return json({ error: "email" }, 400);
+  if (b.agree !== true) return json({ error: "agree" }, 400);
+  const a = b.alert && cut(b.alert.q, 120).trim() ? { q: cut(b.alert.q, 120).trim(), n: cut(b.alert.n, 120).trim(), max: Math.max(0, Math.min(1e7, parseFloat(b.alert.max) || 0)), cur: cut(b.alert.cur, 3).replace(/[^A-Z]/g, ""), mkt: cut(b.alert.mkt, 2).replace(/[^A-Z]/g, "") || "US" } : null;
+  const r = await doJSON(env, "uadd", { email, news: !!b.news, alert: a, lang: cut(b.lang, 5) });
+  if (r.error) return json(r, 400);
+  let sent = false;
+  if (!r.confirmed) {
+    const L = subLinks(env, r.id, r.t);
+    sent = await sendMail(env, email, "אישור הרשמה ל-Findly", `<h1 style="font-size:22px;margin:0 0 12px">כמעט סיימנו</h1><p>כדי להתחיל לקבל ${a ? "התראות מחיר" : ""}${a && b.news ? " ו" : ""}${b.news ? "את המבצעים השבועיים" : ""} מ-Findly, אשרו את כתובת המייל:</p><p><a href="${L.ok}" style="display:inline-block;background:#febd69;color:#111;font-weight:800;padding:12px 24px;border-radius:99px;text-decoration:none">אישור המייל</a></p><p style="color:#666;font-size:13px">לא נרשמתם? פשוט התעלמו מהמייל, ולא נשלח לכם כלום.</p>`, null).catch(() => false);
+  }
+  return json({ ok: true, confirmed: !!r.confirmed, mail: mailOn(env), sent });
+}
+async function subPage(url, env, kind) {
+  const id = cut(url.searchParams.get("i"), 20).replace(/[^a-z0-9]/g, ""), t = cut(url.searchParams.get("t"), 40).replace(/[^a-z0-9]/g, "");
+  const page = (h, inner) => html(shell(h, "", url.origin + "/sub", `<main style="max-width:720px"><h1 style="font-size:clamp(28px,4vw,40px)">${h}</h1>${inner}</main>`, `<meta name="robots" content="noindex">`));
+  if (!id || !t) return page("הקישור לא תקין", `<p><a href="/">לדף הבית</a></p>`);
+  if (kind === "ok") {
+    const r = await doJSON(env, "uconf", { id, t });
+    if (r.error) return page("הקישור לא תקין או שפג תוקפו", `<p><a href="/">לדף הבית</a></p>`);
+    const L = subLinks(env, id, t);
+    await sendMail(env, r.email, "ברוכים הבאים ל-Findly", `<h1 style="font-size:22px;margin:0 0 12px">נרשמתם בהצלחה</h1><p>מעכשיו נשלח לכם רק מה שביקשתם. אפשר לנהל את ההתראות או להסיר את עצמכם בכל רגע.</p><p><a href="${L.me}">ניהול ההתראות שלי</a></p>`, L.off).catch(() => {});
+    return page("המייל אושר, תודה!", `<p class="lead">מעכשיו תקבלו רק מה שביקשתם.</p><p><a href="/sub/me?i=${id}&t=${t}">לניהול ההתראות שלי</a> · <a href="/">לדף הבית</a></p>`);
+  }
+  if (kind === "off") {
+    await doJSON(env, "uset", { id, t, off: true });
+    return page("הוסרתם מכל המיילים", `<p class="lead">לא נשלח לכם יותר שום מייל, והפרטים שלכם נמחקו.</p><p><a href="/">לדף הבית</a></p>`);
+  }
+  const u = await doJSON(env, "uget", { id, t });
+  if (u.error) return page("הקישור לא תקין", `<p><a href="/">לדף הבית</a></p>`);
+  return page("ההתראות שלי", `<p class="lead" dir="ltr" style="text-align:right">${esc(u.email)}</p>
+<h2>התראות מחיר</h2>${u.alerts.length ? `<div style="display:grid;gap:8px">${u.alerts.map(a => `<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:12px 16px"><span><b>${esc(a.n || a.q)}</b>${a.max ? ` <small style="color:var(--mut)">· עד ${esc(a.cur)} ${a.max}</small>` : ""}</span><button data-a="${esc(a.id)}" style="border:0;background:none;color:var(--acc);cursor:pointer;font:inherit">מחיקה</button></div>`).join("")}</div>` : `<p style="color:var(--mut)">אין התראות פעילות.</p>`}
+<h2>מבצעי השבוע במייל</h2><label style="display:flex;gap:10px;align-items:center;font-size:17px"><input type="checkbox" id="nw" ${u.news ? "checked" : ""} style="width:22px;height:22px"> לקבל פעם בשבוע את המבצעים וההשוואות החדשות</label>
+<p style="margin-top:30px"><a href="/sub/off?i=${id}&t=${t}" style="color:var(--acc)">הסרה מכל המיילים ומחיקת הפרטים</a></p><div id="ms" aria-live="polite"></div>
+<script>{const P=b=>fetch('/api/sub/set',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({i:${JSON.stringify(id)},t:${JSON.stringify(t)}},b))}).then(r=>r.json());document.querySelectorAll('[data-a]').forEach(x=>x.onclick=async()=>{await P({del:x.dataset.a});x.parentElement.remove();});document.getElementById('nw').onchange=async e=>{await P({news:e.target.checked});document.getElementById('ms').textContent='נשמר ✓';};}</script>`);
+}
+async function subSet(req, env) {
+  if (limited(req.headers.get("cf-connecting-ip") || "x")) return json({ error: "rate" }, 429);
+  let b; try { b = await req.json(); } catch { return json({ error: "bad json" }, 400); }
+  return json(await doJSON(env, "uset", { id: cut(b.i, 20), t: cut(b.t, 40), news: typeof b.news === "boolean" ? b.news : undefined, del: cut(b.del, 20) }));
+}
+
+// ===== סנכרון בין מכשירים: סל ומועדפים בקישור אישי, בלי סיסמה =====
+async function syncApi(req, env, id) {
+  if (limited(req.headers.get("cf-connecting-ip") || "x")) return json({ error: "rate" }, 429);
+  let b; try { b = await req.json(); } catch { return json({ error: "bad json" }, 400); }
+  const data = b.data && typeof b.data === "object" ? b.data : null;
+  if (data && JSON.stringify(data).length > 60000) return json({ error: "too big" }, 413);
+  const clean = data ? { cart: Array.isArray(data.cart) ? data.cart.slice(0, 100) : [], fav: Array.isArray(data.fav) ? data.fav.slice(0, 300).map(x => cut(x, 120)) : [] } : null;
+  if (!id) return json(await doJSON(env, "ycreate", { data: clean || { cart: [], fav: [] } }));
+  return json(await doJSON(env, "ysync", { id: cut(id, 20), key: cut(b.key, 40), data: clean }));
+}
+
+// ===== משימות מתוזמנות: התראות מחיר (כל יום) וניוזלטר (כל שבוע) =====
+async function runAlerts(env) {
+  if (!mailOn(env) || !env.EBAY_CLIENT_ID) return;
+  const subs = await doJSON(env, "ulist", {});
+  let sent = 0;
+  for (const u of subs) {
+    for (const a of u.alerts) {
+      if (sent >= 80) return;
+      if (a.last && Date.now() - a.last < 3 * 86400e3) continue;
+      let offs = []; try { offs = await ebayOffers(env, a.q, a.mkt); } catch { continue; }
+      if (a.cur) offs = offs.filter(o => o.cur === a.cur);
+      if (!offs.length) continue;
+      offs.sort((x, y) => (x.price + (x.ship || 0)) - (y.price + (y.ship || 0)));
+      const best = offs[0], tot = best.price + (best.ship || 0);
+      const hit = a.max ? tot <= a.max : (a.seen && tot <= a.seen * 0.95);
+      await doJSON(env, "useen", { id: u.id, aid: a.id, seen: tot, last: hit ? Date.now() : a.last || 0 });
+      if (!hit) continue;
+      const L = subLinks(env, u.id, u.t);
+      if (await sendMail(env, u.email, `ירידת מחיר: ${a.n || a.q}`, `<h1 style="font-size:22px;margin:0 0 12px">המחיר ירד!</h1><p><b>${esc(a.n || a.q)}</b></p>${best.img ? `<p><img src="${esc(best.img)}" alt="" width="220" style="border-radius:12px;border:1px solid #eee"></p>` : ""}<p>${esc(best.title)}</p><p style="font-size:24px;font-weight:800;margin:6px 0">${esc(best.cur)} ${tot.toFixed(2)} <span style="font-size:14px;font-weight:400;color:#666">כולל משלוח, ב-${esc(best.store)}</span></p><p><a href="${esc(best.url)}" style="display:inline-block;background:#febd69;color:#111;font-weight:800;padding:12px 24px;border-radius:99px;text-decoration:none">לצפייה ולקנייה</a></p><p style="font-size:13px;color:#666">המחיר נבדק עכשיו ועשוי להשתנות. <a href="${L.me}">ניהול ההתראות</a></p>`, L.off).catch(() => false)) sent++;
+    }
+  }
+}
+async function runNewsletter(env) {
+  if (!mailOn(env)) return;
+  const subs = (await doJSON(env, "ulist", {})).filter(u => u.news && (!u.nl || Date.now() - u.nl > 6 * 86400e3)).slice(0, 90);
+  if (!subs.length) return;
+  const D = liveDeals().slice(0, 6), B = BEST.filter(b => b.tr).slice(0, 6), A = ARTICLES.slice(-3).reverse();
+  const S = SITE(env);
+  const inner = `<h1 style="font-size:24px;margin:0 0 8px">מה חדש השבוע ב-Findly</h1>
+${D.length ? `<h2 style="font-size:19px;margin:22px 0 8px">מבצעים שבדקנו</h2>${D.map(d => `<p style="margin:0 0 10px"><a href="${esc(d.url)}" style="color:#c7511f;font-weight:700">${esc(d.title || d.n || "")}</a><br><span style="color:#666;font-size:14px">${esc(d.store || "")}${d.until ? " · עד " + esc(d.until) : ""}</span></p>`).join("")}` : ""}
+<h2 style="font-size:19px;margin:22px 0 8px">המוצרים שכולם מחפשים</h2>${B.map(b => `<p style="margin:0 0 8px">• <a href="${S}/best/${b.slug}" style="color:#0a5cff">${esc(b.n)}</a> <span style="color:#666;font-size:14px">– מה לבדוק ואיפה הכי זול</span></p>`).join("")}
+${A.length ? `<h2 style="font-size:19px;margin:22px 0 8px">מדריכי קנייה</h2>${A.map(a => `<p style="margin:0 0 8px">• <a href="${S}/maamar/${a.slug}" style="color:#0a5cff">${esc(a.title)}</a></p>`).join("")}` : ""}
+<p style="margin-top:24px"><a href="${S}/" style="display:inline-block;background:#febd69;color:#111;font-weight:800;padding:12px 24px;border-radius:99px;text-decoration:none">לחיפוש והשוואה</a></p>`;
+  for (const u of subs) {
+    const L = subLinks(env, u.id, u.t);
+    if (await sendMail(env, u.email, "המבצעים וההשוואות של השבוע", inner.replace('<p style="margin-top:24px">', `<p style="font-size:13px;color:#666"><a href="${L.me}">ניהול ההרשמה</a></p><p style="margin-top:24px">`), L.off).catch(() => false)) await doJSON(env, "unl", { id: u.id });
+  }
+}
+
 // ===== מבצעים (הסוכן השבועי מעדכן את content/deals.json) =====
 const liveDeals = () => DEALS.filter(x => !x.until || x.until >= new Date().toISOString().slice(0, 10));
 function dealsPage(url) {
@@ -882,8 +1025,8 @@ If there is no product, return {"name":"","query":"","code":""}. Do not describe
 }
 
 // ===== פוטר מסודר, משותף לכל העמודים =====
-const FOOTER = `<footer class="ft"><div class="fw">
-<div class="fc"><b class="fl" data-logo><b>בית</b> מלא</b><p>השוואת מחירים עם AI, בכל חנות ובכל מדינה.</p></div>
+const FOOTER = `<footer class="ft"><form class="nlf" data-news novalidate><b>המבצעים של השבוע, ישר למייל</b><span>פעם בשבוע, בלי ספאם. אפשר להסיר בלחיצה.</span><div class="nlr"><input type="email" name="email" required maxlength="200" placeholder="האימייל שלכם" aria-label="אימייל" dir="ltr" autocomplete="email"><button type="submit">הרשמה</button></div><label><input type="checkbox" name="agree" required> אני מסכים/ה לקבל מיילים מ-Findly לפי <a href="/privacy">מדיניות הפרטיות</a></label><output aria-live="polite"></output></form><div class="fw">
+<div class="fc"><b class="fl" data-logo><b>בית</b> מלא</b><p>השוואת מחירים חכמה, בכל חנות ובכל מדינה.</p></div>
 <div class="fc"><b>קניות</b><a href="/#deps">כל המחלקות</a><a href="/deals">מבצעים</a><a href="/stores">כל החנויות</a><a href="/maamarim">מדריכי קנייה</a><a href="/best">השוואות מוצרים</a></div>
 <div class="fc"><b>כלים</b><a href="/#kelim">סורק חדרים</a><a href="/#gift">רשימת מתנות</a><a href="/pro">Findly Pro למעצבים</a><a href="/d/b2b">ספקים ומפעלים</a></div>
 <div class="fc"><b>לעסקים</b><a href="/suppliers">קטלוג חינם לחנויות</a><a href="/pro">פרויקטים וקבלנים</a><a href="/contact">צור קשר</a></div>
@@ -957,14 +1100,14 @@ async function bestPage(env, url, slug) {
 ${ai?.who ? `<p class="lead">${esc(ai.who)}</p>` : ""}
 <h2>השוואת מחירים בכל החנויות</h2>
 <div class="bt">${links.map(([n, u, k], i) => `<a href="${esc(u)}" target="_blank" rel="nofollow sponsored noopener"><span class="bn">${i + 1}</span><span class="bx"><b data-notr>${esc(n)}</b><small>${esc(k)}</small></span><span class="bg">לבדיקת מחיר</span></a>`).join("")}</div>
-<p class="bnote">המחיר הסופי, המשלוח והזמינות נקבעים בחנות. <a href="/?q=${encodeURIComponent(b.n)}">להשוואה חכמה עם AI ←</a></p>
+<p class="bnote">המחיר הסופי, המשלוח והזמינות נקבעים בחנות. <a href="/?q=${encodeURIComponent(b.n)}">להשוואה חכמה ←</a></p>
 <h2>מה לבדוק לפני שקונים</h2>
 <ul class="l">${(ai?.features?.length ? ai.features : [b.t]).map(x => `<li>${esc(x)}</li>`).join("")}</ul>
 ${ai?.mistakes?.length ? `<h2>טעויות נפוצות</h2><ul class="l">${ai.mistakes.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
 <h2>שאלות ותשובות</h2>
 <div class="fq">${faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}</div>
 ${rel.length ? `<h2>עוד השוואות ב${esc(CATS[b.c] || "")}</h2><div class="sub">${rel.map(x => `<a href="/best/${x.slug}">${esc(x.n)}</a>`).join("")}</div>` : ""}
-<div class="cta"><b style="font-size:20px">מחפשים משהו אחר?</b><br>כתבו מה אתם צריכים, וה-AI ישווה בשבילכם בכל החנויות. <a href="/">לחיפוש</a></div>
+<div class="cta"><b style="font-size:20px">מחפשים משהו אחר?</b><br>כתבו מה אתם צריכים, ו-Findly ישווה בשבילכם בכל החנויות. <a href="/">לחיפוש</a></div>
 </main>
 <style>.bt{display:grid;gap:8px}.bt a{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid #8883;border-radius:14px;padding:10px 14px;text-decoration:none}.bt a:hover{border-color:var(--acc)}.bn{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}.bx b{display:block;font-size:18px;line-height:1.3}.bx small{color:var(--mut);font-size:14px}.bg{background:#febd69;color:#111;font-weight:700;border-radius:99px;padding:7px 16px;font-size:15px;white-space:nowrap}.bnote{font-size:15px;color:var(--mut)}.bnote a{color:var(--acc);font-weight:700}.fq{display:grid;gap:8px}.fq details{background:var(--card);border-radius:14px;padding:12px 16px}.fq summary{font-weight:700;cursor:pointer}.fq p{margin:8px 0 0;color:var(--mut)}.sub{display:flex;flex-wrap:wrap;gap:10px}.sub a{background:var(--card);border-radius:99px;padding:8px 16px;text-decoration:none;font-size:16px}.sub a:hover{background:var(--acc);color:#fff}</style>`;
   const ld = [
@@ -987,7 +1130,7 @@ function deptPage(url, slug) {
   const sv = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   const q = x => "/?q=" + encodeURIComponent(x) + (c.b2b ? "&b2b=1" : "");
   const st = STORES.filter(x => c.b2b ? x.b2b : x.t.includes(c.n) || x.t.some(t => c.n.includes(t))).slice(0, 24);
-  const body = `<section class="dh"><div><span class="dic">${sv(c.icon)}</span><h1>${esc(c.n)}</h1><p>${esc(c.d)}. ${c.b2b ? "מצאו ספקים, מפעלים וסיטונאים בכל העולם, והשוו ביניהם עם AI." : "בחרו תת-קטגוריה, וה-AI ימצא את המוצרים המתאימים וישווה מחירים בכל החנויות."}</p>
+  const body = `<section class="dh"><div><span class="dic">${sv(c.icon)}</span><h1>${esc(c.n)}</h1><p>${esc(c.d)}. ${c.b2b ? "מצאו ספקים, מפעלים וסיטונאים בכל העולם, והשוו ביניהם בקלות." : "בחרו תת-קטגוריה, ונמצא לכם את המוצרים המתאימים וישווה מחירים בכל החנויות."}</p>
 <form class="ds" action="/" method="get"><input name="q" placeholder="${c.b2b ? "מה אתם צריכים לייצר או לקנות בכמויות?" : "חיפוש ב" + esc(c.n)}" aria-label="חיפוש">${c.b2b ? '<input type="hidden" name="b2b" value="1">' : ""}<button>חיפוש</button></form></div></section>
 <main style="max-width:1100px">
 <h2>תתי-קטגוריות</h2><div class="sub">${c.subs.map(x => `<a href="${q(x)}">${esc(x)}</a>`).join("")}</div>
@@ -999,5 +1142,5 @@ ${c.b2b ? `<div class="cta"><b style="font-size:20px">יש לכם מפעל או 
 .ds{display:flex;background:var(--bg);border:1px solid #8884;border-radius:999px;overflow:hidden;max-width:620px;margin:auto}.ds input{flex:1;border:0;background:none;font:inherit;font-size:17px;padding:14px 20px;color:var(--ink);outline:0}.ds button{border:0;background:var(--acc);color:#fff;font-weight:700;padding:0 24px;margin:5px;border-radius:999px;cursor:pointer}
 .sub{display:flex;flex-wrap:wrap;gap:10px}.sub a{background:var(--card);border-radius:99px;padding:10px 18px;text-decoration:none;font-weight:500}.sub a:hover{background:var(--acc);color:#fff}
 .sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.sg a{background:var(--card);border-radius:16px;padding:14px;text-decoration:none;display:grid;gap:4px}.sg span{font-size:13px;color:var(--mut)}</style>`;
-  return html(shell(c.n + (c.b2b ? " – ספקים וסיטונאות" : " – השוואת מחירים"), c.n + ": " + c.subs.slice(0, 6).join(", ") + ". השוואת מחירים עם AI בכל החנויות.", url.origin + "/d/" + slug, body));
+  return html(shell(c.n + (c.b2b ? " – ספקים וסיטונאות" : " – השוואת מחירים"), c.n + ": " + c.subs.slice(0, 6).join(", ") + ". השוואת מחירים חכמה בכל החנויות.", url.origin + "/d/" + slug, body));
 }

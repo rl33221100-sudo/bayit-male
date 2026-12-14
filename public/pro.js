@@ -14,7 +14,7 @@
   function draw() {
     $('#rlist').innerHTML = rooms().map(r => '<option value="' + esc(r) + '">').join('');
     const box = $('#items');
-    if (!items.length) { box.innerHTML = '<div class="empty">עדיין אין פריטים. תארו את הפרויקט ל-AI, או הוסיפו פריט ידנית.</div>'; $('#count').textContent = ''; return; }
+    if (!items.length) { box.innerHTML = '<div class="empty">עדיין אין פריטים. תארו את הפרויקט, או הוסיפו פריט ידנית.</div>'; $('#count').textContent = ''; return; }
     box.innerHTML = rooms().map(r => '<section class="room"><h3>' + esc(r) + ' <small>' + items.filter(i => (i.r || 'כללי') === r).length + ' פריטים</small></h3>' +
       items.map((it, i) => (it.r || 'כללי') !== r ? '' :
         '<div class="it" data-i="' + i + '">' +
@@ -38,8 +38,8 @@
     e.preventDefault();
     const brief = $('#brief').value.trim(); if (!brief) return;
     const o = $('#aiOut');
-    if (!AI_ON) { o.textContent = 'בניית רשימה עם AI עובדת באתר החי. כאן אפשר להוסיף פריטים ידנית.'; return; }
-    o.innerHTML = '<span class="ld"><i></i>ה-AI בונה רשימת רכש לפי חדרים...</span>';
+    if (!AI_ON) { o.textContent = 'בניית רשימה אוטומטית עובדת באתר החי. כאן אפשר להוסיף פריטים ידנית.'; return; }
+    o.innerHTML = '<span class="ld"><i></i>Findly בונה רשימת רכש לפי חדרים...</span>';
     try {
       const j = await post('/api/pro/ai', { brief, country: $('#pCountry').value });
       let n = 0;

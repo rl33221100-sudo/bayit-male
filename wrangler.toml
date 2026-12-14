@@ -25,3 +25,6 @@ new_sqlite_classes = ["Registry"]
 
 [vars]
 CANONICAL_HOST = "fin-dly.com"
+
+[triggers]
+crons = ["17 6 * * *"]

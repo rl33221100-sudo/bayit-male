@@ -161,3 +161,32 @@ html.a11y-na *,html.a11y-na *::before,html.a11y-na *::after{animation:none!impor
   const go = () => { let c = null; try { c = JSON.parse(localStorage.getItem('fl-consent')); } catch (e) {} if (!c && window.__EU && window.__AFF) ui(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
+
+/* ===== הרשמה לניוזלטר (בפוטר של כל עמוד) + כפתור שיתוף בעמודי תוכן ===== */
+(() => {
+  const css = document.createElement('style');
+  css.textContent = '.nlf{max-width:1100px;margin:0 auto 26px;padding:20px 22px;border-radius:18px;background:#8882;display:grid;gap:8px;color:inherit}.nlf b{font-size:19px}.nlf span,.nlf label{font-size:13px;opacity:.85}.nlf label{display:flex;gap:8px;align-items:center}.nlf label a{color:inherit;text-decoration:underline}.nlr{display:flex;gap:8px;flex-wrap:wrap}.nlr input{flex:1 1 220px;font:inherit;font-size:16px;padding:11px 14px;border-radius:99px;border:1px solid #8886;background:#fff;color:#111}.nlr button{background:#febd69;color:#111;border:0;border-radius:99px;padding:11px 22px;font:inherit;font-weight:800;cursor:pointer}.nlf output{font-weight:700}.shr2{display:inline-flex;align-items:center;gap:8px;background:#25d366;color:#fff;border:0;border-radius:99px;padding:9px 18px;font:inherit;font-weight:700;cursor:pointer;margin:4px 0 18px}';
+  document.head.appendChild(css);
+  const go = () => {
+    for (const f of document.querySelectorAll('form[data-news]')) f.addEventListener('submit', async e => {
+      e.preventDefault(); const o = f.querySelector('output');
+      if (!/@/.test(f.email.value)) { o.textContent = 'בדקו את כתובת המייל.'; return; }
+      if (!f.agree.checked) { o.textContent = 'צריך לסמן את ההסכמה.'; return; }
+      o.textContent = 'שולח...';
+      try {
+        const r = await fetch('/api/sub', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: f.email.value, agree: true, news: true, lang: document.documentElement.lang || 'he' }) });
+        const j = await r.json(); if (!r.ok) throw j.error;
+        o.textContent = j.confirmed ? 'אתם כבר רשומים ✓' : j.sent ? 'שלחנו מייל לאישור. לחצו על הקישור שבו.' : 'נרשמתם ✓'; f.email.value = '';
+      } catch (err) { o.textContent = err === 'email' ? 'בדקו את כתובת המייל.' : 'משהו השתבש. נסו שוב.'; }
+    });
+    // כפתור שיתוף בעמודי השוואה ומדריכים
+    if (/^\/(?:[a-z]{2}\/)?(best|maamar)\//.test(location.pathname)) {
+      const h = document.querySelector('main') ; if (!h || document.querySelector('.shr2')) return;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'shr2';
+      b.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.6 2.1 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.2 1.3z"/></svg>שיתוף בוואטסאפ';
+      b.onclick = () => { const t = document.title.split(' | ')[0]; if (navigator.share) navigator.share({ title: t, url: location.href }).catch(() => {}); else open('https://wa.me/?text=' + encodeURIComponent(t + ' ' + location.href), '_blank', 'noopener'); };
+      h.prepend(b);
+    }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
