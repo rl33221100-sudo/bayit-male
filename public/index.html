@@ -169,6 +169,7 @@ nav a:hover,nav a.on{background:var(--acc);opacity:1}
 .dg button:hover{transform:translateY(-3px)}
 .dg small{font-weight:500;font-size:13px;opacity:.7}
 </style>
+<section class="sec" id="flashS" hidden><div class="w"><div class="bar"><h2 class="sh2" style="margin:0"><span class="fz">⚡</span> מבצעי בזק: נגמרים בעוד שעות</h2><a href="/deals" style="font-weight:700;color:var(--acc)">לכל המבצעים ←</a></div><div class="fl" id="flashL"></div></div></section>
 <section class="sec" id="dealsS" hidden><div class="w"><div class="bar"><h2 class="sh2" style="margin:0">מבצעים השבוע</h2><a href="/deals" style="font-weight:700;color:var(--acc)">לכל המבצעים ←</a></div><div class="ag" id="dealsL"></div></div></section>
 <section class="sec" id="deps"><div class="w"><div class="bar"><h2 class="sh2" style="margin:0">כל המחלקות</h2><a href="/deals" style="font-weight:700;color:var(--acc)">מבצעים מכל העולם ←</a></div><div class="dg" id="dg"></div></div></section>
 <style>
@@ -654,6 +655,7 @@ section.sec:has(> .w > .tl){display:none}
 .cr{scroll-margin-top:130px}
 @media(max-width:760px){.cmpT .ch,.cmpT .crw{grid-template-columns:88px repeat(var(--n),minmax(150px,1fr))}}
 </style>
+<style>.fz{display:inline-block;animation:fzz 1.4s infinite}@keyframes fzz{50%{transform:scale(1.25)}}.fl{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(210px,1fr);gap:12px;overflow-x:auto;padding-bottom:6px}.fd{display:grid;gap:6px;align-content:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-decoration:none;color:var(--ink)}.fd:hover{border-color:var(--acc)}.fd img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:10px}.fd b{font-size:15px;line-height:1.35}.fp{font-weight:900;font-size:18px;color:var(--acc)}.fp s{color:var(--mut);font-weight:400;font-size:13px}.cd{background:#131921;color:#febd69;font-weight:800;border-radius:8px;padding:5px 8px;font-size:13px;text-align:center;font-variant-numeric:tabular-nums}</style>
 <script>
 {
 /* ===== הגדרות בעל האתר (ב-Cloudflare הן מוזרקות אוטומטית) ===== */
@@ -965,7 +967,11 @@ $('#fRes').addEventListener('click',async e=>{
     draw(1);
   }catch(_){box.textContent='לא הצלחתי להביא מחירים כרגע.';}
 });
-if(DEALS.length){$('#dealsS').hidden=false;$('#dealsL').innerHTML=DEALS.slice(0,6).map(d=>'<a href="'+esc(safeUrl(d.url))+'" target="_blank" rel="nofollow sponsored noopener"><div class="t"><span class="kk">'+esc(d.store)+'</span><b>'+esc(d.title)+'</b><p>'+(d.until?'עד '+esc(d.until):'')+'</p></div></a>').join('');}
+{const now=Date.now();const F=DEALS.filter(d=>d.ends&&Date.parse(d.ends)>now&&Date.parse(d.ends)-now<72*3600e3).sort((a,b)=>Date.parse(a.ends)-Date.parse(b.ends)).slice(0,8);
+ if(F.length){$('#flashS').hidden=false;$('#flashL').innerHTML=F.map(d=>'<a class="fd" href="'+esc(safeUrl(d.url))+'" target="_blank" rel="nofollow sponsored noopener">'+(safeUrl(d.img)?'<img src="'+esc(d.img)+'" alt="" loading="lazy">':'')+'<span class="kk" data-notr>'+esc(d.store||'')+'</span><b>'+esc(d.title||'')+'</b>'+(d.price?'<span class="fp" data-notr>'+esc(d.price)+(d.was?' <s>'+esc(d.was)+'</s>':'')+'</span>':'')+'<span class="cd" data-end="'+esc(d.ends)+'"></span></a>').join('');
+  const tick=()=>{let alive=0;document.querySelectorAll('#flashL .cd').forEach(c=>{const ms=Date.parse(c.dataset.end)-Date.now();if(ms<=0){c.closest('.fd').remove();return;}alive++;const h=Math.floor(ms/3600e3),m=Math.floor(ms%3600e3/60e3),s=Math.floor(ms%60e3/1e3);c.textContent='נגמר בעוד '+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');});if(!alive)$('#flashS').hidden=true;};tick();setInterval(tick,1000);}}
+const DEALS_W=DEALS.filter(d=>!d.ends);
+if(DEALS_W.length){$('#dealsS').hidden=false;$('#dealsL').innerHTML=DEALS_W.slice(0,6).map(d=>'<a href="'+esc(safeUrl(d.url))+'" target="_blank" rel="nofollow sponsored noopener"><div class="t"><span class="kk">'+esc(d.store)+'</span><b>'+esc(d.title)+'</b><p>'+(d.until?'עד '+esc(d.until):'')+'</p></div></a>').join('');}
 
 /* ===== חוויית משתמש: אייקונים, השלמה אוטומטית, מצב תוצאות, ניווט במובייל ===== */
 const SV=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
