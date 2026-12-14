@@ -40,7 +40,7 @@ nav a:hover,nav a.on{background:var(--acc);opacity:1}
 </style>
 <header><div class="w">
 <a class="logo" href="/" data-logo><b>בית</b>מלא</a>
-<nav class="scroll" id="nav"><a href="#baby">תינוקות</a><a href="#home">עיצוב הבית</a><a href="#sport">ספורט</a><a href="#tools">כלי עבודה</a><a href="#hot">מחפשים עכשיו</a><a href="#deps">מחלקות</a><a href="#kelim">כלים חכמים</a><a href="#gift">רשימת מתנות</a><a href="/pro">למעצבים וקבלנים</a><a href="/suppliers">למוכרים: קטלוג חינם</a></nav>
+<nav class="scroll" id="nav"><a href="#baby">תינוקות</a><a href="#home">עיצוב הבית</a><a href="#sport">ספורט</a><a href="#tools">כלי עבודה</a><a href="#hot">מחפשים עכשיו</a><a href="#deps">מחלקות</a><a href="#kelim">כלים חכמים</a><a href="#gift">רשימת מתנות</a><a href="/stores">כל החנויות</a><a href="/pro">למעצבים וקבלנים</a><a href="/suppliers">למוכרים: קטלוג חינם</a></nav>
 <select data-lang class="hb" aria-label="שפה" style="background:var(--plum)"></select>
 <select id="mkt" class="hb" aria-label="מדינה לקנייה" style="background:var(--plum)"></select>
 <button class="hb" id="favBtn">המועדפים (<span id="favN">0</span>)</button>
@@ -121,6 +121,7 @@ nav a:hover,nav a.on{background:var(--acc);opacity:1}
 <section id="find" hidden><div class="w">
 <h2 id="fTitle">תוצאות חיפוש AI</h2><p id="fIntro"></p>
 <div class="fg" id="fRes"></div>
+<div id="fShops" hidden style="margin:-6px 0 18px"><b style="display:block;margin-bottom:8px">חנויות שמתמחות בזה:</b><div class="st" id="fShopsL" data-notr></div></div>
 <div id="fSup" hidden><h3 style="font-size:24px;margin:28px 0 12px">מחנויות שמוכרות ב-Findly</h3><div class="fg" id="fSupL"></div></div>
 </div></section>
 
@@ -387,6 +388,7 @@ const IMG=/*IMG*/{};
 const ART=/*ART*/[];
 const REG=/*REG*/null;
 const SUP=/*SUP*/[];
+const STORES=/*STORES*/[];
 const UPDATED='13.12.2026';
 const CATS={baby:'תינוקות',home:'עיצוב הבית',sport:'ספורט',tools:'כלי עבודה ושיפוץ'};
 const COL={baby:'#eef3ff',home:'#eef3ff',sport:'#eef3ff',tools:'#eef3ff'};
@@ -589,9 +591,11 @@ const LOCAL={
  CA:[['Walmart','https://www.walmart.ca/search?q=']]
 };
 const GSH={IL:'iw',US:'en',GB:'en',CA:'en',AU:'en',DE:'de',FR:'fr',IT:'it',ES:'es',NL:'nl',JP:'ja',BR:'pt-BR',MX:'es',IN:'en',AE:'ar',SA:'ar',TR:'tr',PL:'pl',SE:'sv',BE:'nl',SG:'en',EG:'ar'};
+const tpl=(s,q)=>s.replace('{q}',E(q));
+const dirLocal=()=>STORES.filter(x=>x.s&&x.c.includes(mkt)&&!/^(Amazon|eBay|AliExpress)$/.test(x.n)&&x.t.some(t=>t==='הכול'||t==='השוואת מחירים')).slice(0,5);
 const stores=q=>[
  ['Amazon',amz(q)],['eBay',ebay(q)],['AliExpress',ali(q)],
- ...(LOCAL[mkt]||[]).map(([n,u,end])=>[n,u+E(q)+(end||'')]),
+ ...(STORES.length?dirLocal().map(x=>[x.n,tpl(x.s,q)]):(LOCAL[mkt]||[]).map(([n,u,end])=>[n,u+E(q)+(end||'')])),
  ['Temu','https://www.temu.com/search_result.html?search_key='+E(q)],
  ['Etsy','https://www.etsy.com/search?q='+E(q)],
  ['כל החנויות (Google)','https://www.google.com/search?tbm=shop&gl='+mkt.toLowerCase()+'&hl='+(GSH[mkt]||'en')+'&q='+E(q)]
@@ -613,6 +617,8 @@ async function runFind(q){
 function showFind(q,j){
   {
     $('#fIntro').textContent=j.intro||'';
+    const sq=((j.items||[])[0]||{}).query||q;const sh=(j.shops||[]).map(x=>{const d=STORES.find(s=>s.s&&(x.domain===s.d||x.domain.endsWith('.'+s.d)));return [x.name,d?tpl(d.s,sq):'https://www.google.com/search?q='+E('site:'+x.domain+' '+sq)];});
+    $('#fShops').hidden=!sh.length;$('#fShopsL').innerHTML=sh.map(([n,u])=>'<a href="'+esc(u)+'" target="_blank" rel="nofollow noopener">'+esc(n)+'</a>').join('');
     const items=j.items||[];$('#fRes').className=items.length?'cmp':'fg';
     $('#fRes').innerHTML=items.length?'<div class="fh"><span>'+items.length+' התאמות · השוואה ב-'+stores('x').length+' רשתות · '+esc((MKT.find(m=>m[0]===mkt)||MKT[0])[1])+'</span><span>המחיר הסופי נקבע בחנות</span></div>'+items.map((it,n)=>'<div class="cr"><div class="n"><h3><span class="rk">'+(n+1)+'</span>'+esc(it.name)+'</h3><p>'+esc(it.why)+'</p>'+(it.check?'<div class="tip"><b>מה לבדוק:</b> '+esc(it.check)+'</div>':'')+'</div><div class="sc">'+stores(it.query||q).map(([sn,u])=>'<a href="'+esc(u)+'" target="_blank" rel="nofollow sponsored noopener"><b data-notr>'+sn+'</b><span>לבדיקת מחיר ←</span></a>').join('')+'</div></div>').join(''):'<div class="fc">לא מצאתי. נסו לנסח אחרת.'+stBtns(q)+'</div>';
     if((j.local||[]).length){$('#fSup').hidden=false;$('#fSupL').innerHTML=j.local.map(supCard).join('');}

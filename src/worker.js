@@ -2,6 +2,7 @@
 // מגיש את האתר, מאמרי SEO, מפת אתר לגוגל ועוזר קנייה שמחובר ל-Claude.
 import ARTICLES from "../content/articles.json";
 import IMAGES from "../content/images.json";
+import STORES from "../content/stores.json";
 
 const MODEL = "claude-haiku-5-5";
 const LIMIT = 20, WINDOW = 10 * 60e3;
@@ -36,6 +37,7 @@ export default {
     if (p === "/api/admin/act" && req.method === "POST") return admin(req, env, "act");
     if (p === "/suppliers") return suppliersPage(url);
     if (p === "/pro") return proPage(url, req);
+    if (p === "/stores") return storesPage(url);
     if (p === "/api/pro/ai" && req.method === "POST") return proAI(req, env);
     if (p === "/api/proj/create" && req.method === "POST") return projWrite(req, env, "pcreate");
     if (p === "/privacy" || p === "/terms" || p === "/about" || p === "/contact") return legalPage(p.slice(1), url);
@@ -77,6 +79,7 @@ async function home(req, env, url, reg = null) {
        .replace("/*ALIKEY*/''", JSON.stringify(String(env.ALI_SHORTKEY || "").replace(/[^A-Za-z0-9_-]/g, "")))
        .replace("/*EBAY*/''", JSON.stringify(String(env.EBAY_CAMPID || "").replace(/[^0-9]/g, "")))
        .replace("/*GEO2*/''", JSON.stringify(String(req.cf?.country || "").slice(0, 2)))
+       .replace("/*STORES*/[]", JSON.stringify(STORES).replace(/</g, "\\u003c"))
        .replace("/*SUP*/[]", JSON.stringify(await supShowcase(env)).replace(/</g, "\\u003c"))
        .replace("/*GEO*/''", JSON.stringify(String(req.cf?.country || "").slice(0, 2)))
        .replace("</head>", `${SKIM}<script type="application/ld+json">${JSON.stringify([{ "@context": "https://schema.org", "@type": "WebSite", name: "Findly", alternateName: "בית מלא", url: url.origin + "/", potentialAction: { "@type": "SearchAction", target: url.origin + "/?q={search_term_string}", "query-input": "required name=search_term_string" } }, { "@context": "https://schema.org", "@type": "Organization", name: "Findly", url: url.origin + "/" }])}</script>
@@ -119,7 +122,7 @@ ul.l{padding-inline-start:22px}ul.l li{margin:6px 0}
 .grid .im{height:190px;background:#e3e3e8 center/cover}.grid div.t{padding:16px 18px 20px}.grid b{font-size:21px;line-height:1.3;display:block;margin:6px 0}.grid p{margin:0;color:var(--mut);font-size:16px}
 footer{border-top:1px solid #8883;padding:24px 20px;text-align:center;font-size:14px;color:var(--mut)}
 </style></head><body>
-<header><div><a class="logo" href="/" data-logo><b>בית</b> מלא</a><nav><a href="/#baby">תינוקות</a><a href="/#home">עיצוב הבית</a><a href="/#sport">ספורט</a><a href="/#tools">כלי עבודה</a><a href="/#kelim">כלים חכמים</a><a href="/#gift">רשימת מתנות</a><a href="/maamarim">מדריכים</a><a href="/pro">למעצבים וקבלנים</a><a href="/suppliers">למוכרים</a></nav><select data-lang aria-label="שפה" style="margin-inline-start:auto;background:var(--bg);color:var(--ink);border:1px solid #8884;border-radius:99px;padding:6px 10px"></select></div></header>
+<header><div><a class="logo" href="/" data-logo><b>בית</b> מלא</a><nav><a href="/#baby">תינוקות</a><a href="/#home">עיצוב הבית</a><a href="/#sport">ספורט</a><a href="/#tools">כלי עבודה</a><a href="/#kelim">כלים חכמים</a><a href="/#gift">רשימת מתנות</a><a href="/maamarim">מדריכים</a><a href="/stores">כל החנויות</a><a href="/pro">למעצבים וקבלנים</a><a href="/suppliers">למוכרים</a></nav><select data-lang aria-label="שפה" style="margin-inline-start:auto;background:var(--bg);color:var(--ink);border:1px solid #8884;border-radius:99px;padding:6px 10px"></select></div></header>
 ${body}
 <script>{try{const m=JSON.parse(localStorage.getItem("bm-mkt")||"null");const D={IL:"com",US:"com",GB:"co.uk",CA:"ca",AU:"com.au",DE:"de",FR:"fr",IT:"it",ES:"es",NL:"nl",BE:"com.be",SE:"se",PL:"pl",TR:"com.tr",AE:"ae",SA:"sa",EG:"eg",IN:"in",JP:"co.jp",SG:"sg",BR:"com.br",MX:"com.mx"};const d=D[m];const T=${TAGS_JSON.replace(/</g, "\\u003c")};if(d&&d!=="com")for(const a of document.querySelectorAll('a[href^="https://www.amazon.com/s"]')){const u=new URL(a.href);const k=u.searchParams.get("k");a.href="https://www.amazon."+d+"/s?k="+encodeURIComponent(k)+(T[d]?"&tag="+encodeURIComponent(T[d]):"");}}catch(e){}}</script>
 <footer><div><a href="/about">אודות</a> · <a href="/privacy">מדיניות פרטיות</a> · <a href="/terms">תנאי שימוש</a> · <a href="/contact">צור קשר</a> · <a href="/suppliers">למוכרים</a></div><div style="margin-top:8px">גילוי נאות: האתר משתתף בתוכניות שותפים, בהן של אמזון, eBay ועלי אקספרס. קנייה דרך הקישורים עשויה לזכות אותנו בעמלה, בלי תוספת למחיר שלכם.</div><div data-notr dir="ltr" style="margin-top:4px">As an Amazon Associate I earn from qualifying purchases.</div></footer>
@@ -156,7 +159,7 @@ async function list(url, lang = "", env = null) {
 
 async function sitemap(url, env) {
   const cats = (await supShowcase(env, 500)).map(c => ["/c/" + c.id, new Date(c.created || Date.now()).toISOString().slice(0, 10)]);
-  const u = [["/", "2026-12-13"], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date]), ["/en/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/en/maamar/" + a.slug, a.date]), ["/suppliers", "2026-12-13"], ["/pro", "2026-12-14"], ["/about", "2026-12-14"], ["/privacy", "2026-12-14"], ["/terms", "2026-12-14"], ["/contact", "2026-12-14"], ...cats];
+  const u = [["/", "2026-12-13"], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date]), ["/en/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/en/maamar/" + a.slug, a.date]), ["/suppliers", "2026-12-13"], ["/pro", "2026-12-14"], ["/stores", "2026-12-14"], ["/about", "2026-12-14"], ["/privacy", "2026-12-14"], ["/terms", "2026-12-14"], ["/contact", "2026-12-14"], ...cats];
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${u.map(([p, d]) => `<url><loc>${url.origin}${encodeURI(p)}</loc><lastmod>${d}</lastmod></url>`).join("\n")}\n</urlset>`, { headers: { "content-type": "application/xml" } });
 }
 
@@ -455,12 +458,13 @@ async function find(req, env) {
   const words = q.toLowerCase().split(/\s+/);
   const localP = doJSON(env, "ssearch", { words }).catch(() => []);
   const system = langLine(body.lang || "he") + `You are the shopping expert of Findly, a global AI shopping search. The shopper (country: ${country}) searches for something.
-Return JSON only: {"intro":"one helpful sentence","items":[{"name":"specific product type (you may use a well-known product category or model family)","why":"who it fits, one sentence","check":"what to check before buying, one sentence","query":"short English search query for online stores"}]}
-3-6 items, ordered from best fit. No prices, ratings, reviews or facts you are not sure of. If the language is not specified above, write in Hebrew.`;
+Return JSON only: {"intro":"one helpful sentence","shops":[{"name":"store name","domain":"store domain, e.g. example.com"}],"items":[{"name":"specific product type (you may use a well-known product category or model family)","why":"who it fits, one sentence","check":"what to check before buying, one sentence","query":"short English search query for online stores"}]}
+3-6 items, ordered from best fit. "shops": 3-8 real, well-known online stores that sell this kind of product and serve shoppers in ${country} (specialty stores first; local stores of that country are welcome; only stores you are confident exist). No prices, ratings, reviews or facts you are not sure of. If the language is not specified above, write in Hebrew.`;
   try {
     const [t, local] = await Promise.all([claude(env, { system, messages: [{ role: "user", content: q }] }), localP]);
     const j = pickJSON(t);
-    return json({ intro: cut(j.intro, 300), items: (j.items || []).slice(0, 6).map(x => ({ name: cut(x.name, 100), why: cut(x.why, 240), check: cut(x.check, 240), query: cut(x.query, 100) })), local });
+    const shops = (j.shops || []).slice(0, 8).map(x => ({ name: cut(x.name, 40), domain: cut(String(x.domain || "").toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0], 60) })).filter(x => x.name && /^[a-z0-9.-]+\.[a-z]{2,}$/.test(x.domain));
+    return json({ intro: cut(j.intro, 300), shops, items: (j.items || []).slice(0, 6).map(x => ({ name: cut(x.name, 100), why: cut(x.why, 240), check: cut(x.check, 240), query: cut(x.query, 100) })), local });
   } catch (e) { return json({ error: String(e.message || e) }, 502); }
 }
 
@@ -711,4 +715,17 @@ function projPage(url, id) {
 <p style="color:var(--mut);font-size:14px;margin-top:20px">המחירים, המשלוח לכל מדינה והמלאי נקבעים בכל חנות. <a href="/pro">רוצים פרויקט משלכם? Findly Pro</a></p>
 </div><script>window.__PROJ=${JSON.stringify(id)};</script><script src="/stores.js"></script><script src="/proj.js"></script>`;
   return html(shell("פרויקט ב-Findly Pro", "רשימת רכש מלאה לפרויקט, עם קישורי קנייה מכל העולם.", url.origin + "/p/" + id, body, '<meta name="robots" content="noindex">'));
+}
+
+// ===== מדריך החנויות העולמי =====
+const CN = { "*": "בכל העולם", IL: "ישראל", US: "ארצות הברית", GB: "בריטניה", DE: "גרמניה", FR: "צרפת", NL: "הולנד", BE: "בלגיה", ES: "ספרד", IT: "איטליה", PL: "פולין", TR: "טורקיה", AE: "איחוד האמירויות", SA: "ערב הסעודית", EG: "מצרים", IN: "הודו", JP: "יפן", SG: "סינגפור", MX: "מקסיקו", BR: "ברזיל", CA: "קנדה", AU: "אוסטרליה" };
+function storesPage(url) {
+  const groups = Object.keys(CN).map(c => [c, STORES.filter(x => x.c.includes(c))]).filter(g => g[1].length);
+  const body = `<section class="hero" style="min-height:320px"><div><span class="tag">${STORES.length}+ חנויות</span><h1>כל החנויות בעולם, במקום אחד</h1><p>חנויות אונליין לפי מדינה וקטגוריה. בכל חיפוש ב-Findly, ה-AI מוסיף גם חנויות מתמחות, כך שאפשר להשוות בכל חנות שמוכרת את המוצר.</p></div></section>
+<main style="max-width:1100px"><input id="sf" placeholder="חיפוש חנות או קטגוריה" aria-label="חיפוש חנות" style="width:100%;font:inherit;font-size:16px;padding:14px;border-radius:999px;border:1px solid #8884;background:var(--card);color:var(--ink)">
+${groups.map(([c, list]) => `<h2>${esc(CN[c])}</h2><div class="sg">${list.map(x => `<a href="https://${esc(x.d)}" target="_blank" rel="nofollow noopener" data-k="${esc((x.n + " " + x.t.join(" ")).toLowerCase())}"><b data-notr>${esc(x.n)}</b><span>${esc(x.t.join(" · "))}</span></a>`).join("")}</div>`).join("")}
+<p style="color:var(--mut);margin-top:30px">יש לך חנות? <a href="/suppliers">הצטרפו בחינם וקבלו קטלוג בכל השפות</a>.</p></main>
+<style>.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.sg a{background:var(--card);border-radius:16px;padding:14px;text-decoration:none;display:grid;gap:4px}.sg a:hover{outline:2px solid var(--acc)}.sg span{font-size:13px;color:var(--mut)}</style>
+<script>{const i=document.getElementById('sf');i.addEventListener('input',()=>{const v=i.value.trim().toLowerCase();document.querySelectorAll('.sg a').forEach(a=>a.style.display=!v||a.dataset.k.includes(v)?'':'none');});}</script>`;
+  return html(shell("כל החנויות בעולם", `מדריך חנויות אונליין לפי מדינה וקטגוריה, ${STORES.length}+ חנויות.`, url.origin + "/stores", body));
 }
