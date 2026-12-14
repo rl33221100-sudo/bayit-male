@@ -13,6 +13,7 @@
 - `EBAY_CAMPID` (Text, לא חובה): מזהה קמפיין מ-eBay Partner Network
 - `SKIMLINKS_ID` (Text, לא חובה): מזהה Skimlinks – הופך קישורים לאלפי חנויות לקישורי שותף
 - `ADMIN_KEY` (Secret): סיסמה לעמוד /admin לאישור קטלוגים של ספקים
+- `CF_BEACON` (Text, לא חובה): הטוקן של Cloudflare Web Analytics – למדידת כניסות
 - `AMAZON_TAGS` (Text, לא חובה): קודי שותף למדינות אחרות, למשל `{"co.uk":"bayitmale-21","de":"bayitmale0b-21"}`
 
 הסוכן השבועי עובד לפי `AGENT.md`.
