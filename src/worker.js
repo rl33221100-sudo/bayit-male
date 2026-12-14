@@ -125,14 +125,14 @@ function shell(title, desc, url, body, extraHead = "", lang = "") {
   return `<!DOCTYPE html><html lang="${lang || "he"}" dir="${dir}"><head>${lang ? `<script>window.__LANG=${JSON.stringify(lang)};</script>` : ""}<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} | בית מלא</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(url)}">
 <script>window.__GEO=${JSON.stringify(GEO_NOW)};window.__CFG=${CFG_JSON};</script><script src="/tr.js"></script>${SKIM}<style>html.trw body{opacity:0}</style>
-<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">${extraHead}
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#131921"><meta property="og:site_name" content="Findly"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">${/og:image/.test(extraHead || "") ? "" : `<meta property="og:image" content="${(() => { try { return new URL(url).origin; } catch { return ""; } })()}/og.jpg"><meta name="twitter:card" content="summary_large_image">`}${extraHead}
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#141414,#f2efe9);--mut:light-dark(#5b5b5b,#a9a49b);--acc:#ff4747;--hi:#ff4747;--plum:#131921;--card:light-dark(#f5f5f7,#1c1c1e);--bg:light-dark(#fff,#000);--ink:light-dark(#1d1d1f,#f5f5f7);--mut:light-dark(#6e6e73,#a1a1a6)}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.75 Heebo,Arial,sans-serif}
 a{color:inherit}h1,h2{font-weight:700;letter-spacing:-.01em;line-height:1.12;margin:0}
 header{background:#131921;color:#fff;position:sticky;top:0;z-index:5}header nav a{color:#fff}header select{color:#fff!important;border-color:#ffffff66!important;background:none!important}header select option{color:#111}header div{max-width:1000px;margin:auto;padding:14px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-.logo{font-size:26px;font-weight:800;text-decoration:none;color:#fff}.logo b{color:#febd69}
+.logo{font-size:26px;font-weight:800;text-decoration:none;color:#fff;display:inline-flex;align-items:center;gap:8px}.logo::before{content:"";width:32px;height:32px;flex:none;background:url(/favicon.svg) center/contain no-repeat}.logo b{color:#febd69}
 header nav{display:flex;gap:6px;flex:1;overflow-x:auto;white-space:nowrap;scrollbar-width:none}header nav::-webkit-scrollbar{display:none}header nav a{flex:none}header div{flex-wrap:nowrap!important}header nav a{text-decoration:none;opacity:.85;padding:6px 10px;border-radius:8px}header nav a:hover{background:#ffffff1a;opacity:1}
 .hero{position:relative;color:#fff;background:#1d1d1f center/cover no-repeat;min-height:420px;display:flex;align-items:end}
 .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.72))}
