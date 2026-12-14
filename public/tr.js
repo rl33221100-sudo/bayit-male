@@ -88,3 +88,76 @@
   }, true);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
 })();
+
+/* ===== נגישות: תפריט נגישות, דלג לתוכן ומיקוד ברור – בכל עמוד ===== */
+(() => {
+  const R = document.documentElement;
+  const KEY = 'fl-a11y';
+  let st = {}; try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  const apply = () => {
+    R.classList.toggle('a11y-f1', st.f === 1); R.classList.toggle('a11y-f2', st.f === 2);
+    for (const k of ['hc', 'ul', 'rf', 'na']) R.classList.toggle('a11y-' + k, !!st[k]);
+  };
+  apply();
+  const css = document.createElement('style');
+  css.textContent = `
+:focus-visible{outline:3px solid #febd69!important;outline-offset:2px!important}
+.skipl{position:fixed;top:-60px;inset-inline-start:12px;z-index:200;background:#febd69;color:#111;font-weight:800;padding:10px 16px;border-radius:10px;text-decoration:none;transition:top .15s}.skipl:focus{top:12px}
+html.a11y-f1 body{zoom:1.12}html.a11y-f2 body{zoom:1.25}
+html.a11y-hc body{filter:contrast(1.35)}html.a11y-hc a{text-decoration:underline!important}
+html.a11y-ul a{text-decoration:underline!important;text-underline-offset:3px}html.a11y-ul a:focus,html.a11y-ul a:hover{background:#febd69!important;color:#111!important}
+html.a11y-rf body,html.a11y-rf body *:not(svg):not(path){font-family:Arial,Helvetica,sans-serif!important;letter-spacing:.02em!important;word-spacing:.08em!important}
+html.a11y-na *,html.a11y-na *::before,html.a11y-na *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+#a11yB{position:fixed;bottom:18px;inset-inline-end:18px;z-index:95;width:48px;height:48px;border-radius:50%;border:2px solid #fff;background:#0a5cff;color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.3)}#a11yB svg{width:28px;height:28px}
+@media(max-width:760px){#a11yB{bottom:78px;width:42px;height:42px}}
+#a11yP{position:fixed;bottom:76px;inset-inline-end:18px;z-index:96;width:min(300px,92vw);background:#fff;color:#111;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.35);padding:14px;display:none;font:15px/1.5 Arial,sans-serif}
+#a11yP.on{display:block}@media(max-width:760px){#a11yP{bottom:128px}}
+#a11yP h2{font-size:17px;margin:0 0 10px;color:#111}#a11yP h2::after{display:none}
+#a11yP .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#a11yP button{font:inherit;font-size:14px;border:2px solid #d0d4dc;background:#f5f6f8;color:#111;border-radius:12px;padding:10px 8px;cursor:pointer;text-align:center}
+#a11yP button[aria-pressed=true]{border-color:#0a5cff;background:#e7efff;font-weight:700}
+#a11yP .ft2{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px}#a11yP .ft2 a{color:#0a5cff}
+`;
+  document.head.appendChild(css);
+  const go = () => {
+    if (document.getElementById('a11yB')) return;
+    // דלג לתוכן
+    const tgt = document.querySelector('main') || document.getElementById('find') || document.querySelector('section');
+    if (tgt) { if (!tgt.id) tgt.id = 'content'; const sk = document.createElement('a'); sk.className = 'skipl'; sk.href = '#' + tgt.id; sk.textContent = 'דלג לתוכן'; document.body.prepend(sk); if (!tgt.hasAttribute('tabindex')) tgt.setAttribute('tabindex', '-1'); }
+    const b = document.createElement('button');
+    b.id = 'a11yB'; b.type = 'button'; b.setAttribute('aria-label', 'תפריט נגישות'); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'a11yP');
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="4" r="2"/><path d="M19 8.5H5a1 1 0 0 0 0 2h4.2l-1.1 9.4a1 1 0 0 0 2 .2l.9-5.1h2l.9 5.1a1 1 0 0 0 2-.2l-1.1-9.4H19a1 1 0 0 0 0-2z"/></svg>';
+    const p = document.createElement('div');
+    p.id = 'a11yP'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'תפריט נגישות');
+    const opts = [['f', 'הגדלת טקסט'], ['hc', 'ניגודיות גבוהה'], ['ul', 'הדגשת קישורים'], ['rf', 'גופן קריא'], ['na', 'עצירת אנימציות']];
+    const draw = () => {
+      p.innerHTML = '<h2>נגישות</h2><div class="g">' + opts.map(([k, t]) => '<button type="button" data-k="' + k + '" aria-pressed="' + (k === 'f' ? !!st.f : !!st[k]) + '">' + t + (k === 'f' && st.f ? ' (' + (st.f + 1) + ')' : '') + '</button>').join('') + '<button type="button" data-k="reset">איפוס</button></div><div class="ft2"><a href="/accessibility">הצהרת נגישות</a><button type="button" data-k="close" style="padding:4px 10px">סגירה</button></div>';
+    };
+    draw();
+    p.addEventListener('click', e => {
+      const x = e.target.closest('button'); if (!x) return; const k = x.dataset.k;
+      if (k === 'close') { p.classList.remove('on'); b.setAttribute('aria-expanded', 'false'); b.focus(); return; }
+      if (k === 'reset') st = {}; else if (k === 'f') st.f = ((st.f || 0) + 1) % 3; else st[k] = !st[k];
+      try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (_) {}
+      apply(); draw(); const nb = p.querySelector('[data-k="' + k + '"]'); if (nb) nb.focus();
+    });
+    b.addEventListener('click', () => { const o = p.classList.toggle('on'); b.setAttribute('aria-expanded', String(o)); if (o) p.querySelector('button').focus(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && p.classList.contains('on')) { p.classList.remove('on'); b.setAttribute('aria-expanded', 'false'); b.focus(); } });
+    document.body.append(b, p);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
+
+/* ===== הסכמה לעוגיות של רשתות השותפים (חובה לגולשים מאירופה ובריטניה) ===== */
+(() => {
+  const ui = force => {
+    if (document.getElementById('ckB')) return;
+    const d = document.createElement('div'); d.id = 'ckB'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'עוגיות');
+    d.innerHTML = '<style>#ckB{position:fixed;bottom:14px;left:14px;right:14px;max-width:640px;margin:auto;z-index:97;background:#131921;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 10px 40px rgba(0,0,0,.4);display:flex;gap:12px;align-items:center;flex-wrap:wrap;font:14px/1.5 Arial,sans-serif}#ckB p{margin:0;flex:1 1 260px}#ckB a{color:#febd69}#ckB button{font:inherit;font-weight:700;border-radius:99px;padding:8px 16px;cursor:pointer;border:1px solid #fff6;background:none;color:#fff}#ckB .y{background:#febd69;color:#111;border-color:#febd69}@media(max-width:760px){#ckB{bottom:70px}}</style><p>האתר לא משתמש בעוגיות מעקב. רשתות שותפים עשויות לשמור עוגייה כדי לייחס קנייה אלינו. <a href="/privacy">פרטים</a></p><button type="button" class="n">רק הכרחי</button><button type="button" class="y">מאשר</button>';
+    d.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const v = b.classList.contains('y') ? 'yes' : 'no'; try { localStorage.setItem('fl-consent', JSON.stringify(v)); } catch (_) {} if (v === 'yes' && window.flLoadAff) window.flLoadAff(); d.remove(); });
+    document.body.appendChild(d);
+  };
+  window.flConsentUI = ui;
+  const go = () => { let c = null; try { c = JSON.parse(localStorage.getItem('fl-consent')); } catch (e) {} if (!c && window.__EU && window.__AFF) ui(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();

@@ -33,9 +33,14 @@ export default {
     TAGS_JSON = JSON.stringify(tags(env));
     CFG_JSON = JSON.stringify({ tags: tags(env), aliKey: String(env.ALI_SHORTKEY || "").replace(/[^A-Za-z0-9_-]/g, ""), ebayCamp: String(env.EBAY_CAMPID || "").replace(/[^0-9]/g, "") }).replace(/</g, "\\u003c");
     GEO_NOW = String(req.cf?.country || "").replace(/[^A-Z]/g, "").slice(0, 2);
-    SKIM = (/^[0-9]{3,8}X[0-9]{3,10}$/.test(env.SKIMLINKS_ID || "") ? `<script async src="https://s.skimresources.com/js/${env.SKIMLINKS_ID}.skimlinks.js"></script>` : "")
-      + (!/^[0-9]{3,8}X[0-9]{3,10}$/.test(env.SKIMLINKS_ID || "") && /^[a-f0-9]{32}$/.test(env.SOVRN_KEY || "") ? `<script>var vglnk={key:"${env.SOVRN_KEY}"};</script><script async src="https://cdn.viglink.com/api/vglnk.js"></script>` : "")
-      + (/^[a-f0-9]{32}$/.test(env.CF_BEACON || "") ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${env.CF_BEACON}"}'></script>` : "");
+    {
+      const sk = /^[0-9]{3,8}X[0-9]{3,10}$/.test(env.SKIMLINKS_ID || "") ? env.SKIMLINKS_ID : "";
+      const sv = !sk && /^[a-f0-9]{32}$/.test(env.SOVRN_KEY || "") ? env.SOVRN_KEY : "";
+      const aff = sk ? { src: `https://s.skimresources.com/js/${sk}.skimlinks.js` } : sv ? { src: "https://cdn.viglink.com/api/vglnk.js", vg: sv } : null;
+      // סקריפטים של רשתות שותפים נטענים רק לפי הסכמה לעוגיות (באירופה: רק אחרי אישור)
+      SKIM = (aff ? `<script>window.__AFF=${JSON.stringify(aff)};(function(){var c;try{c=JSON.parse(localStorage.getItem('fl-consent'))}catch(e){}var eu=/^(AT|BE|BG|HR|CY|CZ|DK|EE|FI|FR|DE|GR|HU|IE|IT|LV|LT|LU|MT|NL|PL|PT|RO|SK|SI|ES|SE|GB|IS|LI|NO|CH)$/.test(window.__GEO||'');window.__EU=eu;window.flLoadAff=function(){if(window.__affOn)return;window.__affOn=1;var a=window.__AFF;if(a.vg)window.vglnk={key:a.vg};var s=document.createElement('script');s.async=true;s.src=a.src;document.head.appendChild(s);};if(c==='no'||(eu&&c!=='yes'))return;window.flLoadAff();})();</script>` : "")
+        + (/^[a-f0-9]{32}$/.test(env.CF_BEACON || "") ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${env.CF_BEACON}"}'></script>` : "");
+    }
     const url = new URL(req.url);
     const p = url.pathname.replace(/\/+$/, "") || "/";
     if (p === "/api/chat" && req.method === "POST") return chat(req, env);
@@ -60,7 +65,7 @@ export default {
     if (p === "/api/clicks" && req.method === "GET") return clicks(url, env);
     if (p === "/api/pro/ai" && req.method === "POST") return proAI(req, env);
     if (p === "/api/proj/create" && req.method === "POST") return projWrite(req, env, "pcreate");
-    if (p === "/privacy" || p === "/terms" || p === "/about" || p === "/contact") return legalPage(p.slice(1), url);
+    if (p === "/privacy" || p === "/terms" || p === "/about" || p === "/contact" || p === "/accessibility") return legalPage(p.slice(1), url);
     if (p === "/api/contact" && req.method === "POST") return contact(req, env);
     if (p === "/admin") return adminPage(url);
     if (p === "/api/reg/create" && req.method === "POST") return regCreate(req, env);
@@ -184,7 +189,7 @@ async function list(url, lang = "", env = null) {
 
 async function sitemap(url, env) {
   const cats = (await supShowcase(env, 500)).map(c => ["/c/" + c.id, new Date(c.created || Date.now()).toISOString().slice(0, 10)]);
-  const u = [["/", "2026-12-13"], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date]), ["/en/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/en/maamar/" + a.slug, a.date]), ["/suppliers", "2026-12-13"], ["/pro", "2026-12-14"], ["/stores", "2026-12-14"], ["/deals", new Date().toISOString().slice(0, 10)], ...CATEG.map(c => ["/d/" + c.slug, "2026-12-14"]), ["/best", "2026-12-14"], ...BEST.map(b => ["/best/" + b.slug, "2026-12-14"]), ["/about", "2026-12-14"], ["/privacy", "2026-12-14"], ["/terms", "2026-12-14"], ["/contact", "2026-12-14"], ...cats];
+  const u = [["/", "2026-12-13"], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date]), ["/en/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/en/maamar/" + a.slug, a.date]), ["/suppliers", "2026-12-13"], ["/pro", "2026-12-14"], ["/stores", "2026-12-14"], ["/deals", new Date().toISOString().slice(0, 10)], ...CATEG.map(c => ["/d/" + c.slug, "2026-12-14"]), ["/best", "2026-12-14"], ...BEST.map(b => ["/best/" + b.slug, "2026-12-14"]), ["/about", "2026-12-14"], ["/privacy", "2026-12-14"], ["/terms", "2026-12-14"], ["/contact", "2026-12-14"], ["/accessibility", "2026-12-14"], ...cats];
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${u.map(([p, d]) => `<url><loc>${url.origin}${encodeURI(p)}</loc><lastmod>${d}</lastmod></url>`).join("\n")}\n</urlset>`, { headers: { "content-type": "application/xml" } });
 }
 
@@ -649,20 +654,26 @@ const LEGAL = {
 <h2>מה תמצאו כאן</h2><ul class="l"><li>חיפוש AI לכל מוצר, והשוואה בין חנויות כמו אמזון, eBay, עלי אקספרס וחנויות מקומיות.</li><li>מדריכי קנייה שמסבירים מה חשוב לבדוק לפני שקונים.</li><li>כלים חכמים: סורק חדרים, רשימות קניות, רשימות מתנות והשוואת מוצרים.</li><li>קטלוג חינם לחנויות מכל העולם.</li></ul>
 <h2>איך האתר מתפרנס</h2><p>חלק מהקישורים לחנויות הם קישורי שותפים. כשקונים דרכם, החנות עשויה לשלם לנו עמלה, בלי שום תוספת למחיר שלכם. העמלה לא קובעת אילו מוצרים אנחנו ממליצים.</p>
 <h2>על ההמלצות</h2><p>ההמלצות נכתבות בעזרת AI ומבוססות על מידע כללי. הן לא מחליפות בדיקה שלכם: המחיר, הזמינות ותנאי המשלוח נקבעים בחנות עצמה. אנחנו לא ממציאים ביקורות או דירוגים.</p>`],
-  privacy: ["מדיניות פרטיות", `<p class="lead">מעודכן ל-14.12.2026. אנחנו אוספים מעט ככל האפשר.</p>
-<h2>מה נשמר בדפדפן שלכם</h2><p>העדפות כמו שפה, מדינה, מועדפים ותרגומים נשמרים באחסון המקומי של הדפדפן שלכם בלבד, ולא נשלחים אלינו.</p>
-<h2>מה נשלח לשרת</h2><ul class="l"><li><b>חיפושים ושאלות לעוזר:</b> הטקסט נשלח לעיבוד אצל ספק ה-AI (Anthropic) כדי לייצר תשובה. אנחנו לא שומרים את השיחות.</li><li><b>תמונות בסורק החדרים:</b> התמונה מוקטנת בדפדפן ונשלחת לעיבוד אצל ספק ה-AI. אנחנו לא שומרים אותה.</li><li><b>רשימות מתנות:</b> הכותרת, השם שבחרתם להציג והמוצרים נשמרים כדי שתוכלו לשתף את הקישור. כל מי שמחזיק בקישור יכול לראות את הרשימה.</li><li><b>חנויות שנרשמות:</b> פרטי החנות, המוצרים ואימייל ליצירת קשר. האימייל לא מוצג באתר.</li><li><b>טופס "צור קשר":</b> השם, האימייל וההודעה, כדי שנוכל לענות.</li></ul>
-<h2>מדידה ועוגיות</h2><p>אנחנו עשויים להשתמש ב-Cloudflare Web Analytics, שמודד כניסות בלי עוגיות מעקב. אנחנו לא משתמשים בפרסום מותאם אישית.</p>
-<h2>קישורים לחנויות</h2><p>כשאתם עוברים לחנות, חלה מדיניות הפרטיות של אותה חנות. רשתות שותפים עשויות לשמור עוגייה כדי לייחס את הקנייה אלינו.</p>
-<h2>ספקים</h2><p>האתר מתארח ב-Cloudflare. תשובות ה-AI מסופקות על ידי Anthropic.</p>
-<h2>הזכויות שלכם</h2><p>אפשר לבקש לראות או למחוק מידע ששלחתם, למשל רשימת מתנות או קטלוג, דרך <a href="/contact">צור קשר</a>.</p>`],
+  privacy: ["מדיניות פרטיות", `<p class="lead">מעודכן ל-14.12.2026. אנחנו אוספים מעט ככל האפשר, ולא מוכרים מידע אישי.</p>
+<h2>מה נשמר בדפדפן שלכם</h2><p>העדפות כמו שפה, מדינה, מצב לילה, הגדרות נגישות, חיפושים אחרונים, מועדפים, הסל ותרגומים נשמרים באחסון המקומי של הדפדפן שלכם בלבד, ולא נשלחים אלינו. אפשר למחוק אותם בכל רגע דרך הגדרות הדפדפן, או בכפתורי "ניקוי" באתר.</p>
+<h2>מה נשלח לשרת</h2><ul class="l"><li><b>חיפושים ושאלות לעוזר:</b> הטקסט נשלח לעיבוד אצל ספק ה-AI (Anthropic) כדי לייצר תשובה. אנחנו לא שומרים את השיחות.</li><li><b>תמונות לחיפוש ולסורק החדרים:</b> התמונה מוקטנת בדפדפן ונשלחת לעיבוד אצל ספק ה-AI. אנחנו לא שומרים אותה.</li><li><b>רשימות מתנות ופרויקטים:</b> נשמרים כדי שתוכלו לשתף את הקישור. כל מי שמחזיק בקישור יכול לראות אותם.</li><li><b>חנויות שנרשמות:</b> פרטי החנות, המוצרים ואימייל ליצירת קשר. האימייל לא מוצג באתר.</li><li><b>טופס "צור קשר":</b> השם, האימייל וההודעה, כדי שנוכל לענות.</li><li><b>ספירת מעברים לחנויות:</b> נספר רק שם החנות והחודש, בלי שום פרט מזהה.</li></ul>
+<h2>עוגיות</h2><p>האתר עצמו לא משתמש בעוגיות מעקב או בפרסום מותאם אישית. מדידת הכניסות (Cloudflare Web Analytics) פועלת בלי עוגיות.</p><p>רשתות שותפים (כמו Skimlinks או Sovrn, אם הן פעילות) ואתרי החנויות עשויים לשמור עוגייה כדי לייחס קנייה אלינו. בגולשים מאירופה ומבריטניה הן נטענות רק אחרי אישור. אפשר לשנות את הבחירה בכל רגע:</p><p><button type="button" onclick="window.flConsentUI&&window.flConsentUI(true)" style="background:var(--acc);color:#fff;border:0;border-radius:99px;padding:10px 20px;font:inherit;font-weight:700;cursor:pointer">הגדרות עוגיות</button></p>
+<h2>קישורים לחנויות ותשלום</h2><p>אנחנו לא גובים כסף ולא רואים פרטי תשלום. כשעוברים לחנות, התשלום נעשה אצלה, וחלה מדיניות הפרטיות שלה.</p>
+<h2>ספקים</h2><p>האתר מתארח ב-Cloudflare. תשובות ה-AI מסופקות על ידי Anthropic. ייתכן שהמידע מעובד מחוץ למדינה שלכם.</p>
+<h2>הזכויות שלכם</h2><p>לפי חוק הגנת הפרטיות בישראל, ולגולשים מאירופה לפי ה-GDPR, אפשר לבקש לעיין במידע עליכם, לתקן אותו או למחוק אותו, ולהתנגד לעיבוד. פנו אלינו דרך <a href="/contact">צור קשר</a>, ונענה בהקדם. אפשר גם לפנות לרשות להגנת הפרטיות או לרשות הפיקוח במדינה שלכם.</p>
+<h2>ילדים</h2><p>האתר לא מיועד לאיסוף מידע מילדים, ואנחנו לא אוספים ביודעין מידע מילדים.</p>`],
   terms: ["תנאי שימוש", `<p class="lead">מעודכן ל-14.12.2026. השימוש באתר מהווה הסכמה לתנאים האלה.</p>
 <h2>המידע באתר</h2><p>ההמלצות, המדריכים ותשובות ה-AI הם מידע כללי בלבד. ייתכנו בהם טעויות. לפני קנייה בדקו את פרטי המוצר, המחיר ותנאי המשלוח והאחריות בחנות עצמה.</p>
-<h2>קניות</h2><p>Findly לא מוכר מוצרים. כל קנייה נעשית מול החנות, והיא אחראית על התשלום, המשלוח, ההחזרות והאחריות.</p>
+<h2>קניות והסל</h2><p>Findly לא מוכר מוצרים ולא גובה כסף. אפשר לבחור ולשמור מוצרים בסל של Findly, אבל התשלום וההזמנה נעשים תמיד באתר של החנות. החנות היא המוכרת, והיא אחראית על התשלום, המשלוח, החשבונית, ההחזרות, הביטולים והאחריות, לפי התנאים שלה ולפי דין הצרכנות שחל עליה.</p><h2>מחירים ומלאי</h2><p>מחירים, משלוחים ומלאי שמוצגים באתר מגיעים מהחנויות או ממקורות ציבוריים, ועשויים להשתנות או להיות לא מעודכנים. המחיר הקובע הוא המחיר בחנות בזמן ההזמנה.</p>
 <h2>קישורי שותפים</h2><p>חלק מהקישורים הם קישורי שותפים, ואנחנו עשויים לקבל עמלה על קנייה דרכם.</p>
 <h2>חנויות ותוכן של משתמשים</h2><p>חנות שמעלה קטלוג מצהירה שהיא רשאית לפרסם את המוצרים, התמונות והמחירים, ושהם נכונים. אנחנו רשאים לסרב לקטלוג, להסתיר אותו או למחוק אותו. רשימות מתנות נועדו לשימוש אישי.</p>
 <h2>שימוש הוגן</h2><p>אסור לנסות לפרוץ את האתר, להעמיס עליו או להשתמש בו לפרסום תוכן פוגעני או לא חוקי.</p>
-<h2>שינויים</h2><p>אנחנו עשויים לעדכן את האתר ואת התנאים מעת לעת.</p>`],
+<h2>אחריות</h2><p>האתר ניתן כמו שהוא. ככל שהדין מאפשר, איננו אחראים לנזק שנגרם מקנייה בחנות חיצונית או מהסתמכות על מידע באתר.</p><h2>קניין רוחני</h2><p>שמות וסמלים של חנויות ומותגים שייכים לבעליהם, ומוזכרים רק כדי לזהות אותם. אין בכך המלצה מצדם.</p><h2>דין ושינויים</h2><p>על התנאים חלים דיני מדינת ישראל, בלי לגרוע מזכויות צרכן שחלות עליכם לפי הדין במדינה שלכם. אנחנו עשויים לעדכן את האתר ואת התנאים מעת לעת.</p>`],
+  accessibility: ["הצהרת נגישות", `<p class="lead">מעודכן ל-14.12.2026. אנחנו רוצים שכל אחד, כולל אנשים עם מוגבלות, יוכל לחפש, להשוות ולקנות באתר בקלות.</p>
+<h2>רמת הנגישות</h2><p>האתר הותאם לפי התקן הישראלי ת"י 5568, שמבוסס על הנחיות WCAG 2.0 ברמה AA, ובהתאם לתקנות שוויון זכויות לאנשים עם מוגבלות (התאמות נגישות לשירות).</p>
+<h2>מה עשינו באתר</h2><ul class="l"><li>תפריט נגישות בכל עמוד (הכפתור עם האייקון בפינת המסך): הגדלת טקסט, ניגודיות גבוהה, הדגשת קישורים, גופן קריא ועצירת אנימציות.</li><li>אפשר לנווט בכל האתר עם המקלדת בלבד, עם סימון ברור של הרכיב שנבחר, וקישור "דלג לתוכן" בתחילת כל עמוד.</li><li>מבנה כותרות מסודר, תוויות לשדות ולכפתורים, וטקסט חלופי לתמונות.</li><li>מצב לילה, תמיכה בהגדלת תצוגה בדפדפן עד 200%, והתאמה לטלפון.</li><li>האתר זמין ב-17 שפות, עם כיוון כתיבה נכון לעברית ולערבית.</li></ul>
+<h2>מגבלות ידועות</h2><p>חלק מהתוכן מגיע מחנויות חיצוניות, כמו תמונות ושמות מוצרים, ואין לנו שליטה מלאה על הנגישות שלו. האתרים של החנויות עצמן אינם בשליטתנו. אם נתקלתם בבעיה, נשמח לעזור ולתקן.</p>
+<h2>פנייה בנושא נגישות</h2><p>נתקלתם בבעיה, או צריכים עזרה או מידע בפורמט אחר? כתבו לנו דרך <a href="/contact">טופס צור קשר</a> וציינו "נגישות" בהודעה. נחזור אליכם בהקדם.</p>`],
   contact: ["צור קשר", `<p class="lead">שאלה, הצעה, או בקשה למחוק מידע? כתבו לנו.</p>
 <form id="cf" style="display:grid;gap:12px;margin-top:20px"><input name="name" maxlength="80" placeholder="שם" aria-label="שם"><input name="email" type="email" required maxlength="120" placeholder="אימייל לתשובה" aria-label="אימייל"><textarea name="text" required maxlength="2000" rows="6" placeholder="ההודעה שלכם" aria-label="הודעה"></textarea><button style="background:var(--acc);color:#fff;border:0;border-radius:99px;padding:14px 22px;font-weight:700;cursor:pointer">שליחה</button></form><div id="co" aria-live="polite" style="margin-top:14px"></div>
 <style>#cf input,#cf textarea{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid #8885;background:var(--card);color:var(--ink)}</style>
@@ -876,7 +887,7 @@ const FOOTER = `<footer class="ft"><div class="fw">
 <div class="fc"><b>קניות</b><a href="/#deps">כל המחלקות</a><a href="/deals">מבצעים</a><a href="/stores">כל החנויות</a><a href="/maamarim">מדריכי קנייה</a><a href="/best">השוואות מוצרים</a></div>
 <div class="fc"><b>כלים</b><a href="/#kelim">סורק חדרים</a><a href="/#gift">רשימת מתנות</a><a href="/pro">Findly Pro למעצבים</a><a href="/d/b2b">ספקים ומפעלים</a></div>
 <div class="fc"><b>לעסקים</b><a href="/suppliers">קטלוג חינם לחנויות</a><a href="/pro">פרויקטים וקבלנים</a><a href="/contact">צור קשר</a></div>
-<div class="fc"><b>מידע</b><a href="/about">אודות</a><a href="/privacy">מדיניות פרטיות</a><a href="/terms">תנאי שימוש</a></div>
+<div class="fc"><b>מידע</b><a href="/about">אודות</a><a href="/privacy">מדיניות פרטיות</a><a href="/terms">תנאי שימוש</a><a href="/accessibility">הצהרת נגישות</a></div>
 </div><div class="fd">האתר משתתף בתוכניות שותפים, בהן של אמזון, eBay ועלי אקספרס. קנייה דרך הקישורים עשויה לזכות אותנו בעמלה, בלי תוספת למחיר. <span data-notr dir="ltr">As an Amazon Associate I earn from qualifying purchases.</span></div></footer>
 <style>.ft .fw{max-width:1100px;margin:auto;display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:24px}.ft .fc{display:grid;gap:8px;align-content:start}.ft .fc>b{color:var(--ink);font-size:15px}.ft a{text-decoration:none;color:var(--mut)}.ft a:hover{color:var(--acc)}.ft .fl{font-size:24px;font-weight:700;color:var(--ink)}.ft .fl b{color:var(--acc)}.ft p{margin:0}.ft .fd{max-width:1100px;margin:28px auto 0;padding-top:16px;border-top:1px solid #8883;font-size:12px;line-height:1.6}@media(max-width:760px){.ft .fw{grid-template-columns:1fr 1fr}.ft .fc:first-child{grid-column:1/-1}}</style>`;
 
