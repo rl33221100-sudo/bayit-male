@@ -22,9 +22,9 @@ const sorted = () => [...ARTICLES].sort((a, b) => b.date.localeCompare(a.date));
 export default {
   async scheduled(event, env, ctx) {
     // כל יום: התראות מחיר. ביום ראשון: גם הניוזלטר השבועי
-    ctx.waitUntil((async () => { try { await runAlerts(env); } catch {} if (new Date(event.scheduledTime).getUTCDay() === 0) { try { await runNewsletter(env); } catch {} } })());
+    ctx.waitUntil((async () => { try { await runAlerts(env); } catch {} if (new Date(event.scheduledTime).getUTCDay() === 0) { try { await runNewsletter(env); } catch {} try { await pingIndexNow(env); } catch {} } })());
   },
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     // מעבר לכתובת הראשית (למשל fin-dly.com): פעיל רק כשמוגדר CANONICAL_HOST ב-Cloudflare
     const canon = String(env.CANONICAL_HOST || "").toLowerCase().replace(/[^a-z0-9.-]/g, "");
     if (canon) {
@@ -47,13 +47,18 @@ export default {
     }
     const url = new URL(req.url);
     const p = url.pathname.replace(/\/+$/, "") || "/";
+    // ספירת כניסות לעמודים (רק מספרים, בלי מידע אישי, בלי בוטים)
+    if (ctx && req.method === "GET" && !p.startsWith("/api/") && !/\.[a-z0-9]{2,5}$/i.test(p) && !/bot|crawl|spider|slurp|preview|monitor|curl|wget|python|headless|lighthouse|facebookexternalhit|whatsapp/i.test(req.headers.get("user-agent") || "")) {
+      const pk = p === "/" ? "/" : "/" + p.split("/").filter(Boolean).slice(0, 2).join("/").slice(0, 60);
+      ctx.waitUntil(doJSON(env, "vinc", { d: new Date().toISOString().slice(0, 10), p: pk, q: url.searchParams.has("q") ? 1 : 0 }).catch(() => {}));
+    }
     if (p === "/api/chat" && req.method === "POST") return chat(req, env);
     if (p === "/api/room" && req.method === "POST") return room(req, env);
     if (p === "/api/list" && req.method === "POST") return smartList(req, env);
     if (p === "/api/compare" && req.method === "POST") return compare(req, env);
     if (p === "/api/q2en" && req.method === "POST") return q2en(req, env);
     if (p === "/api/tr" && req.method === "POST") return translate(req, env);
-    if (p === "/api/find" && req.method === "POST") return find(req, env);
+    if (p === "/api/find" && req.method === "POST") { if (ctx) ctx.waitUntil(doJSON(env, "vinc", { d: new Date().toISOString().slice(0, 10), f: 1 }).catch(() => {})); return find(req, env); }
     if (p === "/api/offers" && req.method === "POST") return offers(req, env);
     if (p === "/api/identify" && req.method === "POST") return identify(req, env);
     if (p === "/api/sup/create" && req.method === "POST") return supCreate(req, env);
@@ -95,6 +100,7 @@ export default {
     if (p === "/maamarim") return list(url);
     if (p.startsWith("/maamar/")) return article(decodeURIComponent(p.slice(8)), env, url);
     if (p === "/sitemap.xml") return sitemap(url, env);
+    if (p === "/" + INDEXNOW_KEY + ".txt") return new Response(INDEXNOW_KEY, { headers: { "content-type": "text/plain" } });
     if (p === "/robots.txt") return new Response(robots(url), { headers: { "content-type": "text/plain" } });
     if (p === "/llms.txt") return llms(url, env);
     if ((m = p.match(/^\/([a-z]{2})\/maamar\/([a-z0-9-]+)$/)) && LN[m[1]]) return article(m[2], env, url, m[1]);
@@ -198,6 +204,14 @@ async function list(url, lang = "", env = null) {
   return html(shell("מדריכי קנייה", "מדריכי קנייה לתינוק, לעיצוב הבית, לספורט ולשיפוץ.", url.origin + pre + "/maamarim", body, "", lang));
 }
 
+// ===== IndexNow: מודיע ל-Bing, Yandex ועוד על כל הדפים, כל שבוע, אוטומטית =====
+const INDEXNOW_KEY = "f1nd1y5aa76f63c33f58bcf4eee4b7b4";
+async function pingIndexNow(env) {
+  const host = SITE(env).slice(8);
+  const xml = await (await sitemap(new URL(SITE(env) + "/sitemap.xml"), env)).text();
+  const urlList = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]).slice(0, 9000);
+  await fetch("https://api.indexnow.org/indexnow", { method: "POST", headers: { "content-type": "application/json; charset=utf-8" }, body: JSON.stringify({ host, key: INDEXNOW_KEY, keyLocation: SITE(env) + "/" + INDEXNOW_KEY + ".txt", urlList }) });
+}
 async function sitemap(url, env) {
   const cats = (await supShowcase(env, 500)).map(c => ["/c/" + c.id, new Date(c.created || Date.now()).toISOString().slice(0, 10)]);
   const u = [["/", "2026-12-13"], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date]), ["/en/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/en/maamar/" + a.slug, a.date]), ["/suppliers", "2026-12-13"], ["/pro", "2026-12-14"], ["/stores", "2026-12-14"], ["/deals", new Date().toISOString().slice(0, 10)], ...CATEG.map(c => ["/d/" + c.slug, "2026-12-14"]), ["/best", "2026-12-14"], ...BEST.map(b => ["/best/" + b.slug, "2026-12-14"]), ["/about", "2026-12-14"], ["/privacy", "2026-12-14"], ["/terms", "2026-12-14"], ["/contact", "2026-12-14"], ["/accessibility", "2026-12-14"], ...cats];
@@ -362,7 +376,7 @@ export class Registry {
       await s.put("l:" + id, { title: b.title, name: b.name, occasion: b.occasion, key, created: Date.now(), items: b.items.map(q => ({ q, t: 0 })) });
       return json({ id, key });
     }
-    if (["tget", "tput", "screate", "sget", "slist", "sact", "ssearch", "madd", "mlist", "pcreate", "pget", "pupdate", "pmark", "cinc", "cget", "ctop", "uadd", "uconf", "uget", "uset", "ulist", "useen", "unl", "ustats", "ycreate", "ysync"].includes(op)) return this.more(op, b);
+    if (["tget", "tput", "screate", "sget", "slist", "sact", "ssearch", "madd", "mlist", "pcreate", "pget", "pupdate", "pmark", "cinc", "cget", "ctop", "uadd", "uconf", "uget", "uset", "ulist", "useen", "unl", "ustats", "ycreate", "ysync", "vinc", "vstats"].includes(op)) return this.more(op, b);
     const L = await s.get("l:" + b.id);
     if (!L) return json({ error: "not found" }, 404);
     if (op === "get") return json({ title: L.title, name: L.name, occasion: L.occasion, items: L.items.map(i => ({ q: i.q, t: !!i.t })) });
@@ -408,6 +422,19 @@ export class Registry {
     if (op === "pget") { const P = await s.get("p:" + b.id); if (!P) return json({ error: "not found" }, 404); const { key, ...pub } = P; return json(pub); }
     if (op === "pupdate") { const P = await s.get("p:" + b.id); if (!P) return json({ error: "not found" }, 404); if (P.key !== b.key) return json({ error: "denied" }, 403); const old = new Map(P.items.map(i => [i.n + "|" + i.r, i.b])); b.proj.items.forEach(i => { if (old.get(i.n + "|" + i.r)) i.b = true; }); await s.put("p:" + b.id, { ...P, ...b.proj, key: P.key, updated: Date.now() }); return json({ ok: true }); }
     if (op === "pmark") { const P = await s.get("p:" + b.id); if (!P) return json({ error: "not found" }, 404); const it = P.items[b.i]; if (!it) return json({ error: "no item" }, 404); it.b = !!b.b; await s.put("p:" + b.id, P); return json({ ok: true }); }
+    if (op === "vinc") {
+      const k = "v:" + b.d, v = (await s.get(k)) || { v: 0, f: 0, q: 0 };
+      if (b.f) v.f++; else { v.v++; if (b.q) v.q++; }
+      await s.put(k, v);
+      if (b.p) { const pk = "vp:" + b.d.slice(0, 7) + ":" + b.p; await s.put(pk, ((await s.get(pk)) || 0) + 1); }
+      return json({ ok: true });
+    }
+    if (op === "vstats") {
+      const days = []; for (let i = 0; i < 30; i++) days.push(new Date(Date.now() - i * 86400e3).toISOString().slice(0, 10));
+      const m = await s.get(days.map(d => "v:" + d));
+      const pages = []; for (const [k, v] of await s.list({ prefix: "vp:" + days[0].slice(0, 7) + ":", limit: 3000 })) pages.push([k.split(":").slice(2).join(":"), v]);
+      return json({ days: days.map(d => [d, m.get("v:" + d) || { v: 0, f: 0, q: 0 }]), pages: pages.sort((a, c) => c[1] - a[1]).slice(0, 25) });
+    }
     if (op === "uadd") {
       const ek = "ue:" + b.email; let id = await s.get(ek); let u = id ? await s.get("u:" + id) : null;
       if (!u) { const n = (await s.get("ucount")) || 0; if (n > 50000) return json({ error: "full" }); do { id = rid(10); } while (await s.get("u:" + id)); u = { id, email: b.email, t: rid(24), confirmed: false, news: false, alerts: [], lang: b.lang || "he", created: Date.now() }; await s.put(ek, id); await s.put("ucount", n + 1); }
@@ -565,6 +592,7 @@ async function admin(req, env, act) {
   let b; try { b = await req.json(); } catch { return json({ error: "bad json" }, 400); }
   if (!env.ADMIN_KEY || b.key !== env.ADMIN_KEY) return json({ error: "denied" }, 403);
   if (act === "list" && b.what === "msgs") return json(await doJSON(env, "mlist", {}));
+  if (act === "list" && b.what === "stats") { const [v, u] = await Promise.all([doJSON(env, "vstats", {}), doJSON(env, "ustats", {})]); return json({ ...v, subs: u, mail: mailOn(env) }); }
   if (act === "list" && b.what === "top") {
     const top = await doJSON(env, "ctop", { m: new Date().toISOString().slice(0, 7) });
     const joined = new Set((await doJSON(env, "slist", { all: true, limit: 500 })).map(c => { try { return new URL(c.site).hostname.replace(/^www\./, ""); } catch { return ""; } }));
@@ -620,14 +648,14 @@ o.innerHTML='<div class="cta"><b style="font-size:22px">הקטלוג שלכם מ
   return html(shell("קטלוג חינם לחנויות", "חנויות מכל העולם מקבלות קטלוג אוטומטי בכל השפות, ונכנסות לחיפוש והשוואת המחירים של Findly.", url.origin + "/suppliers", body));
 }
 function adminPage(url) {
-  const body = `<main><h1>ניהול קטלוגים</h1><form id="af" style="display:flex;gap:8px;margin:20px 0"><input id="k" type="password" placeholder="ADMIN_KEY" style="flex:1;padding:12px;border-radius:12px" data-notr><button style="padding:12px 18px;border-radius:99px;border:0;background:var(--acc);color:#fff;font-weight:800">כניסה</button></form><div id="al"></div></main>
+  const body = `<main><h1>ניהול האתר</h1><form id="af" style="display:flex;gap:8px;margin:20px 0"><input id="k" type="password" placeholder="ADMIN_KEY" style="flex:1;padding:12px;border-radius:12px" data-notr><button style="padding:12px 18px;border-radius:99px;border:0;background:var(--acc);color:#fff;font-weight:800">כניסה</button></form><div id="st"></div><div id="al"></div></main>
 <script>{
 const e=t=>String(t??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const api=async(u,b)=>{const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...b,key:document.getElementById('k').value})});return r.json();};
 async function load(){const l=await api('/api/admin/list',{});const al=document.getElementById('al');
 if(!Array.isArray(l)){al.textContent='אין גישה. בדקו את ADMIN_KEY בהגדרות Cloudflare.';return;}
 al.innerHTML=l.map(c=>'<div style="background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px"><b>'+e(c.store)+'</b> · '+e(c.country)+' · '+c.n+' מוצרים · '+(c.approved?'מאושר':'ממתין')+'<br><a href="/c/'+e(c.id)+'" target="_blank">צפייה</a> · <a href="'+e(c.site)+'" target="_blank" rel="noopener">האתר</a> · '+e(c.email)+'<br><button data-a="approve" data-i="'+e(c.id)+'">אישור</button> <button data-a="hide" data-i="'+e(c.id)+'">הסתרה</button> <button data-a="delete" data-i="'+e(c.id)+'">מחיקה</button></div>').join('')||'אין קטלוגים עדיין.';}
-document.getElementById('af').addEventListener('submit',async ev=>{ev.preventDefault();await load();const m=await api('/api/admin/list',{what:'msgs'});const t=await api('/api/admin/list',{what:'top'});if(Array.isArray(t)&&t.length)document.getElementById('al').insertAdjacentHTML('afterbegin','<h2>חנויות להזמנה (הכי הרבה קליקים החודש, עוד לא הצטרפו)</h2><p>טיוטה לשליחה ידנית, דרך עמוד יצירת הקשר של החנות: "שלום, Findly – אתר השוואת מחירים חכם – שלח החודש לקוחות לאתר שלכם. אפשר לראות את המספר ב-'+location.origin+'/suppliers, ולהצטרף בחינם לקטלוג בכל השפות."</p>'+t.map(([d,n])=>'<div style="background:var(--card);border-radius:12px;padding:10px;margin-bottom:6px"><b data-notr>'+e(d)+'</b> · '+n+' קליקים · <a href="https://'+e(d)+'" target="_blank" rel="noopener">לאתר</a></div>').join(''));if(Array.isArray(m))document.getElementById('al').insertAdjacentHTML('afterbegin','<h2>הודעות מ"צור קשר" ('+m.length+')</h2>'+m.map(x=>'<div style="background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px"><b>'+e(x.name)+'</b> · '+e(x.email)+' · '+new Date(x.at).toLocaleString()+'<br>'+e(x.text)+'</div>').join('')+'<h2>קטלוגים</h2>');});
+document.getElementById('af').addEventListener('submit',async ev=>{ev.preventDefault();await load();try{const st=await api('/api/admin/list',{what:'stats'});if(st.days){const sum=n=>st.days.slice(0,n).reduce((a,[,x])=>a+x.v,0),sf=n=>st.days.slice(0,n).reduce((a,[,x])=>a+x.f,0),mx=Math.max(1,...st.days.map(([,x])=>x.v));document.getElementById('st').innerHTML='<h2>כניסות לאתר</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">'+[['היום',st.days[0][1].v],['7 ימים',sum(7)],['30 יום',sum(30)],['חיפושים ב-7 ימים',sf(7)],['נרשמים למייל',st.subs.confirmed+' מאושרים / '+st.subs.total],['התראות מחיר',st.subs.alerts]].map(([a,b])=>'<div style="background:var(--card);border-radius:14px;padding:14px"><small style="color:var(--mut)">'+a+'</small><div style="font-size:26px;font-weight:800">'+b+'</div></div>').join('')+'</div><div style="display:flex;align-items:flex-end;gap:3px;height:120px;margin:18px 0;direction:ltr">'+st.days.slice().reverse().map(([d,x])=>'<div title="'+d+': '+x.v+'" style="flex:1;background:var(--acc);border-radius:4px 4px 0 0;height:'+Math.max(2,x.v/mx*100)+'%"></div>').join('')+'</div><h3>העמודים הנצפים החודש</h3><ol>'+st.pages.map(([p,n])=>'<li><a href="'+e(p)+'" dir="ltr">'+e(p)+'</a> · '+n+'</li>').join('')+'</ol>'+(st.mail?'':'<p style="color:var(--mut)">מיילים עדיין לא נשלחים: חסר RESEND_API_KEY.</p>');}}catch(_){}const m=await api('/api/admin/list',{what:'msgs'});const t=await api('/api/admin/list',{what:'top'});if(Array.isArray(t)&&t.length)document.getElementById('al').insertAdjacentHTML('afterbegin','<h2>חנויות להזמנה (הכי הרבה קליקים החודש, עוד לא הצטרפו)</h2><p>טיוטה לשליחה ידנית, דרך עמוד יצירת הקשר של החנות: "שלום, Findly – אתר השוואת מחירים חכם – שלח החודש לקוחות לאתר שלכם. אפשר לראות את המספר ב-'+location.origin+'/suppliers, ולהצטרף בחינם לקטלוג בכל השפות."</p>'+t.map(([d,n])=>'<div style="background:var(--card);border-radius:12px;padding:10px;margin-bottom:6px"><b data-notr>'+e(d)+'</b> · '+n+' קליקים · <a href="https://'+e(d)+'" target="_blank" rel="noopener">לאתר</a></div>').join(''));if(Array.isArray(m))document.getElementById('al').insertAdjacentHTML('afterbegin','<h2>הודעות מ"צור קשר" ('+m.length+')</h2>'+m.map(x=>'<div style="background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px"><b>'+e(x.name)+'</b> · '+e(x.email)+' · '+new Date(x.at).toLocaleString()+'<br>'+e(x.text)+'</div>').join('')+'<h2>קטלוגים</h2>');});
 document.getElementById('al').addEventListener('click',async ev=>{const b=ev.target.closest('button[data-a]');if(!b)return;if(b.dataset.a==='delete'&&!document.getElementById('al').dataset.ok){document.getElementById('al').dataset.ok=1;b.textContent='לחצו שוב למחיקה';return;}await api('/api/admin/act',{id:b.dataset.i,act:b.dataset.a});load();});
 }</script>`;
   return html(shell("ניהול", "", url.origin + "/admin", body, '<meta name="robots" content="noindex">'));
