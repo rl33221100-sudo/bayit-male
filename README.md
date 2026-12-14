@@ -20,3 +20,8 @@
 - `AMAZON_TAGS` (Text, לא חובה): קודי שותף למדינות אחרות, למשל `{"co.uk":"bayitmale-21","de":"bayitmale0b-21"}`
 
 הסוכן השבועי עובד לפי `AGENT.md`.
+
+## מיילים (התראות מחיר וניוזלטר)
+- `RESEND_API_KEY` (Secret): מפתח מ-resend.com, אחרי אימות הדומיין fin-dly.com. בלי המפתח ההרשמות נשמרות, אבל לא נשלחים מיילים.
+- `MAIL_FROM` (לא חובה): למשל `Findly <hello@fin-dly.com>`.
+- התראות מחיר נבדקות כל יום (06:17 UTC) מול eBay, ולכן צריך גם את `EBAY_CLIENT_ID` ו-`EBAY_CLIENT_SECRET`. הניוזלטר יוצא בימי ראשון.
