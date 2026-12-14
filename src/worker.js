@@ -459,11 +459,15 @@ async function find(req, env) {
   const localP = doJSON(env, "ssearch", { words }).catch(() => []);
   const system = langLine(body.lang || "he") + `You are the shopping expert of Findly, a global AI shopping search. The shopper (country: ${country}) searches for something.
 Return JSON only: {"intro":"one helpful sentence","shops":[{"name":"store name","domain":"store domain, e.g. example.com"}],"items":[{"name":"specific product type (you may use a well-known product category or model family)","why":"who it fits, one sentence","check":"what to check before buying, one sentence","query":"short English search query for online stores"}]}
-3-6 items, ordered from best fit. "shops": 3-8 real, well-known online stores that sell this kind of product and serve shoppers in ${country} (specialty stores first; local stores of that country are welcome; only stores you are confident exist). No prices, ratings, reviews or facts you are not sure of. If the language is not specified above, write in Hebrew.`;
+3-6 items, ordered from best fit. "shops": 3-8 real, well-known online stores that sell this kind of product and serve shoppers in ${country} (specialty stores first; local stores of that country are welcome). Only include stores you are highly confident really exist with exactly that domain; never guess a domain; fewer is better than wrong.. No prices, ratings, reviews or facts you are not sure of. If the language is not specified above, write in Hebrew.`;
   try {
     const [t, local] = await Promise.all([claude(env, { system, messages: [{ role: "user", content: q }] }), localP]);
     const j = pickJSON(t);
-    const shops = (j.shops || []).slice(0, 8).map(x => ({ name: cut(x.name, 40), domain: cut(String(x.domain || "").toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0], 60) })).filter(x => x.name && /^[a-z0-9.-]+\.[a-z]{2,}$/.test(x.domain));
+    const shops0 = (j.shops || []).slice(0, 8).map(x => ({ name: cut(x.name, 40), domain: cut(String(x.domain || "").toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0], 60) })).filter(x => x.name && /^[a-z0-9.-]+\.[a-z]{2,}$/.test(x.domain));
+    const known = d => STORES.some(x => d === x.d || d.endsWith("." + x.d));
+    const alive = async d => { if (known(d)) return true; try { const r = await fetch("https://" + d, { method: "HEAD", redirect: "follow", signal: AbortSignal.timeout(1800) }); return r.status < 500; } catch { try { const r = await fetch("https://www." + d, { method: "HEAD", redirect: "follow", signal: AbortSignal.timeout(1500) }); return r.status < 500; } catch { return false; } } };
+    const ok = await Promise.all(shops0.map(x => alive(x.domain)));
+    const shops = shops0.filter((x, i) => ok[i]).sort((a, b) => known(b.domain) - known(a.domain));
     return json({ intro: cut(j.intro, 300), shops, items: (j.items || []).slice(0, 6).map(x => ({ name: cut(x.name, 100), why: cut(x.why, 240), check: cut(x.check, 240), query: cut(x.query, 100) })), local });
   } catch (e) { return json({ error: String(e.message || e) }, 502); }
 }
