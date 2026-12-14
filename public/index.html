@@ -136,7 +136,8 @@ nav a:hover,nav a.on{background:var(--acc);opacity:1}
 .dg button:hover{transform:translateY(-3px)}
 .dg small{font-weight:500;font-size:13px;opacity:.7}
 </style>
-<section class="sec" id="deps"><div class="w"><h2>כל המחלקות</h2><div class="dg" id="dg"></div></div></section>
+<section class="sec" id="dealsS" hidden><div class="w"><div class="bar"><h2 class="sh2" style="margin:0">מבצעים השבוע</h2><a href="/deals" style="font-weight:700;color:var(--acc)">לכל המבצעים ←</a></div><div class="ag" id="dealsL"></div></div></section>
+<section class="sec" id="deps"><div class="w"><div class="bar"><h2 class="sh2" style="margin:0">כל המחלקות</h2><a href="/deals" style="font-weight:700;color:var(--acc)">מבצעים מכל העולם ←</a></div><div class="dg" id="dg"></div></div></section>
 <style>
 .tl{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:16px}
 .tl a{border-radius:32px;padding:22px;text-decoration:none;color:#1d0f22;display:flex;flex-direction:column;gap:6px;min-height:220px;transition:transform .2s;background-size:cover;background-position:center}
@@ -395,6 +396,7 @@ const REG=/*REG*/null;
 const SUP=/*SUP*/[];
 const STORES=/*STORES*/[];
 const OFFERS_ON=/*OFFERS*/false;
+const DEALS=/*DEALS*/[];
 const UPDATED='13.12.2026';
 const CATS={baby:'תינוקות',home:'עיצוב הבית',sport:'ספורט',tools:'כלי עבודה ושיפוץ'};
 const COL={baby:'#eef3ff',home:'#eef3ff',sport:'#eef3ff',tools:'#eef3ff'};
@@ -635,7 +637,7 @@ $('#srchForm').addEventListener('submit',()=>{const q=$('#q').value.trim();if(q)
 if(SUP.length){$('#stores').hidden=false;$('#storesL').innerHTML=SUP.map(c=>'<a href="/c/'+encodeURIComponent(c.id)+'" data-tra="'+esc(c.lang||'')+'">'+(safeUrl(c.img)?'<div class="im" style="background-image:url(&quot;'+esc(c.img)+'&quot;)"></div>':'<div class="im"></div>')+'<div class="t"><span class="kk">'+esc(c.country||'')+'</span><b>'+esc(c.store)+'</b><p>'+esc(c.intro||'')+'</p></div></a>').join('');}
 
 /* ===== מחלקות וחיפושים פופולריים ===== */
-const DEPS=[['אלקטרוניקה','טלוויזיות, רמקולים, מצלמות','#e6ddff'],['טלפונים','סמארטפונים ואביזרים','#ffe3ec'],['מחשבים','ניידים, מסכים, מקלדות','#d9f0ff'],['גיימינג','קונסולות ואביזרים','#e2ffe8'],['מוצרי חשמל','שואבים, מכונות קפה, מטבח','#fff3c4'],['אופנה','בגדים, נעליים, תיקים','#ffe0d6'],['טיפוח ויופי','שיער, עור, איפור','#ffe3f6'],['בריאות','ויטמינים ומכשירי מדידה','#e4fff8'],['תינוקות','עגלות, בטיחות ושינה','#ffe3ec'],['צעצועים','לכל גיל','#fff3c4'],['בית ועיצוב','תאורה, שטיחים, אחסון','#f1e6f5'],['כלי עבודה','מברגות, מדידה, שיפוץ','#ffe0b8'],['ספורט','כושר, ריצה, אופניים','#e6ddff'],['רכב','אביזרים ומצלמות דרך','#d9f0ff'],['חיות מחמד','מזון, צעצועים, מיטות','#e2ffe8'],['גינה','כלים, השקיה, ריהוט','#e4fff8'],['משרד','כיסאות, שולחנות, ציוד','#ffe0d6'],['טיולים','מזוודות, ציוד שטח','#fff3c4']];
+const DEPS=[['אלקטרוניקה','טלוויזיות, רמקולים, מצלמות','#e6ddff'],['טלפונים','סמארטפונים ואביזרים','#ffe3ec'],['מחשבים','ניידים, מסכים, מקלדות','#d9f0ff'],['גיימינג','קונסולות ואביזרים','#e2ffe8'],['מוצרי חשמל','שואבים, מכונות קפה, מטבח','#fff3c4'],['אופנה','בגדים, נעליים, תיקים','#ffe0d6'],['טיפוח ויופי','שיער, עור, איפור','#ffe3f6'],['בריאות','ויטמינים ומכשירי מדידה','#e4fff8'],['תינוקות','עגלות, בטיחות ושינה','#ffe3ec'],['צעצועים','לכל גיל','#fff3c4'],['בית ועיצוב','תאורה, שטיחים, אחסון','#f1e6f5'],['כלי עבודה','מברגות, מדידה, שיפוץ','#ffe0b8'],['ספורט','כושר, ריצה, אופניים','#e6ddff'],['רכב','אביזרים ומצלמות דרך','#d9f0ff'],['חיות מחמד','מזון, צעצועים, מיטות','#e2ffe8'],['גינה','כלים, השקיה, ריהוט','#e4fff8'],['משרד','כיסאות, שולחנות, ציוד','#ffe0d6'],['טיולים','מזוודות, ציוד שטח','#fff3c4'],['סופר ומזון','מזון, משקאות, מוצרי ניקיון','#e2ffe8'],['רכב','רכבים, חלפים, צמיגים','#d9f0ff'],['ספרים ולימודים','ספרים, ציוד לימודים','#f1e6f5'],['מוזיקה','כלי נגינה וציוד','#ffe0d6']];
 $('#dg').innerHTML=DEPS.map(([n,d,c])=>'<button type="button" data-q="'+esc(n)+'" style="background:'+c+'">'+esc(n)+'<small>'+esc(d)+'</small></button>').join('');
 $('#dg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q='המוצרים הכי מומלצים בקטגוריה: '+b.dataset.q;$('#q').value=b.dataset.q;runFind(AI_ON?q:b.dataset.q);});
 const POP=['אייפון','שואב אבק רובוטי','נעלי ריצה','מכונת קפה','אוזניות אלחוטיות','מזוודה','שעון חכם','טאבלט לילדים'];
@@ -657,6 +659,7 @@ $('#fRes').addEventListener('click',async e=>{
     draw(1);
   }catch(_){box.textContent='לא הצלחתי להביא מחירים כרגע.';}
 });
+if(DEALS.length){$('#dealsS').hidden=false;$('#dealsL').innerHTML=DEALS.slice(0,6).map(d=>'<a href="'+esc(safeUrl(d.url))+'" target="_blank" rel="nofollow sponsored noopener"><div class="t"><span class="kk">'+esc(d.store)+'</span><b>'+esc(d.title)+'</b><p>'+(d.until?'עד '+esc(d.until):'')+'</p></div></a>').join('');}
 /* ===== השוואה ===== */
 function cmpUI(){const b=$('#cmpBar');b.hidden=!cmp.length;$('#cmpTxt').textContent=cmp.length===2?'2 מוצרים נבחרו':'בחרו עוד מוצר אחד';$('#cmpGo').disabled=cmp.length<2;}
 $('#cmpX').addEventListener('click',()=>{cmp=[];render();cmpUI();});

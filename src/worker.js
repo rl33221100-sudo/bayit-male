@@ -3,6 +3,7 @@
 import ARTICLES from "../content/articles.json";
 import IMAGES from "../content/images.json";
 import STORES from "../content/stores.json";
+import DEALS from "../content/deals.json";
 
 const MODEL = "claude-haiku-5-5";
 const LIMIT = 20, WINDOW = 10 * 60e3;
@@ -39,6 +40,9 @@ export default {
     if (p === "/suppliers") return suppliersPage(url);
     if (p === "/pro") return proPage(url, req);
     if (p === "/stores") return storesPage(url);
+    if (p === "/deals") return dealsPage(url);
+    if (p === "/api/click" && req.method === "POST") return click(req, env);
+    if (p === "/api/clicks" && req.method === "GET") return clicks(url, env);
     if (p === "/api/pro/ai" && req.method === "POST") return proAI(req, env);
     if (p === "/api/proj/create" && req.method === "POST") return projWrite(req, env, "pcreate");
     if (p === "/privacy" || p === "/terms" || p === "/about" || p === "/contact") return legalPage(p.slice(1), url);
@@ -81,6 +85,7 @@ async function home(req, env, url, reg = null) {
        .replace("/*EBAY*/''", JSON.stringify(String(env.EBAY_CAMPID || "").replace(/[^0-9]/g, "")))
        .replace("/*GEO2*/''", JSON.stringify(String(req.cf?.country || "").slice(0, 2)))
        .replace("/*OFFERS*/false", String(!!(env.EBAY_CLIENT_ID && env.EBAY_CLIENT_SECRET)))
+       .replace("/*DEALS*/[]", JSON.stringify(liveDeals().slice(0, 12)).replace(/</g, "\\u003c"))
        .replace("/*STORES*/[]", JSON.stringify(STORES).replace(/</g, "\\u003c"))
        .replace("/*SUP*/[]", JSON.stringify(await supShowcase(env)).replace(/</g, "\\u003c"))
        .replace("/*GEO*/''", JSON.stringify(String(req.cf?.country || "").slice(0, 2)))
@@ -124,7 +129,7 @@ ul.l{padding-inline-start:22px}ul.l li{margin:6px 0}
 .grid .im{height:190px;background:#e3e3e8 center/cover}.grid div.t{padding:16px 18px 20px}.grid b{font-size:21px;line-height:1.3;display:block;margin:6px 0}.grid p{margin:0;color:var(--mut);font-size:16px}
 footer{border-top:1px solid #8883;padding:24px 20px;text-align:center;font-size:14px;color:var(--mut)}
 </style></head><body>
-<header><div><a class="logo" href="/" data-logo><b>בית</b> מלא</a><nav><a href="/#baby">תינוקות</a><a href="/#home">עיצוב הבית</a><a href="/#sport">ספורט</a><a href="/#tools">כלי עבודה</a><a href="/#kelim">כלים חכמים</a><a href="/#gift">רשימת מתנות</a><a href="/maamarim">מדריכים</a><a href="/stores">כל החנויות</a><a href="/pro">למעצבים וקבלנים</a><a href="/suppliers">למוכרים</a></nav><select data-lang aria-label="שפה" style="margin-inline-start:auto;background:var(--bg);color:var(--ink);border:1px solid #8884;border-radius:99px;padding:6px 10px"></select></div></header>
+<header><div><a class="logo" href="/" data-logo><b>בית</b> מלא</a><nav><a href="/#baby">תינוקות</a><a href="/#home">עיצוב הבית</a><a href="/#sport">ספורט</a><a href="/#tools">כלי עבודה</a><a href="/#kelim">כלים חכמים</a><a href="/#gift">רשימת מתנות</a><a href="/maamarim">מדריכים</a><a href="/deals">מבצעים</a><a href="/stores">כל החנויות</a><a href="/pro">למעצבים וקבלנים</a><a href="/suppliers">למוכרים</a></nav><select data-lang aria-label="שפה" style="margin-inline-start:auto;background:var(--bg);color:var(--ink);border:1px solid #8884;border-radius:99px;padding:6px 10px"></select></div></header>
 ${body}
 <script>{try{const m=JSON.parse(localStorage.getItem("bm-mkt")||"null");const D={IL:"com",US:"com",GB:"co.uk",CA:"ca",AU:"com.au",DE:"de",FR:"fr",IT:"it",ES:"es",NL:"nl",BE:"com.be",SE:"se",PL:"pl",TR:"com.tr",AE:"ae",SA:"sa",EG:"eg",IN:"in",JP:"co.jp",SG:"sg",BR:"com.br",MX:"com.mx"};const d=D[m];const T=${TAGS_JSON.replace(/</g, "\\u003c")};if(d&&d!=="com")for(const a of document.querySelectorAll('a[href^="https://www.amazon.com/s"]')){const u=new URL(a.href);const k=u.searchParams.get("k");a.href="https://www.amazon."+d+"/s?k="+encodeURIComponent(k)+(T[d]?"&tag="+encodeURIComponent(T[d]):"");}}catch(e){}}</script>
 <footer><div><a href="/about">אודות</a> · <a href="/privacy">מדיניות פרטיות</a> · <a href="/terms">תנאי שימוש</a> · <a href="/contact">צור קשר</a> · <a href="/suppliers">למוכרים</a></div><div style="margin-top:8px">גילוי נאות: האתר משתתף בתוכניות שותפים, בהן של אמזון, eBay ועלי אקספרס. קנייה דרך הקישורים עשויה לזכות אותנו בעמלה, בלי תוספת למחיר שלכם.</div><div data-notr dir="ltr" style="margin-top:4px">As an Amazon Associate I earn from qualifying purchases.</div></footer>
@@ -161,7 +166,7 @@ async function list(url, lang = "", env = null) {
 
 async function sitemap(url, env) {
   const cats = (await supShowcase(env, 500)).map(c => ["/c/" + c.id, new Date(c.created || Date.now()).toISOString().slice(0, 10)]);
-  const u = [["/", "2026-12-13"], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date]), ["/en/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/en/maamar/" + a.slug, a.date]), ["/suppliers", "2026-12-13"], ["/pro", "2026-12-14"], ["/stores", "2026-12-14"], ["/about", "2026-12-14"], ["/privacy", "2026-12-14"], ["/terms", "2026-12-14"], ["/contact", "2026-12-14"], ...cats];
+  const u = [["/", "2026-12-13"], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date]), ["/en/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/en/maamar/" + a.slug, a.date]), ["/suppliers", "2026-12-13"], ["/pro", "2026-12-14"], ["/stores", "2026-12-14"], ["/deals", new Date().toISOString().slice(0, 10)], ["/about", "2026-12-14"], ["/privacy", "2026-12-14"], ["/terms", "2026-12-14"], ["/contact", "2026-12-14"], ...cats];
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${u.map(([p, d]) => `<url><loc>${url.origin}${encodeURI(p)}</loc><lastmod>${d}</lastmod></url>`).join("\n")}\n</urlset>`, { headers: { "content-type": "application/xml" } });
 }
 
@@ -323,7 +328,7 @@ export class Registry {
       await s.put("l:" + id, { title: b.title, name: b.name, occasion: b.occasion, key, created: Date.now(), items: b.items.map(q => ({ q, t: 0 })) });
       return json({ id, key });
     }
-    if (["tget", "tput", "screate", "sget", "slist", "sact", "ssearch", "madd", "mlist", "pcreate", "pget", "pupdate", "pmark"].includes(op)) return this.more(op, b);
+    if (["tget", "tput", "screate", "sget", "slist", "sact", "ssearch", "madd", "mlist", "pcreate", "pget", "pupdate", "pmark", "cinc", "cget", "ctop"].includes(op)) return this.more(op, b);
     const L = await s.get("l:" + b.id);
     if (!L) return json({ error: "not found" }, 404);
     if (op === "get") return json({ title: L.title, name: L.name, occasion: L.occasion, items: L.items.map(i => ({ q: i.q, t: !!i.t })) });
@@ -362,6 +367,9 @@ export class Registry {
       else if (b.act === "delete") await s.delete("s:" + b.id);
       return json({ ok: true });
     }
+    if (op === "cinc") { const k = "c:" + b.m + ":" + b.d; await s.put(k, ((await s.get(k)) || 0) + 1); return json({ ok: true }); }
+    if (op === "cget") { const out = {}; for (const m of b.months) out[m] = (await s.get("c:" + m + ":" + b.d)) || 0; return json(out); }
+    if (op === "ctop") { const out = []; for (const [k, v] of await s.list({ prefix: "c:" + b.m + ":", limit: 5000 })) out.push([k.split(":").slice(2).join(":"), v]); return json(out.sort((a, c) => c[1] - a[1]).slice(0, 100)); }
     if (op === "pcreate") { let id; do { id = rid(8); } while (await s.get("p:" + id)); const key = rid(20); await s.put("p:" + id, { ...b.proj, key, created: Date.now() }); return json({ id, key }); }
     if (op === "pget") { const P = await s.get("p:" + b.id); if (!P) return json({ error: "not found" }, 404); const { key, ...pub } = P; return json(pub); }
     if (op === "pupdate") { const P = await s.get("p:" + b.id); if (!P) return json({ error: "not found" }, 404); if (P.key !== b.key) return json({ error: "denied" }, 403); const old = new Map(P.items.map(i => [i.n + "|" + i.r, i.b])); b.proj.items.forEach(i => { if (old.get(i.n + "|" + i.r)) i.b = true; }); await s.put("p:" + b.id, { ...P, ...b.proj, key: P.key, updated: Date.now() }); return json({ ok: true }); }
@@ -499,6 +507,12 @@ async function admin(req, env, act) {
   let b; try { b = await req.json(); } catch { return json({ error: "bad json" }, 400); }
   if (!env.ADMIN_KEY || b.key !== env.ADMIN_KEY) return json({ error: "denied" }, 403);
   if (act === "list" && b.what === "msgs") return json(await doJSON(env, "mlist", {}));
+  if (act === "list" && b.what === "top") {
+    const top = await doJSON(env, "ctop", { m: new Date().toISOString().slice(0, 7) });
+    const joined = new Set((await doJSON(env, "slist", { all: true, limit: 500 })).map(c => { try { return new URL(c.site).hostname.replace(/^www\./, ""); } catch { return ""; } }));
+    const big = /(^|\.)(amazon|ebay|aliexpress|google|temu|etsy|walmart)\./;
+    return json(top.filter(([d]) => !joined.has(d) && !big.test(d)).slice(0, 40));
+  }
   if (act === "list") return json((await doJSON(env, "slist", { all: true, limit: 200 })).map(c => ({ id: c.id, store: c.store, site: c.site, email: c.email, country: c.country, approved: c.approved, n: (c.items || []).length, created: c.created })));
   if (!["approve", "hide", "delete"].includes(b.act)) return json({ error: "bad act" }, 400);
   return json(await doJSON(env, "sact", { id: cut(b.id, 12), act: b.act }));
@@ -516,6 +530,8 @@ function suppliersPage(url) {
   const opts = [["IL","ישראל"],["US","ארה״ב"],["GB","בריטניה"],["CA","קנדה"],["AU","אוסטרליה"],["DE","גרמניה"],["FR","צרפת"],["IT","איטליה"],["ES","ספרד"],["NL","הולנד"],["IN","הודו"],["AE","איחוד האמירויות"],["JP","יפן"],["CN","סין"],["BR","ברזיל"],["MX","מקסיקו"],["OT","אחר"]].map(([v, n]) => `<option value="${v}">${n}</option>`).join("");
   const body = `<section class="hero"><div><span class="tag">חינם</span><h1>יש לך חנות? קבל קטלוג אוטומטי, בכל השפות</h1><p>מעלים את המוצרים פעם אחת. ה-AI בונה לכם עמוד קטלוג יפה, מתרגם אותו לכל שפה, ומכניס את המוצרים לחיפוש ולהשוואת המחירים של Findly. הקונים עוברים ישר לחנות שלכם.</p></div></section>
 <main style="max-width:860px">
+<div class="cta" style="margin-top:0"><b style="font-size:22px">כמה לקוחות Findly שלח לחנות שלכם?</b><form id="rf" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><input id="rd" placeholder="כתובת האתר, למשל myshop.com" aria-label="כתובת האתר" data-notr style="flex:1;min-width:200px;font:inherit;padding:12px;border-radius:12px;border:1px solid #8885"><button style="background:var(--acc);color:#fff;border:0;border-radius:99px;padding:12px 18px;font-weight:700;cursor:pointer">בדיקה</button></form><div id="ro" aria-live="polite" style="margin-top:10px"></div></div>
+<script>{const f=document.getElementById('rf'),o=document.getElementById('ro');f.addEventListener('submit',async e=>{e.preventDefault();const d=document.getElementById('rd').value.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').split('/')[0];if(!d)return;o.textContent='בודק...';try{const j=await (await fetch('/api/clicks?d='+encodeURIComponent(d))).json();const t=Object.values(j.months||{}).reduce((a,b)=>a+b,0);o.textContent=t?('ב-3 החודשים האחרונים Findly שלח '+t+' קליקים של קונים לאתר שלכם. הצטרפו בחינם, וקבלו קטלוג מעוצב בכל השפות.'):'עדיין לא נשלחו קליקים לאתר הזה. הצטרפו בחינם, והמוצרים שלכם ייכנסו לחיפוש.';}catch(_){o.textContent='לא הצלחתי לבדוק כרגע.';}});}</script>
 <h2>איך זה עובד</h2><ul class="l"><li>ממלאים פרטי חנות ומוצרים (אפשר להדביק רשימה).</li><li>מקבלים מיד קישור לקטלוג שלכם.</li><li>אחרי אישור קצר, המוצרים מופיעים בחיפוש לקונים מכל העולם.</li></ul>
 <form id="sf" style="display:grid;gap:12px;margin-top:24px">
 <input name="store" required maxlength="80" placeholder="שם החנות" aria-label="שם החנות">
@@ -553,7 +569,7 @@ const api=async(u,b)=>{const r=await fetch(u,{method:'POST',headers:{'content-ty
 async function load(){const l=await api('/api/admin/list',{});const al=document.getElementById('al');
 if(!Array.isArray(l)){al.textContent='אין גישה. בדקו את ADMIN_KEY בהגדרות Cloudflare.';return;}
 al.innerHTML=l.map(c=>'<div style="background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px"><b>'+e(c.store)+'</b> · '+e(c.country)+' · '+c.n+' מוצרים · '+(c.approved?'מאושר':'ממתין')+'<br><a href="/c/'+e(c.id)+'" target="_blank">צפייה</a> · <a href="'+e(c.site)+'" target="_blank" rel="noopener">האתר</a> · '+e(c.email)+'<br><button data-a="approve" data-i="'+e(c.id)+'">אישור</button> <button data-a="hide" data-i="'+e(c.id)+'">הסתרה</button> <button data-a="delete" data-i="'+e(c.id)+'">מחיקה</button></div>').join('')||'אין קטלוגים עדיין.';}
-document.getElementById('af').addEventListener('submit',async ev=>{ev.preventDefault();await load();const m=await api('/api/admin/list',{what:'msgs'});if(Array.isArray(m))document.getElementById('al').insertAdjacentHTML('afterbegin','<h2>הודעות מ"צור קשר" ('+m.length+')</h2>'+m.map(x=>'<div style="background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px"><b>'+e(x.name)+'</b> · '+e(x.email)+' · '+new Date(x.at).toLocaleString()+'<br>'+e(x.text)+'</div>').join('')+'<h2>קטלוגים</h2>');});
+document.getElementById('af').addEventListener('submit',async ev=>{ev.preventDefault();await load();const m=await api('/api/admin/list',{what:'msgs'});const t=await api('/api/admin/list',{what:'top'});if(Array.isArray(t)&&t.length)document.getElementById('al').insertAdjacentHTML('afterbegin','<h2>חנויות להזמנה (הכי הרבה קליקים החודש, עוד לא הצטרפו)</h2><p>טיוטה לשליחה ידנית, דרך עמוד יצירת הקשר של החנות: "שלום, Findly – אתר השוואת מחירים עם AI – שלח החודש לקוחות לאתר שלכם. אפשר לראות את המספר ב-'+location.origin+'/suppliers, ולהצטרף בחינם לקטלוג בכל השפות."</p>'+t.map(([d,n])=>'<div style="background:var(--card);border-radius:12px;padding:10px;margin-bottom:6px"><b data-notr>'+e(d)+'</b> · '+n+' קליקים · <a href="https://'+e(d)+'" target="_blank" rel="noopener">לאתר</a></div>').join(''));if(Array.isArray(m))document.getElementById('al').insertAdjacentHTML('afterbegin','<h2>הודעות מ"צור קשר" ('+m.length+')</h2>'+m.map(x=>'<div style="background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px"><b>'+e(x.name)+'</b> · '+e(x.email)+' · '+new Date(x.at).toLocaleString()+'<br>'+e(x.text)+'</div>').join('')+'<h2>קטלוגים</h2>');});
 document.getElementById('al').addEventListener('click',async ev=>{const b=ev.target.closest('button[data-a]');if(!b)return;if(b.dataset.a==='delete'&&!document.getElementById('al').dataset.ok){document.getElementById('al').dataset.ok=1;b.textContent='לחצו שוב למחיקה';return;}await api('/api/admin/act',{id:b.dataset.i,act:b.dataset.a});load();});
 }</script>`;
   return html(shell("ניהול", "", url.origin + "/admin", body, '<meta name="robots" content="noindex">'));
@@ -785,4 +801,34 @@ async function offers(req, env) {
   const list = res.flatMap(r => r.status === "fulfilled" ? r.value : []);
   list.sort((a, b) => (a.cur || "").localeCompare(b.cur || "") || (a.price ?? 1e12) + (a.ship || 0) - ((b.price ?? 1e12) + (b.ship || 0)));
   return json({ offers: list.slice(0, 40), sources: res.map((r, i) => [["eBay", "Findly"][i], r.status === "fulfilled" ? "ok" : "error"]) });
+}
+
+// ===== מדידת קליקים לחנויות (רק מספרים, בלי מידע אישי) =====
+const clickHits = new Map();
+async function click(req, env) {
+  const ip = req.headers.get("cf-connecting-ip") || "x", now = Date.now();
+  const l = (clickHits.get(ip) || []).filter(t => now - t < 60e3); l.push(now); clickHits.set(ip, l);
+  if (l.length > 30) return new Response(null, { status: 204 });
+  let b; try { b = JSON.parse(await req.text()); } catch { return new Response(null, { status: 204 }); }
+  let d = String(b.d || "").toLowerCase().replace(/^www\./, "").slice(0, 80);
+  if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(d)) return new Response(null, { status: 204 });
+  if (/(^|\.)google\./.test(d) && b.s) { const m = String(b.s).match(/site:([a-z0-9.-]+\.[a-z]{2,})/i); if (m) d = m[1].toLowerCase().replace(/^www\./, ""); }
+  try { await doJSON(env, "cinc", { m: new Date().toISOString().slice(0, 7), d }); } catch {}
+  return new Response(null, { status: 204 });
+}
+async function clicks(url, env) {
+  const d = String(url.searchParams.get("d") || "").toLowerCase().replace(/^www\./, "").slice(0, 80);
+  if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(d)) return json({ error: "bad domain" }, 400);
+  const now = new Date(), months = [0, 1, 2].map(i => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1)).toISOString().slice(0, 7));
+  return json({ domain: d, months: await doJSON(env, "cget", { d, months }) });
+}
+
+// ===== מבצעים (הסוכן השבועי מעדכן את content/deals.json) =====
+const liveDeals = () => DEALS.filter(x => !x.until || x.until >= new Date().toISOString().slice(0, 10));
+function dealsPage(url) {
+  const L = liveDeals();
+  const body = `<section class="hero" style="min-height:300px"><div><span class="tag">מתעדכן כל שבוע</span><h1>מבצעים מכל העולם</h1><p>מבצעים אמיתיים שבדקנו, מחנויות בכל המדינות: אלקטרוניקה, בית, אופנה, מזון ועוד. לכל מבצע יש קישור לדף המקורי ותאריך סיום.</p></div></section>
+<main style="max-width:1000px">${L.length ? `<div class="grid" style="padding:0">${L.map(d => `<a href="${esc(d.url)}" target="_blank" rel="nofollow sponsored noopener"><div class="t"><span class="tag">${esc(CN[d.country] || d.country || "")}</span><b>${esc(d.title)}</b><p>${esc(d.store)}${d.until ? " · עד " + esc(d.until) : ""}</p>${d.note ? `<p>${esc(d.note)}</p>` : ""}</div></a>`).join("")}</div>` : `<p class="lead">המבצעים של השבוע בדרך. הסוכן של Findly בודק מבצעים אמיתיים ומעדכן כאן.</p>`}
+<p style="color:var(--mut);font-size:14px;margin-top:24px">תנאי המבצע, המחיר והמלאי נקבעים בחנות. בדקו לפני קנייה.</p></main>`;
+  return html(shell("מבצעים מכל העולם", "מבצעים אמיתיים מחנויות בכל העולם, מתעדכן כל שבוע.", url.origin + "/deals", body));
 }

@@ -63,5 +63,11 @@
     new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') { if (done.get(m.target) !== m.target.nodeValue) scan(m.target); } else m.addedNodes.forEach(scan); } schedule(); })
       .observe(document.body, { childList: true, subtree: true, characterData: true });
   };
+  // מדידת קליקים לחנויות: רק שם האתר, בלי מידע אישי
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href^="http"]'); if (!a) return;
+    try { const u = new URL(a.href); if (u.hostname === location.hostname) return;
+      navigator.sendBeacon && navigator.sendBeacon('/api/click', JSON.stringify({ d: u.hostname, s: u.searchParams.get('q') || '' })); } catch (_) {}
+  }, true);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
 })();
