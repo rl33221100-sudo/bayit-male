@@ -1370,10 +1370,10 @@ Never name brands or models, never give prices, ratings or statistics.`, message
       else if (k === "ANS" && o.faq.length && !o.faq[o.faq.length - 1].a) o.faq[o.faq.length - 1].a = S(val, 400);
     }
     o.faq = o.faq.filter(f => f.q && f.a);
-    if (!o.a || !o.b || o.rows.length < 4 || !o.pa || !o.pb) return null;
+    if (!o.a || !o.b || o.rows.length < 4 || !o.pa || !o.pb) { globalThis.__vsdbg = "parse:" + String(t).slice(0, 600); return null; }
     await doJSON(env, "tput", { map: { [key]: JSON.stringify(o) } });
     return o;
-  } catch { return null; }
+  } catch (e) { globalThis.__vsdbg = "err:" + e.message; return null; }
 }
 const VS_L = { he: { cmp: "השוואת מחירים", chk: "לבדיקת מחיר", aspect: "מה משווים", who: "למי זה מתאים", faq: "שאלות ותשובות", more: "עוד השוואות", note: "המחיר, המשלוח והזמינות נקבעים בחנות." } };
 async function vsLabels(env, lang) {
@@ -1388,6 +1388,7 @@ async function vsPage(env, url, slug, lang) {
   const base = lang ? "/" + lang : "";
   if (!v) return html(shell("404", "", url.href, `<main><h1>404</h1><p><a href="${base}/vs">Findly</a></p></main>`, "", lang), 404);
   const [ai, L] = await Promise.all([vsAI(env, v, lang), vsLabels(env, lang)]);
+  if (url.searchParams.has("vsdbg")) return new Response(String(globalThis.__vsdbg || "none") + " ai=" + !!ai);
   const A = ai?.a || (lang ? TQ(v.qa) : v.a), B = ai?.b || (lang ? TQ(v.qb) : v.b);
   const title = ai?.title || `${A} vs ${B} ${YR()}`;
   const D = !lang || lang === "ar" ? "rtl" : "ltr";
