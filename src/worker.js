@@ -624,7 +624,8 @@ async function supCreate(req, env) {
 }
 async function admin(req, env, act) {
   let b; try { b = await req.json(); } catch { return json({ error: "bad json" }, 400); }
-  if (!env.ADMIN_KEY || b.key !== env.ADMIN_KEY) return json({ error: "denied" }, 403);
+  const ak = String(env.ADMIN_KEY || "").trim();
+  if (!ak || String(b.key || "").trim() !== ak) return json({ error: "denied" }, 403);
   if (act === "list" && b.what === "msgs") return json(await doJSON(env, "mlist", {}));
   if (act === "list" && b.what === "mails") return json(await doJSON(env, "elist", { sent: !!b.sent }));
   if (act === "list" && b.what === "mail") return json(await doJSON(env, "eget", { id: cut(b.id, 12), sent: !!b.sent }));
