@@ -193,3 +193,52 @@ html.a11y-na *,html.a11y-na *::before,html.a11y-na *::after{animation:none!impor
 
 /* מחלקה נוכחית גלויה בפס המחלקות */
 (() => { const go = () => document.querySelector('.dnav [aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' }); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go(); })();
+
+// ===== נקודות Findly: על ביקורים ופעולות באתר (בלי ערך כספי, לא על קניות בחנויות) =====
+(function () {
+  try {
+    if (location.pathname.startsWith('/admin')) return;
+    const K = 'fl-pts', T = new Date().toISOString().slice(0, 10);
+    const rd = () => { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch { return {}; } };
+    const wr = o => { try { localStorage.setItem(K, JSON.stringify(o)); } catch {} };
+    const he = (document.documentElement.lang || 'he').startsWith('he');
+    const LV = [[0, he ? 'מתחיל' : 'Starter', '🌱'], [100, he ? 'כסף' : 'Silver', '🥈'], [300, he ? 'זהב' : 'Gold', '🥇'], [800, he ? 'יהלום' : 'Diamond', '💎']];
+    const lv = p => LV.filter(l => p >= l[0]).pop();
+    const nx = p => LV.find(l => l[0] > p);
+    function add(n, why) {
+      const o = rd(); if (o.d !== T) { o.d = T; o.v = 0; o.s = 0; }
+      if (why === 'view') { if (o.v >= 20) return; o.v++; }
+      if (why === 'search') { if (o.s >= 15) return; o.s++; }
+      const before = lv(o.p || 0)[1]; o.p = (o.p || 0) + n; wr(o); draw(n, before !== lv(o.p)[1]);
+    }
+    const css = document.createElement('style');
+    css.textContent = '#ptsB{position:fixed;bottom:18px;inset-inline-start:18px;z-index:94;border:2px solid #fff;background:#131921;color:#febd69;border-radius:99px;padding:8px 14px;font:700 15px system-ui;cursor:pointer;box-shadow:0 4px 14px #0004;min-height:44px}#ptsB small{color:#fff;font-weight:600;margin-inline-start:4px}#ptsP{position:fixed;bottom:72px;inset-inline-start:18px;z-index:96;background:#fff;color:#111;border-radius:16px;padding:18px;width:min(320px,calc(100vw - 36px));box-shadow:0 10px 40px #0005;font:15px/1.6 system-ui}#ptsP h3{margin:0 0 6px;font-size:19px}#ptsP ul{margin:8px 0;padding-inline-start:18px}#ptsP .bar{height:10px;background:#eee;border-radius:9px;overflow:hidden;margin:8px 0}#ptsP .bar i{display:block;height:100%;background:#febd69}#ptsP button{border:0;background:#131921;color:#fff;border-radius:10px;padding:8px 14px;cursor:pointer}.ptsT{position:fixed;bottom:74px;inset-inline-start:24px;z-index:97;background:#febd69;color:#111;font:800 16px system-ui;padding:6px 12px;border-radius:99px;animation:ptsU 1.6s forwards}@keyframes ptsU{to{transform:translateY(-30px);opacity:0}}@media(max-width:760px){#ptsB{bottom:78px}#ptsP{bottom:132px}}';
+    document.head.appendChild(css);
+    function draw(n, up) {
+      let b = document.getElementById('ptsB');
+      if (!b) { b = document.createElement('button'); b.id = 'ptsB'; b.setAttribute('aria-haspopup', 'dialog'); b.onclick = panel; document.body.appendChild(b); }
+      const p = rd().p || 0, l = lv(p);
+      b.innerHTML = l[2] + ' ' + p + '<small>' + (he ? 'נקודות' : 'pts') + '</small>';
+      b.setAttribute('aria-label', (he ? 'הנקודות שלי: ' : 'My points: ') + p);
+      if (n) { const t = document.createElement('div'); t.className = 'ptsT'; t.setAttribute('aria-live', 'polite'); t.textContent = '+' + n + (up ? (he ? ' · עלית לרמת ' : ' · Level up: ') + l[1] + ' ' + l[2] : ''); document.body.appendChild(t); setTimeout(() => t.remove(), 1700); }
+    }
+    function panel() {
+      let d = document.getElementById('ptsP'); if (d) { d.remove(); return; }
+      const p = rd().p || 0, l = lv(p), x = nx(p);
+      d = document.createElement('div'); d.id = 'ptsP'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', he ? 'הנקודות שלי' : 'My points');
+      d.innerHTML = '<h3>' + l[2] + ' ' + p + (he ? ' נקודות · רמת ' : ' points · ') + l[1] + '</h3>' +
+        (x ? '<div class="bar"><i style="width:' + Math.round((p - l[0]) / (x[0] - l[0]) * 100) + '%"></i></div>' + (he ? 'עוד ' + (x[0] - p) + ' נקודות לרמת ' : (x[0] - p) + ' more to ') + x[1] + ' ' + x[2] : '') +
+        '<ul>' + (he ? '<li>כניסה יומית: 10</li><li>כל דף שאתם קוראים: 1</li><li>חיפוש והשוואה: 3</li><li>שמירה למועדפים: 2</li><li>שיתוף עם חבר: 10</li>' : '<li>Daily visit: 10</li><li>Each page you read: 1</li><li>Search & compare: 3</li><li>Save a favorite: 2</li><li>Share with a friend: 10</li>') + '</ul>' +
+        '<small style="color:#555">' + (he ? 'הנקודות הן משחק של האתר ושמורות במכשיר שלכם. אין להן ערך כספי.' : 'Points are just for fun, kept on your device, and have no cash value.') + '</small><br><button type="button">' + (he ? 'סגירה' : 'Close') + '</button>';
+      d.querySelector('button').onclick = () => d.remove(); document.body.appendChild(d);
+    }
+    const o = rd();
+    if (o.d !== T) add(10, 'day'); else draw(0);
+    setTimeout(() => add(1, 'view'), 8000);
+    document.addEventListener('submit', e => { if (!e.target.closest('#ptsP')) add(3, 'search'); }, true);
+    document.addEventListener('click', e => {
+      if (e.target.closest('.heart:not(.on)')) add(2, 'fav');
+      else if (e.target.closest('.shb,[data-share],#shareB,.wa')) add(10, 'share');
+    }, true);
+  } catch {}
+})();
