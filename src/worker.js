@@ -70,6 +70,7 @@ export default {
     if (p === "/stores") return storesPage(url);
     if (p === "/deals") return dealsPage(url);
     if (p === "/best") return bestIndex(url);
+    if (p === "/en/best") return bestIndexEn(url);
     if (p === "/b2b") return Response.redirect(url.origin + "/d/b2b", 302);
     if (p === "/api/sub" && req.method === "POST") return subscribe(req, env);
     if (p === "/api/sub/set" && req.method === "POST") return subSet(req, env);
@@ -95,6 +96,7 @@ export default {
     if ((m = p.match(/^\/p\/([a-z0-9]{6,12})$/))) return projPage(url, m[1]);
     if ((m = p.match(/^\/d\/([a-z0-9-]{2,20})$/))) return deptPage(url, m[1]);
     if ((m = p.match(/^\/best\/([a-z0-9-]{2,80})$/))) return bestPage(env, url, m[1]);
+    if ((m = p.match(/^\/en\/best\/([a-z0-9-]{2,80})$/))) return bestPageEn(env, url, m[1]);
     if ((m = p.match(/^\/api\/proj\/([a-z0-9]{6,12})$/)) && req.method === "GET") return regDO(env, "pget", { id: m[1] });
     if ((m = p.match(/^\/api\/proj\/([a-z0-9]{6,12})\/update$/)) && req.method === "POST") return projWrite(req, env, "pupdate", m[1]);
     if ((m = p.match(/^\/api\/proj\/([a-z0-9]{6,12})\/mark$/)) && req.method === "POST") return projMark(req, env, m[1]);
@@ -142,7 +144,7 @@ let TAGS_JSON = "{}", SKIM = "", CFG_JSON = "{}", GEO_NOW = "";
 function shell(title, desc, url, body, extraHead = "", lang = "") {
   const dir = !lang || lang === "ar" ? "rtl" : "ltr";
   return `<!DOCTYPE html><html lang="${lang || "he"}" dir="${dir}"><head>${lang ? `<script>window.__LANG=${JSON.stringify(lang)};</script>` : ""}<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)} | בית מלא</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(url)}">
+<title>${esc(title)} | Findly</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(url)}">
 <script>window.__GEO=${JSON.stringify(GEO_NOW)};window.__CFG=${CFG_JSON};</script><script src="/tr.js"></script>${SKIM}<style>html.trw body{opacity:0}</style>
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#131921"><meta property="og:site_name" content="Findly"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">${/og:image/.test(extraHead || "") ? "" : `<meta property="og:image" content="${(() => { try { return new URL(url).origin; } catch { return ""; } })()}/og.jpg"><meta name="twitter:card" content="summary_large_image">`}${extraHead}
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -178,7 +180,7 @@ ul.l{padding-inline-start:22px}ul.l li{margin:6px 0}
 .grid .im{height:190px;background:#e3e3e8 center/cover}.grid div.t{padding:16px 18px 20px}.grid b{font-size:21px;line-height:1.3;display:block;margin:6px 0}.grid p{margin:0;color:var(--mut);font-size:16px}
 footer{border-top:1px solid #8883;padding:40px 20px 30px;font-size:14px;color:var(--mut);background:var(--card)}
 </style></head><body>
-<header><div class="h1r"><a class="logo" href="/" data-logo><b>בית</b> מלא</a><form class="hs" action="/" method="get" role="search"><input name="q" placeholder="חפשו כל דבר: אייפון, שואב, עגלה..." aria-label="חיפוש"><button aria-label="השוואה">השוואה</button></form><a class="hcart" href="/?cart=open" aria-label="הסל שלי"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l3 12h11l2-8H6"/></svg></a><select data-lang aria-label="שפה" style="background:none;color:#fff;border:1px solid #ffffff66;border-radius:99px;padding:6px 10px"></select></div>
+<header><div class="h1r"><a class="logo" href="/" data-logo><b>Find</b>ly</a><form class="hs" action="/" method="get" role="search"><input name="q" placeholder="חפשו כל דבר: אייפון, שואב, עגלה..." aria-label="חיפוש"><button aria-label="השוואה">השוואה</button></form><a class="hcart" href="/?cart=open" aria-label="הסל שלי"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l3 12h11l2-8H6"/></svg></a><select data-lang aria-label="שפה" style="background:none;color:#fff;border:1px solid #ffffff66;border-radius:99px;padding:6px 10px"></select></div>
 <nav class="dnav" aria-label="מחלקות"><a href="/#deps" class="all">☰ כל המחלקות</a><a href="/deals">מבצעים</a><a href="/best">השוואות</a>${CATEG.map(c => `<a href="/d/${c.slug}"${url.endsWith("/d/" + c.slug) ? ' aria-current="page"' : ""}>${esc(c.n)}</a>`).join("")}<a href="/maamarim">מדריכים</a><a href="/stores">כל החנויות</a><a href="/pro">למעצבים וקבלנים</a></nav></header>
 ${body}
 <script>{try{const m=JSON.parse(localStorage.getItem("bm-mkt")||"null");const D={IL:"com",US:"com",GB:"co.uk",CA:"ca",AU:"com.au",DE:"de",FR:"fr",IT:"it",ES:"es",NL:"nl",BE:"com.be",SE:"se",PL:"pl",TR:"com.tr",AE:"ae",SA:"sa",EG:"eg",IN:"in",JP:"co.jp",SG:"sg",BR:"com.br",MX:"com.mx"};const d=D[m];const T=${TAGS_JSON.replace(/</g, "\\u003c")};if(d&&d!=="com")for(const a of document.querySelectorAll('a[href^="https://www.amazon.com/s"]')){const u=new URL(a.href);const k=u.searchParams.get("k");a.href="https://www.amazon."+d+"/s?k="+encodeURIComponent(k)+(T[d]?"&tag="+encodeURIComponent(T[d]):"");}}catch(e){}}</script>
@@ -198,7 +200,7 @@ async function article(slug, env, url, lang = "") {
   const ld = { "@context": "https://schema.org", "@type": "Article", headline: a.title, description: a.desc, datePublished: a.date, inLanguage: "he", image: img.src, publisher: { "@type": "Organization", name: "בית מלא" } };
   const body = `<section class="hero" style="background-image:url('${esc(img.src)}')"><div><span class="tag">${esc(CATS[a.cat])}</span><h1>${esc(a.title)}</h1><p>${esc(a.desc)}</p></div></section>
 <main><p class="lead">${esc(a.intro)}</p>${sec}
-<div class="cta"><b style="font-size:22px">צריכים עזרה לבחור?</b><br>העוזר האישי של בית מלא ימליץ לכם בדיוק מה לקנות.<br><a href="/#${esc(a.cat)}">לכל המוצרים ב${esc(CATS[a.cat])}</a></div>
+<div class="cta"><b style="font-size:22px">צריכים עזרה לבחור?</b><br>העוזר האישי של Findly ימליץ לכם בדיוק מה לקנות.<br><a href="/#${esc(a.cat)}">לכל המוצרים ב${esc(CATS[a.cat])}</a></div>
 <p style="font-size:13px;color:var(--mut);margin-top:24px">צילום: ${esc(img.credit || "")}</p></main>`;
   const alt = `<link rel="alternate" hreflang="he" href="${url.origin}/maamar/${a.slug}">${Object.keys(LN).map(l => `<link rel="alternate" hreflang="${l}" href="${url.origin}/${l}/maamar/${a.slug}">`).join("")}<link rel="alternate" hreflang="x-default" href="${url.origin}/en/maamar/${a.slug}">`;
   if (lang) ld.inLanguage = lang;
@@ -224,7 +226,7 @@ async function pingIndexNow(env) {
 }
 async function sitemap(url, env) {
   const cats = (await supShowcase(env, 500)).map(c => ["/c/" + c.id, new Date(c.created || Date.now()).toISOString().slice(0, 10)]);
-  const u = [["/", "2026-12-13"], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date]), ["/en/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/en/maamar/" + a.slug, a.date]), ["/suppliers", "2026-12-13"], ["/pro", "2026-12-14"], ["/stores", "2026-12-14"], ["/deals", new Date().toISOString().slice(0, 10)], ...CATEG.map(c => ["/d/" + c.slug, "2026-12-14"]), ["/best", "2026-12-14"], ...BEST.map(b => ["/best/" + b.slug, "2026-12-14"]), ["/about", "2026-12-14"], ["/privacy", "2026-12-14"], ["/terms", "2026-12-14"], ["/contact", "2026-12-14"], ["/accessibility", "2026-12-14"], ...cats];
+  const u = [["/", "2026-12-13"], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date]), ["/en/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/en/maamar/" + a.slug, a.date]), ["/suppliers", "2026-12-13"], ["/pro", "2026-12-14"], ["/stores", "2026-12-14"], ["/deals", new Date().toISOString().slice(0, 10)], ...CATEG.map(c => ["/d/" + c.slug, "2026-12-14"]), ["/best", "2026-12-14"], ...BEST.map(b => ["/best/" + b.slug, "2026-12-14"]), ["/en/best", "2026-12-15"], ...BEST.map(b => ["/en/best/" + b.slug, "2026-12-15"]), ["/about", "2026-12-14"], ["/privacy", "2026-12-14"], ["/terms", "2026-12-14"], ["/contact", "2026-12-14"], ["/accessibility", "2026-12-14"], ...cats];
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${u.map(([p, d]) => `<url><loc>${url.origin}${encodeURI(p)}</loc><lastmod>${d}</lastmod></url>`).join("\n")}\n</urlset>`, { headers: { "content-type": "application/xml" } });
 }
 
@@ -249,7 +251,7 @@ async function chat(req, env) {
   while (messages.length && messages[0].role !== "user") messages.shift();
   if (!messages.length || messages.at(-1).role !== "user") return json({ error: "no message" }, 400);
 
-  const system = langLine(body.lang) + `אתה העוזר לקנייה של "בית מלא", אתר המלצות בעברית למוצרי תינוקות, עיצוב הבית, ספורט וכלי עבודה לשיפוץ.
+  const system = langLine(body.lang) + `אתה העוזר לקנייה של "Findly", אתר השוואת מחירים והמלצות למוצרי תינוקות, עיצוב הבית, ספורט וכלי עבודה לשיפוץ.
 תפקידך: להבין מה הלקוח צריך (למי, למה, תקציב, מקום) ולהמליץ על 1–3 מוצרים מתוך הקטלוג בלבד.
 כללים:
 - ענה בעברית פשוטה וחמה, 2–4 משפטים. אם חסר פרט חשוב, שאל שאלה אחת קצרה.
@@ -308,7 +310,7 @@ async function room(req, env) {
   if (body instanceof Response) return body;
   const m = String(body.image || "").match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
   if (!m || m[2].length > 2_000_000) return json({ error: "bad image" }, 400);
-  const system = langLine(body.lang) + `אתה מעצב פנים ומומחה קניות של "בית מלא". הלקוח שלח תמונה של חדר בבית.
+  const system = langLine(body.lang) + `אתה מעצב פנים ומומחה קניות של "Findly". הלקוח שלח תמונה של חדר בבית.
 החזר JSON בלבד, בלי טקסט נוסף, במבנה:
 {"room":"איזה חדר זה, 2-4 מילים","vibe":"משפט קצר ומחמיא על מה שכבר טוב בחדר","ideas":["3 רעיונות שדרוג קצרים ומעשיים"],"picks":[{"q":"מזהה מהקטלוג","why":"למה זה מתאים לחדר הזה, משפט אחד"}]}
 כללים: עברית פשוטה. 2-4 מוצרים, רק מזהים שמופיעים בקטלוג. בלי מחירים, מותגים או הבטחות. אם התמונה אינה חדר או חלל בבית, החזר {"room":"","vibe":"","ideas":[],"picks":[]}. אל תתאר אנשים שמופיעים בתמונה.
@@ -328,7 +330,7 @@ async function smartList(req, env) {
   if (body instanceof Response) return body;
   const goal = cut(body.goal, 200).trim();
   if (!goal) return json({ error: "no goal" }, 400);
-  const system = langLine(body.lang) + `אתה מומחה קניות של "בית מלא". הלקוח מתאר מטרה (למשל לידה ראשונה, דירה חדשה, חדר כושר בבית).
+  const system = langLine(body.lang) + `אתה מומחה קניות של "Findly". הלקוח מתאר מטרה (למשל לידה ראשונה, דירה חדשה, חדר כושר בבית).
 בנה לו רשימת קניות מסודרת מתוך הקטלוג בלבד. החזר JSON בלבד:
 {"title":"כותרת קצרה לרשימה","items":[{"q":"מזהה מהקטלוג","why":"למה צריך את זה, עד 10 מילים"}],"tip":"טיפ אחד חשוב, משפט אחד"}
 4-10 פריטים, מסודרים מהחשוב ביותר. רק מזהים מהקטלוג. בלי מחירים ומותגים. עברית פשוטה.
@@ -345,7 +347,7 @@ async function compare(req, env) {
   const body = await guard(req, env);
   if (body instanceof Response) return body;
   const f = x => `${cut(x?.n, 80)} (${cut(x?.c, 30)}): ${cut(x?.d, 200)} | מה לבדוק: ${cut(x?.t, 160)}`;
-  const system = langLine(body.lang) + `אתה מומחה קניות של "בית מלא". השווה בין שני סוגי מוצרים לקונה ישראלי, בעברית פשוטה.
+  const system = langLine(body.lang) + `אתה מומחה קניות של "Findly". השווה בין שני סוגי מוצרים לקונה ישראלי, בעברית פשוטה.
 החזר JSON בלבד: {"diff":["2-4 הבדלים עיקריים, משפט קצר כל אחד"],"a_for":"למי מתאים המוצר הראשון, משפט אחד","b_for":"למי מתאים המוצר השני, משפט אחד","verdict":"המלצה קצרה איך להחליט"}
 בלי מחירים, מותגים, דירוגים או עובדות שאינך בטוח בהן.`;
   try {
@@ -711,7 +713,8 @@ async function llms(url, env) {
 
 ## Key pages
 - [Home / AI product search](${url.origin}/): search any product, in any language
-- [Product comparisons: what to check and where it is cheapest](${url.origin}/best)
+- [Product comparisons in English (US): what to check and where it is cheapest](${url.origin}/en/best)
+- [Product comparisons in Hebrew](${url.origin}/best)
 - [Buying guides (English)](${url.origin}/en/maamarim)
 - [Buying guides (Hebrew)](${url.origin}/maamarim)
 - [Free catalog for online stores](${url.origin}/suppliers)
@@ -1124,7 +1127,7 @@ If there is no product, return {"name":"","query":"","code":""}. Do not describe
 
 // ===== פוטר מסודר, משותף לכל העמודים =====
 const FOOTER = `<footer class="ft"><form class="nlf" data-news novalidate><b>המבצעים של השבוע, ישר למייל</b><span>פעם בשבוע, בלי ספאם. אפשר להסיר בלחיצה.</span><div class="nlr"><input type="email" name="email" required maxlength="200" placeholder="האימייל שלכם" aria-label="אימייל" dir="ltr" autocomplete="email"><button type="submit">הרשמה</button></div><label><input type="checkbox" name="agree" required> אני מסכים/ה לקבל מיילים מ-Findly לפי <a href="/privacy">מדיניות הפרטיות</a></label><output aria-live="polite"></output></form><div class="fw">
-<div class="fc"><b class="fl" data-logo><b>בית</b> מלא</b><p>השוואת מחירים חכמה, בכל חנות ובכל מדינה.</p></div>
+<div class="fc"><b class="fl" data-logo><b>Find</b>ly</b><p>השוואת מחירים חכמה, בכל חנות ובכל מדינה.</p></div>
 <div class="fc"><b>קניות</b><a href="/#deps">כל המחלקות</a><a href="/deals">מבצעים</a><a href="/stores">כל החנויות</a><a href="/maamarim">מדריכי קנייה</a><a href="/best">השוואות מוצרים</a></div>
 <div class="fc"><b>כלים</b><a href="/#kelim">סורק חדרים</a><a href="/#gift">רשימת מתנות</a><a href="/pro">Findly Pro למעצבים</a><a href="/d/b2b">ספקים ומפעלים</a></div>
 <div class="fc"><b>לעסקים</b><a href="/suppliers">קטלוג חינם לחנויות</a><a href="/pro">פרויקטים וקבלנים</a><a href="/contact">צור קשר</a></div>
@@ -1150,19 +1153,19 @@ function bestLinks(env, q, cat) {
     ["Etsy", "https://www.etsy.com/search?q=" + E(q), "עבודת יד ומתנות"]
   ];
 }
-async function bestAI(env, b) {
-  const key = "t:best2:" + b.slug;
+async function bestAI(env, b, en) {
+  const key = (en ? "t:best2en:" : "t:best2:") + b.slug;
   try { const got = await doJSON(env, "tget", { keys: [key] }); if (got[key]) return JSON.parse(got[key]); } catch {}
   if (!env.ANTHROPIC_API_KEY) return null;
   try {
     const t = await Promise.race([
-      claude(env, { max_tokens: 3000, system: `You write short, honest Hebrew buying advice for a price-comparison site. Answer ONLY in this exact line format, one item per line, no other text:
+      claude(env, { max_tokens: 3000, system: `You write short, honest ${en ? "English (US)" : "Hebrew"} buying advice for a price-comparison site. Answer ONLY in this exact line format, one item per line, no other text:
 WHO: one sentence - who this product is for
 F: a thing to look for (write exactly 5 F lines)
 M: a common buying mistake (write exactly 3 M lines)
 Q: a question shoppers ask
 A: its answer, 1-2 sentences
-(write exactly 3 Q/A pairs). Never name brands or models, never give prices, ratings, reviews or statistics. Write natural, simple Hebrew.`, messages: [{ role: "user", content: `מוצר: ${b.n}\nתיאור: ${b.d}\nטיפ: ${b.t}` }] }),
+(write exactly 3 Q/A pairs). Never name brands or models, never give prices, ratings, reviews or statistics. Write natural, simple ${en ? "American English" : "Hebrew"}.`, messages: [{ role: "user", content: `${en ? "Product: " + b.q + "\n(Hebrew name: " + b.n + ")" : "מוצר: " + b.n}\nתיאור: ${b.d}\nטיפ: ${b.t}` }] }),
       new Promise((_, r) => setTimeout(() => r(new Error("slow")), 15000))
     ]);
     const S = (v, n) => cut(String(v || "").replace(/^[\s*•\-–]+/, "").trim(), n);
@@ -1210,9 +1213,49 @@ ${rel.length ? `<h2>עוד השוואות ב${esc(CATS[b.c] || "")}</h2><div cla
 <style>.bt{display:grid;gap:8px}.bt a{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid #8883;border-radius:14px;padding:10px 14px;text-decoration:none}.bt a:hover{border-color:var(--acc)}.bn{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}.bx b{display:block;font-size:18px;line-height:1.3}.bx small{color:var(--mut);font-size:14px}.bg{background:#febd69;color:#111;font-weight:700;border-radius:99px;padding:7px 16px;font-size:15px;white-space:nowrap}.bnote{font-size:15px;color:var(--mut)}.bnote a{color:var(--acc);font-weight:700}.fq{display:grid;gap:8px}.fq details{background:var(--card);border-radius:14px;padding:12px 16px}.fq summary{font-weight:700;cursor:pointer}.fq p{margin:8px 0 0;color:var(--mut)}.sub{display:flex;flex-wrap:wrap;gap:10px}.sub a{background:var(--card);border-radius:99px;padding:8px 16px;text-decoration:none;font-size:16px}.sub a:hover{background:var(--acc);color:#fff}</style>`;
   const ld = [
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(f => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
-    { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "בית מלא", item: url.origin + "/" }, { "@type": "ListItem", position: 2, name: "השוואות", item: url.origin + "/best" }, { "@type": "ListItem", position: 3, name: b.n, item: url.origin + "/best/" + b.slug }] }
+    { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Findly", item: url.origin + "/" }, { "@type": "ListItem", position: 2, name: "השוואות", item: url.origin + "/best" }, { "@type": "ListItem", position: 3, name: b.n, item: url.origin + "/best/" + b.slug }] }
   ];
-  return html(shell(title, `${b.n}: ${b.d} השוואת מחירים באמזון, eBay, עלי אקספרס ועוד, ומה חשוב לבדוק.`, url.origin + "/best/" + b.slug, body, `<meta property="og:image" content="${esc(img.src || "")}"><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`));
+  return html(shell(title, `${b.n}: ${b.d} השוואת מחירים באמזון, eBay, עלי אקספרס ועוד, ומה חשוב לבדוק.`, url.origin + "/best/" + b.slug, body, `<link rel="alternate" hreflang="he" href="${url.origin}/best/${b.slug}"><link rel="alternate" hreflang="en" href="${url.origin}/en/best/${b.slug}"><meta property="og:image" content="${esc(img.src || "")}"><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`));
+}
+// ===== דפי השוואה באנגלית לשוק האמריקאי: /en/best/... =====
+const TQ = q => String(q).replace(/\b\w/g, c => c.toUpperCase());
+const EN_KIND = { "חנות בינלאומית": "Ships worldwide", "חדש ויד שנייה": "New & used", "ישר מהיצרן": "Direct from makers", "ארצות הברית": "US retailer", "עבודת יד ומתנות": "Handmade & gifts" };
+const CAT_EN = { baby: "Baby", home: "Home", sport: "Sports & Fitness", tools: "Tools & DIY" };
+async function bestPageEn(env, url, slug) {
+  const b = BEST.find(x => x.slug === slug);
+  if (!b) return html(shell("Not found", "", url.href, `<main dir="ltr"><h1>Page not found</h1><p><a href="/en/best">All comparisons</a></p></main>`, "", "en"), 404);
+  const ai = await bestAI(env, b, true);
+  const name = TQ(b.q);
+  const links = bestLinks(env, b.q, b.c);
+  const rel = BEST.filter(x => x.c === b.c && x.slug !== b.slug).slice(0, 8);
+  const title = `Best ${name} ${YR()}: What to Check & Where It's Cheapest`;
+  const faq = [...(ai?.faq || []), { q: `Where is the cheapest place to buy a ${b.q}?`, a: `Prices change daily and differ by store. Use the table above to check today's price at each store, including shipping, and pick the lowest.` }];
+  const img = IMAGES[b.c] || IMAGES.home || {};
+  const body = `<section class="hero" dir="ltr" style="background-image:url('${esc(img.src || "")}')"><div><span class="tag" data-notr>${esc(CAT_EN[b.c] || "")}</span><h1 data-notr>${esc(title)}</h1><p data-notr>${esc(ai?.who || "Compare prices across Amazon, eBay, Walmart and more, and learn what to check before you buy.")}</p></div></section>
+<main dir="ltr" data-notr>
+<h2>Compare prices at every store</h2>
+<div class="bt">${links.map(([n, u, k], i) => `<a href="${esc(u)}" target="_blank" rel="nofollow sponsored noopener"><span class="bn">${i + 1}</span><span class="bx"><b>${esc(n)}</b><small>${esc(EN_KIND[k] || k)}</small></span><span class="bg">Check price</span></a>`).join("")}</div>
+<p class="bnote">Final price, shipping and availability are set by each store. <a href="/?q=${encodeURIComponent(b.q)}">Smart compare →</a></p>
+${ai?.features?.length ? `<h2>What to check before you buy</h2><ul class="l">${ai.features.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+${ai?.mistakes?.length ? `<h2>Common mistakes</h2><ul class="l">${ai.mistakes.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+<h2>FAQ</h2>
+<div class="fq">${faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}</div>
+${rel.length ? `<h2>More ${esc(CAT_EN[b.c] || "")} comparisons</h2><div class="sub">${rel.map(x => `<a href="/en/best/${x.slug}">${esc(TQ(x.q))}</a>`).join("")}</div>` : ""}
+<div class="cta"><b style="font-size:20px">Looking for something else?</b><br>Type what you need and Findly compares it across every store. <a href="/">Search</a></div>
+</main>
+<style>.bt{display:grid;gap:8px}.bt a{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid #8883;border-radius:14px;padding:10px 14px;text-decoration:none}.bt a:hover{border-color:var(--acc)}.bn{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}.bx b{display:block;font-size:18px;line-height:1.3}.bx small{color:var(--mut);font-size:14px}.bg{background:#febd69;color:#111;font-weight:700;border-radius:99px;padding:7px 16px;font-size:15px;white-space:nowrap}.bnote{font-size:15px;color:var(--mut)}.bnote a{color:var(--acc);font-weight:700}.fq{display:grid;gap:8px}.fq details{background:var(--card);border-radius:14px;padding:12px 16px}.fq summary{font-weight:700;cursor:pointer}.fq p{margin:8px 0 0;color:var(--mut)}.sub{display:flex;flex-wrap:wrap;gap:10px}.sub a{background:var(--card);border-radius:99px;padding:8px 16px;text-decoration:none;font-size:16px}.sub a:hover{background:var(--acc);color:#fff}</style>`;
+  const ld = [
+    { "@context": "https://schema.org", "@type": "FAQPage", inLanguage: "en", mainEntity: faq.map(f => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+    { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Findly", item: url.origin + "/" }, { "@type": "ListItem", position: 2, name: "Comparisons", item: url.origin + "/en/best" }, { "@type": "ListItem", position: 3, name, item: url.origin + "/en/best/" + b.slug }] }
+  ];
+  const alt = `<link rel="alternate" hreflang="en" href="${url.origin}/en/best/${b.slug}"><link rel="alternate" hreflang="he" href="${url.origin}/best/${b.slug}"><link rel="alternate" hreflang="x-default" href="${url.origin}/en/best/${b.slug}">`;
+  return html(shell(title, `${name}: compare prices at Amazon, eBay, Walmart, AliExpress and more, plus what to check before you buy.`, url.origin + "/en/best/" + b.slug, body, `${alt}<meta property="og:image" content="${esc(img.src || "")}"><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`, "en"));
+}
+function bestIndexEn(url) {
+  const body = `<section class="dh" dir="ltr" style="background:var(--card);padding:56px 20px 40px;text-align:center"><div style="max-width:760px;margin:auto" data-notr><h1 style="font-size:clamp(32px,5vw,52px)">The most wanted products: ${YR()} comparisons</h1><p style="color:var(--mut)">For each product: what to check before you buy, common mistakes, and prices at every store.</p></div></section>
+<main dir="ltr" data-notr style="max-width:1100px">${Object.entries(CAT_EN).map(([k, v]) => `<h2>${esc(v)}</h2><div class="sub">${BEST.filter(x => x.c === k).map(x => `<a href="/en/best/${x.slug}">${esc(TQ(x.q))}</a>`).join("")}</div>`).join("")}</main>
+<style>.sub{display:flex;flex-wrap:wrap;gap:10px}.sub a{background:var(--card);border-radius:99px;padding:10px 18px;text-decoration:none;font-size:16px}.sub a:hover{background:var(--acc);color:#fff}</style>`;
+  return html(shell(`Product comparisons ${YR()}`, "Price comparisons and buying guides for the most wanted products: baby, home, sports and tools.", url.origin + "/en/best", body, `<link rel="alternate" hreflang="he" href="${url.origin}/best"><link rel="alternate" hreflang="en" href="${url.origin}/en/best">`, "en"));
 }
 function bestIndex(url) {
   const body = `<section class="dh" style="background:var(--card);padding:56px 20px 40px;text-align:center"><div style="max-width:760px;margin:auto"><h1 style="font-size:clamp(32px,5vw,52px)">המוצרים הכי מבוקשים: השוואות ${YR()}</h1><p style="color:var(--mut)">לכל מוצר: מה לבדוק לפני שקונים, טעויות נפוצות, והשוואת מחירים בכל החנויות.</p></div></section>
