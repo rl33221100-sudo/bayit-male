@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Findly · ניהול</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/admin.webmanifest">
+<meta name="theme-color" content="#131921">
+<link rel="apple-touch-icon" href="/icons/apple-180.png">
+<style>
+:root{--bg:#f2f3f5;--card:#fff;--ink:#111;--mut:#5f6673;--line:#e3e6ea;--acc:#ff4747;--top:#131921;--ok:#0a8f3c;--warn:#c77700;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1111;--card:#1a1d21;--ink:#eef0f2;--mut:#9aa3ad;--line:#2b3036}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:inherit}button,input,textarea,select{font:inherit;color:inherit}
+header{background:var(--top);color:#fff;display:flex;align-items:center;gap:12px;padding:12px 18px;position:sticky;top:0;z-index:5;padding-top:max(12px,env(safe-area-inset-top))}
+header b{font-size:20px}header b span{color:#febd69}header small{opacity:.7}header .sp{flex:1}
+header button{background:none;border:1px solid #ffffff44;color:#fff;border-radius:99px;padding:6px 12px;cursor:pointer}
+.app{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 56px)}
+nav.side{background:var(--card);border-inline-end:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:4px}
+nav.side button{display:flex;align-items:center;gap:10px;text-align:start;border:0;background:none;border-radius:10px;padding:10px 12px;cursor:pointer;font-weight:600}
+nav.side button.on{background:var(--bg);color:var(--acc)}nav.side svg{width:20px;height:20px;flex:none}
+.badge{margin-inline-start:auto;background:var(--acc);color:#fff;border-radius:99px;font-size:12px;padding:0 7px;min-width:20px;text-align:center}
+main{padding:20px;max-width:1100px;width:100%}
+h1{font-size:24px;margin:0 0 14px}h2{font-size:18px;margin:22px 0 10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}.c small{color:var(--mut)}.c .n{font-size:28px;font-weight:800}
+.bars{display:flex;align-items:flex-end;gap:3px;height:120px;direction:ltr;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}.bars div{flex:1;background:var(--acc);border-radius:4px 4px 0 0;min-height:2px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}th{color:var(--mut);font-weight:600;font-size:13px;background:var(--bg)}
+tr.unread td{font-weight:700}tr.clk{cursor:pointer}tr.clk:hover td{background:var(--bg)}
+.pill{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700}.pok{background:#e6f6ec;color:#0a6b2e}.pno{background:#fdecec;color:#a32020}.pw{background:#fff4e0;color:#8a5300}
+@media(prefers-color-scheme:dark){.pok{background:#12351f;color:#8fe0aa}.pno{background:#3a1616;color:#f3a3a3}.pw{background:#3a2a10;color:#f3c77a}}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:99px;padding:9px 16px;font-weight:700;cursor:pointer}.btn2{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px 14px;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,textarea,select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card)}textarea{min-height:180px;resize:vertical}
+label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.mail{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}.mail .h{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}.mail pre{white-space:pre-wrap;font:inherit;margin:0}
+.mail iframe{width:100%;min-height:420px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.note{color:var(--mut);font-size:13px}.ok{color:var(--ok);font-weight:700}.err{color:var(--acc);font-weight:700}
+.login{max-width:380px;margin:12vh auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;display:grid;gap:12px;text-align:center}
+.links a{display:flex;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;margin-bottom:8px}
+@media(max-width:760px){.app{grid-template-columns:1fr;grid-template-rows:auto 1fr;align-content:start}nav.side{align-items:center;align-self:start;flex-direction:row;overflow-x:auto;position:sticky;top:56px;z-index:4;padding:8px;border:0;border-bottom:1px solid var(--line)}nav.side button{flex:none;padding:8px 10px}nav.side button span.t{font-size:13px}main{padding:14px}td,th{padding:8px}.hide-m{display:none}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const e=t=>String(t??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const SV=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+const IC={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',send:'<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>',users:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-6"/>',msg:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',store:'<path d="M3 9l1-5h16l1 5"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/>',click:'<path d="M9 9l11 4-5 2-2 5z"/><path d="M4 4l2 2M4 10h3M10 4v3"/>',link:'<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',cog:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.8 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.8-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15.4H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 4.6V4a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.8 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 20.6 9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
+let KEY='';try{KEY=localStorage.getItem('fl-admin')||'';}catch(_){}
+const api=async(path,b)=>{const r=await fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({key:KEY},b))});const j=await r.json().catch(()=>({error:'bad'}));if(r.status===403){logout();throw 'denied';}return j;};
+const L=b=>api('/api/admin/list',b), A=b=>api('/api/admin/act',b);
+const dt=t=>t?new Date(t).toLocaleString('he-IL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+const TABS=[['home','סקירה'],['mail','מיילים נכנסים'],['send','שליחת מייל'],['camp','עדכון ללקוחות'],['users','נרשמים'],['msgs','הודעות מהאתר'],['cats','קטלוגים של חנויות'],['clicks','מעברים לחנויות'],['links','חשבונות וקישורים'],['cfg','הגדרות']];
+let CFG={},TAB=location.hash.slice(1)||'home';
+
+function logout(){KEY='';try{localStorage.removeItem('fl-admin');}catch(_){}loginView();}
+function loginView(err){$('#root').innerHTML='<form class="login" id="lf"><img src="/favicon.svg" width="64" height="64" alt="" style="margin:auto"><b style="font-size:22px">Findly · ניהול</b><span class="note">רק לבעל האתר. הסיסמה היא הערך של ADMIN_KEY ב-Cloudflare.</span><input id="lk" type="password" autocomplete="current-password" placeholder="סיסמת ניהול" required><button class="btn">כניסה</button>'+(err?'<span class="err">'+e(err)+'</span>':'')+'</form>';
+ $('#lf').onsubmit=async ev=>{ev.preventDefault();KEY=$('#lk').value.trim();try{const c=await L({what:'cfg'});if(c.error)throw c.error;try{localStorage.setItem('fl-admin',KEY);}catch(_){}CFG=c;shell();}catch(x){KEY='';loginView(x==='denied'?'הסיסמה לא נכונה, או ש-ADMIN_KEY עוד לא הוגדר ב-Cloudflare.':'משהו השתבש. נסו שוב.');}};}
+
+function shell(){
+ $('#root').innerHTML='<header><b>Find<span>ly</span></b><small>ניהול</small><span class="sp"></span><a href="/" target="_blank" style="color:#fff;text-decoration:none;font-size:14px">לאתר ↗</a><button id="lo">יציאה</button></header><div class="app"><nav class="side" id="side"></nav><main id="m"></main></div>';
+ $('#lo').onclick=logout;
+ $('#side').innerHTML=TABS.map(([k,t])=>'<button data-t="'+k+'"'+(k===TAB?' class="on"':'')+'>'+SV(IC[{home:'home',mail:'mail',send:'send',camp:'send',users:'users',msgs:'msg',cats:'store',clicks:'click',links:'link',cfg:'cog'}[k]])+'<span class="t">'+t+'</span>'+(k==='mail'&&CFG.unread?'<span class="badge">'+CFG.unread+'</span>':'')+'</button>').join('');
+ $('#side').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;go(b.dataset.t);};
+ go(TAB);
+}
+function go(t){TAB=t;history.replaceState(null,'','#'+t);document.querySelectorAll('#side button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));const m=$('#m');m.innerHTML='<p class="note">טוען...</p>';(V[t]||V.home)(m).catch(x=>{if(x!=='denied')m.innerHTML='<p class="err">שגיאה בטעינה. נסו לרענן.</p>';});}
+
+const st=(ok,yes,no)=>'<span class="pill '+(ok?'pok':'pw')+'">'+(ok?yes:no)+'</span>';
+const V={
+ async home(m){const s=await L({what:'stats'});const d=s.days||[];const sum=n=>d.slice(0,n).reduce((a,[,x])=>a+x.v,0),sf=n=>d.slice(0,n).reduce((a,[,x])=>a+x.f,0),mx=Math.max(1,...d.map(([,x])=>x.v));
+  m.innerHTML='<h1>סקירה</h1><div class="cards">'+[['כניסות היום',d[0]?d[0][1].v:0],['כניסות ב-7 ימים',sum(7)],['כניסות ב-30 יום',sum(30)],['חיפושים ב-7 ימים',sf(7)],['נרשמים למייל',(s.subs?.confirmed||0)+' / '+(s.subs?.total||0)],['התראות מחיר',s.subs?.alerts||0],['מיילים שלא נקראו',CFG.unread||0]].map(([a,b])=>'<div class="c"><small>'+a+'</small><div class="n">'+b+'</div></div>').join('')+'</div>'+
+  '<h2>כניסות ב-30 הימים האחרונים</h2><div class="bars">'+d.slice().reverse().map(([dd,x])=>'<div title="'+dd+': '+x.v+' כניסות, '+x.f+' חיפושים" style="height:'+Math.max(2,x.v/mx*100)+'%"></div>').join('')+'</div>'+
+  '<h2>מה מחובר</h2><div class="cards">'+[['אמזון',CFG.amazon,CFG.amazon||'חסר AMAZON_TAG'],['Skimlinks',CFG.skim,CFG.skim?'פעיל':'ממתין לאישור'],['eBay (מחירים)',CFG.ebay,CFG.ebay?'פעיל':'ממתין למפתחות'],['עלי אקספרס',CFG.ali,CFG.ali?'פעיל':'חסר'],['שליחת מיילים (Resend)',CFG.mail,CFG.mail?'פעיל':'חסר RESEND_API_KEY'],['בינה מלאכותית',CFG.ai,CFG.ai?'פעיל':'חסר']].map(([a,ok,t])=>'<div class="c"><small>'+a+'</small><div style="margin-top:6px">'+st(!!ok,e(t),e(t))+'</div></div>').join('')+'</div>'+
+  '<h2>העמודים הנצפים החודש</h2><table><tr><th>עמוד</th><th>כניסות</th></tr>'+(s.pages||[]).map(([p,n])=>'<tr><td><a href="'+e(p)+'" target="_blank" dir="ltr">'+e(p)+'</a></td><td>'+n+'</td></tr>').join('')+'</table>';},
+ async mail(m,sent){const l=await L({what:'mails',sent:!!sent});
+  m.innerHTML='<div class="row" style="justify-content:space-between"><h1>'+(sent?'מיילים שנשלחו':'מיילים נכנסים')+'</h1><div class="row"><button class="btn2" id="tg">'+(sent?'לנכנסים':'לנשלחים')+'</button><button class="btn" id="nw">מייל חדש</button></div></div><p class="note">כל מייל שנשלח לכתובת כלשהי ב-fin-dly.com מופיע כאן'+(CFG.fwd?', ומועבר גם ל-'+e(CFG.fwd):'')+'.</p>'+
+  (l.length?'<table><tr><th>'+(sent?'אל':'מאת')+'</th><th>נושא</th><th class="hide-m">אל</th><th>זמן</th></tr>'+l.map(x=>'<tr class="clk'+(x.read?'':' unread')+'" data-id="'+e(x.id)+'"><td dir="auto">'+e(sent?x.to:x.from)+'</td><td dir="auto">'+e(x.subject)+'<div class="note">'+e(x.snip)+'</div></td><td class="hide-m" dir="ltr">'+e(x.to)+'</td><td>'+dt(x.date)+'</td></tr>').join('')+'</table>':'<div class="c">עוד אין מיילים כאן.</div>');
+  $('#tg').onclick=()=>{m.innerHTML='<p class="note">טוען...</p>';V.mail(m,!sent);};$('#nw').onclick=()=>go('send');
+  m.querySelectorAll('tr.clk').forEach(r=>r.onclick=()=>V.read(m,r.dataset.id,sent));},
+ async read(m,id,sent){const x=await L({what:'mail',id,sent:!!sent});if(x.error){m.innerHTML='<p class="err">המייל לא נמצא.</p>';return;}
+  if(!sent&&CFG.unread){CFG.unread--;const bd=document.querySelector('[data-t=mail] .badge');if(bd){if(CFG.unread>0)bd.textContent=CFG.unread;else bd.remove();}}
+  const reply=(x.from.match(/<([^>]+)>/)||[0,x.from])[1];
+  m.innerHTML='<div class="row" style="margin-bottom:12px"><button class="btn2" id="bk">→ חזרה</button>'+(sent?'':'<button class="btn" id="rp">תשובה</button>')+'<button class="btn2" id="dl" style="margin-inline-start:auto">מחיקה</button></div><div class="mail"><div class="h"><b style="font-size:18px" dir="auto">'+e(x.subject)+'</b><div class="note" dir="auto">מאת: '+e(x.from)+'<br>אל: '+e(x.to)+'<br>'+dt(x.date)+'</div>'+(x.att&&x.att.length?'<div class="note">קבצים מצורפים (פתחו ב-Gmail): '+x.att.map(e).join(', ')+'</div>':'')+'</div>'+(x.html?'<iframe sandbox="" referrerpolicy="no-referrer" id="fr"></iframe>':'<pre dir="auto">'+e(x.text)+'</pre>')+'</div>';
+  if(x.html){$('#fr').srcdoc='<meta name="referrer" content="no-referrer"><base target="_blank"><style>body{font-family:Arial,sans-serif;margin:12px}img{max-width:100%;height:auto}</style>'+x.html;}
+  $('#bk').onclick=()=>{m.innerHTML='';V.mail(m,sent);};
+  $('#dl').onclick=async()=>{if(!confirm('למחוק את המייל מכאן? (ב-Gmail הוא נשאר)'))return;await A({act:'maildel',id,sent:!!sent});V.mail(m,sent);};
+  if(!sent)$('#rp').onclick=()=>{go('send');setTimeout(()=>{$('#to').value=reply;$('#su').value=/^re:/i.test(x.subject)?x.subject:'Re: '+x.subject;$('#tx').value='\n\n---\n'+(x.text||'').split('\n').slice(0,30).map(l=>'> '+l).join('\n');$('#tx').focus();$('#tx').setSelectionRange(0,0);},50);};},
+ async send(m){m.innerHTML='<h1>שליחת מייל</h1>'+(CFG.mail?'':'<p class="err">כדי לשלוח מיילים צריך להגדיר RESEND_API_KEY ב-Cloudflare (ראו "חשבונות וקישורים").</p>')+'<form id="sf" style="display:grid;gap:12px;max-width:720px"><div class="note">נשלח מ: contact@fin-dly.com</div><label>אל<input id="to" type="email" required dir="ltr" placeholder="name@example.com"></label><label>נושא<input id="su" required maxlength="200"></label><label>הודעה<textarea id="tx" required></textarea></label><div class="row"><button class="btn">שליחה</button><span id="so"></span></div></form>';
+  $('#sf').onsubmit=async ev=>{ev.preventDefault();const o=$('#so');o.textContent='שולח...';o.className='note';const r=await A({act:'send',to:$('#to').value,subject:$('#su').value,text:$('#tx').value});if(r.ok){o.textContent='נשלח ✓';o.className='ok';$('#sf').reset();}else{o.className='err';o.textContent=r.error==='nomail'?'חסר RESEND_API_KEY, אז אי אפשר לשלוח עדיין.':r.error==='to'?'כתובת המייל לא תקינה.':'השליחה נכשלה.';}};},
+ async camp(m){const subs=await L({what:'subs'});const n=subs.filter(u=>u.confirmed&&u.news).length;
+  m.innerHTML='<h1>עדכון ללקוחות</h1><p class="note">נשלח רק למי שנרשם, אישר את המייל וביקש לקבל מבצעים ('+n+' אנשים). בכל מייל יש קישור להסרה בלחיצה. עד 90 מיילים בכל שליחה.</p>'+(CFG.mail?'':'<p class="err">חסר RESEND_API_KEY, אז אי אפשר לשלוח עדיין.</p>')+'<form id="cf" style="display:grid;gap:12px;max-width:720px"><label>נושא<input id="cs" required maxlength="200" placeholder="למשל: המבצעים של השבוע ב-Findly"></label><label>תוכן<textarea id="ct" required placeholder="כתבו כאן את העדכון. אפשר להוסיף קישורים לאתר."></textarea></label><label>מייל לבדיקה לפני שליחה (לא חובה)<input id="ce" type="email" dir="ltr" value="'+e(CFG.fwd||'')+'"></label><div class="row"><button type="button" class="btn2" id="ctb">שליחת בדיקה אליי</button><button class="btn">שליחה ל-'+n+' נרשמים</button><span id="co"></span></div></form>';
+  const run=async test=>{const o=$('#co');o.className='note';o.textContent='שולח...';const r=await A({act:'campaign',subject:$('#cs').value,text:$('#ct').value,test:test?$('#ce').value:''});if(r.ok){o.className='ok';o.textContent=test?'נשלחה בדיקה ✓':'נשלח ל-'+r.sent+' מתוך '+r.total+' ✓';}else{o.className='err';o.textContent=r.error==='nomail'?'חסר RESEND_API_KEY.':r.error==='empty'?'צריך נושא ותוכן.':'השליחה נכשלה.';}};
+  $('#ctb').onclick=()=>{if(!$('#cs').value||!$('#ct').value){$('#co').textContent='צריך נושא ותוכן.';return;}run(true);};
+  $('#cf').onsubmit=ev=>{ev.preventDefault();if(confirm('לשלוח את העדכון ל-'+n+' נרשמים? אי אפשר לבטל אחרי השליחה.'))run(false);};},
+ async users(m){const l=await L({what:'subs'});
+  m.innerHTML='<div class="row" style="justify-content:space-between"><h1>נרשמים ('+l.length+')</h1><button class="btn2" id="csv">הורדה כ-CSV</button></div><table><tr><th>מייל</th><th>אישר</th><th>מבצעים</th><th class="hide-m">התראות מחיר</th><th>נרשם</th></tr>'+l.map(u=>'<tr><td dir="ltr">'+e(u.email)+'</td><td>'+st(u.confirmed,'כן','ממתין')+'</td><td>'+(u.news?'✓':'')+'</td><td class="hide-m">'+e(u.alerts.join(', '))+'</td><td>'+dt(u.created)+'</td></tr>').join('')+'</table>';
+  $('#csv').onclick=()=>{const rows=[['email','confirmed','newsletter','alerts','created']].concat(l.map(u=>[u.email,u.confirmed,u.news,u.alerts.join(' | '),new Date(u.created||0).toISOString()]));const csv='﻿'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='findly-subscribers.csv';a.click();};},
+ async msgs(m){const l=await L({what:'msgs'});m.innerHTML='<h1>הודעות מטופס "צור קשר"</h1>'+(l.length?'<table><tr><th>מאת</th><th>הודעה</th><th>זמן</th></tr>'+l.map(x=>'<tr><td dir="auto">'+e(x.name||'')+'<div class="note" dir="ltr">'+e(x.email||'')+'</div></td><td dir="auto" style="white-space:pre-wrap">'+e(x.text||x.msg||'')+'</td><td>'+dt(x.at)+'</td></tr>').join('')+'</table>':'<div class="c">אין הודעות.</div>');},
+ async cats(m){const l=await L({});m.innerHTML='<h1>קטלוגים של חנויות</h1>'+(l.length?'<table><tr><th>חנות</th><th class="hide-m">מייל</th><th>מוצרים</th><th>מצב</th><th></th></tr>'+l.map(c=>'<tr><td><a href="/c/'+e(c.id)+'" target="_blank">'+e(c.store)+'</a><div class="note" dir="ltr">'+e(c.site)+'</div></td><td class="hide-m" dir="ltr">'+e(c.email)+'</td><td>'+c.n+'</td><td>'+st(c.approved,'מאושר','ממתין')+'</td><td class="row">'+(c.approved?'<button class="btn2" data-a="hide" data-id="'+e(c.id)+'">הסתרה</button>':'<button class="btn" data-a="approve" data-id="'+e(c.id)+'">אישור</button>')+'<button class="btn2" data-a="delete" data-id="'+e(c.id)+'">מחיקה</button></td></tr>').join('')+'</table>':'<div class="c">עוד אין קטלוגים. חנויות נרשמות בעמוד <a href="/suppliers" target="_blank">/suppliers</a>.</div>');
+  m.onclick=async ev=>{const b=ev.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='delete'&&!confirm('למחוק את הקטלוג לצמיתות?'))return;await A({act:b.dataset.a,id:b.dataset.id});V.cats(m);};},
+ async clicks(m){const l=await L({what:'top'});m.innerHTML='<h1>מעברים לחנויות החודש</h1><p class="note">חנויות שקונים עברו אליהן מהאתר, ושעוד אין להן קטלוג אצלך. אלה חנויות טובות לפנות אליהן.</p>'+(l.length?'<table><tr><th>חנות</th><th>מעברים</th></tr>'+l.map(([d,n])=>'<tr><td dir="ltr"><a href="https://'+e(d)+'" target="_blank" rel="noopener">'+e(d)+'</a></td><td>'+n+'</td></tr>').join('')+'</table>':'<div class="c">עוד אין נתונים החודש.</div>');},
+ async links(m){const A2=(n,u,d)=>'<a href="'+u+'" target="_blank" rel="noopener"><span><b>'+n+'</b><div class="note">'+d+'</div></span><span>↗</span></a>';
+  m.innerHTML='<h1>חשבונות וקישורים</h1><div class="links">'+
+  A2('Cloudflare: משתנים וסודות','https://dash.cloudflare.com/','Workers & Pages ← bayit-male ← Settings ← Variables and Secrets')+
+  A2('Cloudflare: ניתוב מיילים','https://dash.cloudflare.com/','Email ← Email Routing ← fin-dly.com')+
+  A2('אמזון: רווחים ודוחות','https://affiliate-program.amazon.com/home/reports','קוד שותף: '+e(CFG.amazon||'—'))+
+  A2('Skimlinks Hub','https://hub.skimlinks.com/','רשת שותפים עם 48,500 חנויות')+
+  A2('eBay Developers: מפתחות','https://developer.ebay.com/my/keys','EBAY_CLIENT_ID ו-EBAY_CLIENT_SECRET')+
+  A2('eBay Partner Network','https://partnernetwork.ebay.com/','Campaign ID ← EBAY_CAMPID')+
+  A2('AliExpress Portals','https://portals.aliexpress.com/','קישורים ודוחות של עלי אקספרס')+
+  A2('Resend: שליחת מיילים','https://resend.com/','RESEND_API_KEY, אחרי אימות הדומיין')+
+  A2('Google Search Console','https://search.google.com/search-console','איך גוגל רואה את האתר')+
+  A2('Bing Webmaster Tools','https://www.bing.com/webmasters','איך Bing רואה את האתר')+
+  A2('GitHub: הקוד של האתר','https://github.com/rl33221100-sudo/bayit-male','כל שינוי כאן עולה לאוויר אוטומטית')+'</div>';},
+ async cfg(m){m.innerHTML='<h1>הגדרות</h1><form id="gf" style="display:grid;gap:12px;max-width:560px"><label>להעביר עותק של כל מייל נכנס ל-<input id="fw" type="email" dir="ltr" value="'+e(CFG.fwd||'')+'" placeholder="you@gmail.com"></label><p class="note">הכתובת חייבת להיות מאומתת ב-Cloudflare, תחת Email Routing ← Destination addresses.</p><div class="row"><button class="btn">שמירה</button><span id="go"></span></div></form><h2>התקנה כאפליקציה</h2><p class="note">בטלפון: פותחים את העמוד הזה בכרום ובוחרים "הוספה למסך הבית". באייפון: בספארי, כפתור השיתוף ← "הוספה למסך הבית".</p>';
+  $('#gf').onsubmit=async ev=>{ev.preventDefault();const r=await A({act:'cfg',fwd:$('#fw').value});const o=$('#go');if(r.error){o.className='err';o.textContent='כתובת לא תקינה.';}else{CFG.fwd=r.fwd;o.className='ok';o.textContent='נשמר ✓';}};}
+};
+V.mail.bind(V);
+(async()=>{if(!KEY)return loginView();try{CFG=await L({what:'cfg'});shell();}catch(x){loginView();}})();
+</script>
+</body>
+</html>

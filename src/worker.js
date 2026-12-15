@@ -20,6 +20,7 @@ const amz = (env, q) => "https://www.amazon.com/s?k=" + encodeURIComponent(q) + 
 const sorted = () => [...ARTICLES].sort((a, b) => b.date.localeCompare(a.date));
 
 export default {
+  async email(message, env, ctx) { await inboundEmail(message, env); },
   async scheduled(event, env, ctx) {
     // כל יום: התראות מחיר. ביום ראשון: גם הניוזלטר השבועי
     ctx.waitUntil((async () => { try { await runAlerts(env); } catch {} if (new Date(event.scheduledTime).getUTCDay() === 0) { try { await runNewsletter(env); } catch {} try { await pingIndexNow(env); } catch {} } })());
@@ -81,7 +82,7 @@ export default {
     if (p === "/api/proj/create" && req.method === "POST") return projWrite(req, env, "pcreate");
     if (p === "/privacy" || p === "/terms" || p === "/about" || p === "/contact" || p === "/accessibility") return legalPage(p.slice(1), url);
     if (p === "/api/contact" && req.method === "POST") return contact(req, env);
-    if (p === "/admin") return adminPage(url);
+    if (p === "/admin") return env.ASSETS.fetch(req);
     if (p === "/api/reg/create" && req.method === "POST") return regCreate(req, env);
     let m;
     if (p === "/api/sync" && req.method === "POST") return syncApi(req, env, "");
@@ -384,7 +385,7 @@ export class Registry {
       await s.put("l:" + id, { title: b.title, name: b.name, occasion: b.occasion, key, created: Date.now(), items: b.items.map(q => ({ q, t: 0 })) });
       return json({ id, key });
     }
-    if (["tget", "tput", "screate", "sget", "slist", "sact", "ssearch", "madd", "mlist", "pcreate", "pget", "pupdate", "pmark", "cinc", "cget", "ctop", "uadd", "uconf", "uget", "uset", "ulist", "useen", "unl", "ustats", "ycreate", "ysync", "vinc", "vstats"].includes(op)) return this.more(op, b);
+    if (["tget", "tput", "screate", "sget", "slist", "sact", "ssearch", "madd", "mlist", "pcreate", "pget", "pupdate", "pmark", "cinc", "cget", "ctop", "uadd", "uconf", "uget", "uset", "ulist", "useen", "unl", "ustats", "ycreate", "ysync", "vinc", "vstats", "eadd", "elist", "eget", "edel", "eunread", "oadd", "cfgget", "cfgset", "uall"].includes(op)) return this.more(op, b);
     const L = await s.get("l:" + b.id);
     if (!L) return json({ error: "not found" }, 404);
     if (op === "get") return json({ title: L.title, name: L.name, occasion: L.occasion, items: L.items.map(i => ({ q: i.q, t: !!i.t })) });
@@ -443,6 +444,15 @@ export class Registry {
       const pages = []; for (const [k, v] of await s.list({ prefix: "vp:" + days[0].slice(0, 7) + ":", limit: 3000 })) pages.push([k.split(":").slice(2).join(":"), v]);
       return json({ days: days.map(d => [d, m.get("v:" + d) || { v: 0, f: 0, q: 0 }]), pages: pages.sort((a, c) => c[1] - a[1]).slice(0, 25) });
     }
+    if (op === "eadd") { const k = "e:" + String(9e15 - Date.now()).padStart(16, "0") + ":" + b.m.id; await s.put(k, b.m); await s.put("ei:" + b.m.id, k); return json({ ok: true }); }
+    if (op === "elist") { const out = []; for (const [, m] of await s.list({ prefix: b.sent ? "o:" : "e:", limit: 200 })) out.push({ id: m.id, from: m.from, to: m.to, subject: m.subject, date: m.date, read: !!m.read, snip: (m.text || "").slice(0, 140) }); return json(out); }
+    if (op === "eget") { const k = await s.get((b.sent ? "oi:" : "ei:") + b.id); if (!k) return json({ error: "nf" }); const m = await s.get(k); if (m && !b.sent && !m.read) { m.read = true; await s.put(k, m); } return json(m || { error: "nf" }); }
+    if (op === "edel") { const ik = (b.sent ? "oi:" : "ei:") + b.id; const k = await s.get(ik); if (k) await s.delete([k, ik]); return json({ ok: true }); }
+    if (op === "eunread") { let n = 0; for (const [, m] of await s.list({ prefix: "e:", limit: 300 })) if (!m.read) n++; return json({ n }); }
+    if (op === "oadd") { const k = "o:" + String(9e15 - Date.now()).padStart(16, "0") + ":" + b.m.id; await s.put(k, b.m); await s.put("oi:" + b.m.id, k); return json({ ok: true }); }
+    if (op === "cfgget") return json((await s.get("cfg")) || {});
+    if (op === "cfgset") { const c = (await s.get("cfg")) || {}; Object.assign(c, b.cfg); await s.put("cfg", c); return json(c); }
+    if (op === "uall") { const out = []; for (const [, u] of await s.list({ prefix: "u:", limit: 5000 })) out.push({ email: u.email, confirmed: !!u.confirmed, news: !!u.news, alerts: (u.alerts || []).map(a => a.n || a.q), created: u.created }); return json(out.sort((a, c) => (c.created || 0) - (a.created || 0))); }
     if (op === "uadd") {
       const ek = "ue:" + b.email; let id = await s.get(ek); let u = id ? await s.get("u:" + id) : null;
       if (!u) { const n = (await s.get("ucount")) || 0; if (n > 50000) return json({ error: "full" }); do { id = rid(10); } while (await s.get("u:" + id)); u = { id, email: b.email, t: rid(24), confirmed: false, news: false, alerts: [], lang: b.lang || "he", created: Date.now() }; await s.put(ek, id); await s.put("ucount", n + 1); }
@@ -600,6 +610,14 @@ async function admin(req, env, act) {
   let b; try { b = await req.json(); } catch { return json({ error: "bad json" }, 400); }
   if (!env.ADMIN_KEY || b.key !== env.ADMIN_KEY) return json({ error: "denied" }, 403);
   if (act === "list" && b.what === "msgs") return json(await doJSON(env, "mlist", {}));
+  if (act === "list" && b.what === "mails") return json(await doJSON(env, "elist", { sent: !!b.sent }));
+  if (act === "list" && b.what === "mail") return json(await doJSON(env, "eget", { id: cut(b.id, 12), sent: !!b.sent }));
+  if (act === "list" && b.what === "subs") return json(await doJSON(env, "uall", {}));
+  if (act === "list" && b.what === "cfg") { const c = await doJSON(env, "cfgget", {}); const u = await doJSON(env, "eunread", {}); return json({ ...c, unread: u.n, mail: mailOn(env), ebay: !!env.EBAY_CLIENT_ID, amazon: env.AMAZON_TAG || "", skim: env.SKIMLINKS_ID || "", sovrn: !!env.SOVRN_KEY, ali: !!env.ALI_SHORTKEY, ai: !!env.ANTHROPIC_API_KEY }); }
+  if (act === "act" && b.act === "maildel") return json(await doJSON(env, "edel", { id: cut(b.id, 12), sent: !!b.sent }));
+  if (act === "act" && b.act === "send") return json(await adminSend(env, b));
+  if (act === "act" && b.act === "campaign") return json(await adminCampaign(env, b));
+  if (act === "act" && b.act === "cfg") { const f = cut(b.fwd, 200).trim().toLowerCase(); if (f && !okEmail(f)) return json({ error: "email" }, 400); return json(await doJSON(env, "cfgset", { cfg: { fwd: f } })); }
   if (act === "list" && b.what === "stats") { const [v, u] = await Promise.all([doJSON(env, "vstats", {}), doJSON(env, "ustats", {})]); return json({ ...v, subs: u, mail: mailOn(env) }); }
   if (act === "list" && b.what === "top") {
     const top = await doJSON(env, "ctop", { m: new Date().toISOString().slice(0, 7) });
@@ -716,7 +734,10 @@ async function contact(req, env) {
   let b; try { b = await req.json(); } catch { return json({ error: "bad json" }, 400); }
   const msg = { name: cut(b.name, 80).trim(), email: cut(b.email, 120).trim(), text: cut(b.text, 2000).trim() };
   if (!msg.text || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(msg.email)) return json({ error: "missing" }, 400);
-  return json(await doJSON(env, "madd", { msg }));
+  const r = await doJSON(env, "madd", { msg });
+  // עותק למייל של בעל האתר, אם מוגדר
+  try { const c = await doJSON(env, "cfgget", {}); if (c.fwd && mailOn(env)) await sendMail(env, c.fwd, "הודעה חדשה מהאתר: " + (msg.name || msg.email), `<p><b>${esc(msg.name)}</b> &lt;${esc(msg.email)}&gt;</p><p style="white-space:pre-wrap">${esc(msg.text)}</p>`, null); } catch {}
+  return json(r);
 }
 const LEGAL = {
   about: ["אודות Findly (בית מלא)", `<p class="lead">Findly הוא אתר חיפוש והשוואת מחירים חכם. כותבים מה מחפשים, בכל שפה, ו-Findly עוזר להבין איזה מוצר מתאים ומפנה לחנויות במדינה שלכם.</p>
@@ -993,6 +1014,46 @@ async function syncApi(req, env, id) {
   const clean = data ? { cart: Array.isArray(data.cart) ? data.cart.slice(0, 100) : [], fav: Array.isArray(data.fav) ? data.fav.slice(0, 300).map(x => cut(x, 120)) : [] } : null;
   if (!id) return json(await doJSON(env, "ycreate", { data: clean || { cart: [], fav: [] } }));
   return json(await doJSON(env, "ysync", { id: cut(id, 20), key: cut(b.key, 40), data: clean }));
+}
+
+// ===== תיבת המייל של האתר: מיילים שנכנסים ל-fin-dly.com נשמרים כאן, ומועברים גם ל-Gmail =====
+async function inboundEmail(message, env) {
+  let cfg = {}; try { cfg = await doJSON(env, "cfgget", {}); } catch {}
+  const fwd = okEmail(String(cfg.fwd || env.FORWARD_TO || "")) ? (cfg.fwd || env.FORWARD_TO) : "";
+  try {
+    const raw = await new Response(message.raw).arrayBuffer();
+    const { default: PostalMime } = await import("postal-mime");
+    const e = await new PostalMime().parse(raw);
+    const addr = a => a ? (a.name ? a.name + " <" + a.address + ">" : a.address) : "";
+    await doJSON(env, "eadd", { m: { id: rid(10), from: cut(addr(e.from) || message.from, 200), to: cut(message.to, 200), subject: cut(e.subject || "(ללא נושא)", 300), date: Date.now(), text: cut(e.text || "", 20000), html: cut(e.html || "", 60000), att: (e.attachments || []).slice(0, 10).map(a => cut(a.filename || "קובץ", 120)), read: false } });
+  } catch {}
+  if (fwd) { try { await message.forward(fwd); } catch {} }
+}
+async function adminSend(env, b) {
+  const to = cut(b.to, 200).trim().toLowerCase();
+  if (!okEmail(to)) return { error: "to" };
+  const subject = cut(b.subject, 200).trim() || "Findly";
+  const text = cut(b.text, 20000);
+  const inner = esc(text).replace(/\n/g, "<br>");
+  if (!mailOn(env)) return { error: "nomail" };
+  const ok = await sendMail(env, to, subject, `<div style="font-size:16px;line-height:1.7">${inner}</div>`, null).catch(() => false);
+  if (!ok) return { error: "send" };
+  await doJSON(env, "oadd", { m: { id: rid(10), from: "contact@" + SITE(env).slice(8), to, subject, text, date: Date.now(), read: true } });
+  return { ok: true };
+}
+async function adminCampaign(env, b) {
+  if (!mailOn(env)) return { error: "nomail" };
+  const subject = cut(b.subject, 200).trim(), text = cut(b.text, 20000);
+  if (!subject || !text) return { error: "empty" };
+  const subs = (await doJSON(env, "ulist", {})).filter(u => u.news);
+  if (b.test) { const r = await adminSend(env, { to: b.test, subject: "[בדיקה] " + subject, text }); return r.error ? r : { ok: true, sent: 1, total: subs.length }; }
+  let sent = 0;
+  for (const u of subs.slice(0, 90)) {
+    const L = subLinks(env, u.id, u.t);
+    if (await sendMail(env, u.email, subject, `<div style="font-size:16px;line-height:1.7">${esc(text).replace(/\n/g, "<br>")}</div><p style="font-size:13px;color:#666"><a href="${L.me}">ניהול ההרשמה</a></p>`, L.off).catch(() => false)) sent++;
+  }
+  await doJSON(env, "oadd", { m: { id: rid(10), from: "Findly", to: "כל הנרשמים לניוזלטר (" + sent + ")", subject, text, date: Date.now(), read: true } });
+  return { ok: true, sent, total: subs.length };
 }
 
 // ===== משימות מתוזמנות: התראות מחיר (כל יום) וניוזלטר (כל שבוע) =====
