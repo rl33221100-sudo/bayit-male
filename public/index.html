@@ -1039,6 +1039,7 @@ const DI={
 // אריחי מחלקות עם אייקון
 const slugOf=n=>(CATEG.find(c=>c.n===n)||{}).slug;
 $('#dg').innerHTML=DEPS.map(([n,d])=>{const sl=slugOf(n);const inner='<span class="di">'+SV(DI[n]||DI['בית ועיצוב'])+'</span><span class="dn">'+esc(n)+'</span><small>'+esc(d)+'</small>';return sl?'<a href="/d/'+sl+'">'+inner+'</a>':'<button type="button" data-q="'+esc(n)+'">'+inner+'</button>';}).join('');
+if(CATEG.length)$('#dg').innerHTML=CATEG.map(c=>'<a href="/d/'+c.slug+'"><span class="di">'+SV(c.icon||DI[c.n]||DI['בית ועיצוב'])+'</span><span class="dn">'+esc(c.n)+'</span><small>'+esc(c.d||'')+'</small></a>').join('');
 // בועות מוצרים מרחפות סביב החיפוש
 {const ks=['טלפונים','בית ועיצוב','אופנה','תינוקות','כלי עבודה','גיימינג','סופר ומזון','ספורט'];const f=document.createElement('div');f.className='float';f.setAttribute('aria-hidden','true');f.innerHTML=ks.map((k,n)=>'<span style="--i:'+n+'">'+SV(DI[k])+'</span>').join('');$('#hero').prepend(f);}
 // השלמה אוטומטית

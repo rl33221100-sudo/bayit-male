@@ -138,7 +138,7 @@ async function home(req, env, url, reg = null) {
        .replace("/*EBAY*/''", JSON.stringify(String(env.EBAY_CAMPID || "").replace(/[^0-9]/g, "")))
        .replace("/*GEO2*/''", JSON.stringify(String(req.cf?.country || "").slice(0, 2)))
        .replace("/*OFFERS*/false", String(!!(env.EBAY_CLIENT_ID && env.EBAY_CLIENT_SECRET)))
-       .replace("/*CATEG*/[]", JSON.stringify(CATEG.map(c => ({ slug: c.slug, n: c.n, icon: c.icon }))))
+       .replace("/*CATEG*/[]", JSON.stringify(CATEG.map(c => ({ slug: c.slug, n: c.n, d: c.d, icon: c.icon }))))
        .replace("/*DEALS*/[]", JSON.stringify(liveDeals().slice(0, 12)).replace(/</g, "\\u003c"))
        .replace("/*STORES*/[]", JSON.stringify(STORES).replace(/</g, "\\u003c"))
        .replace("/*SUP*/[]", JSON.stringify(await supShowcase(env)).replace(/</g, "\\u003c"))
