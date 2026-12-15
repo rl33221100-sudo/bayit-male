@@ -28,4 +28,4 @@ CANONICAL_HOST = "fin-dly.com"
 AMAZON_TAG = "bayitmale-20"
 
 [triggers]
-crons = ["17 6 * * *"]
+crons = ["17 * * * *"]

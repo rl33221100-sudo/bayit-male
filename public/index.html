@@ -179,6 +179,7 @@ nav a:hover,nav a.on{background:var(--acc);opacity:1}
 .dg button:hover{transform:translateY(-3px)}
 .dg small{font-weight:500;font-size:13px;opacity:.7}
 </style>
+<section class="sec" id="hotS" hidden><div class="w"><div class="bar"><h2 class="sh2" style="margin:0">🔥 הנחות חמות עכשיו <small style="font-size:14px;color:var(--mut);font-weight:400">מתעדכן כל שעה</small></h2><a href="/deals" style="font-weight:700;color:var(--acc)">לכל המבצעים ←</a></div><div class="fl" id="hotL"></div></div></section>
 <section class="sec" id="flashS" hidden><div class="w"><div class="bar"><h2 class="sh2" style="margin:0"><span class="fz">⚡</span> מבצעי בזק: נגמרים בעוד שעות</h2><a href="/deals" style="font-weight:700;color:var(--acc)">לכל המבצעים ←</a></div><div class="fl" id="flashL"></div></div></section>
 <section class="sec" id="dealsS" hidden><div class="w"><div class="bar"><h2 class="sh2" style="margin:0">מבצעים השבוע</h2><a href="/deals" style="font-weight:700;color:var(--acc)">לכל המבצעים ←</a></div><div class="ag" id="dealsL"></div></div></section>
 <section class="sec" id="deps"><div class="w"><div class="bar"><h2 class="sh2" style="margin:0">כל המחלקות</h2><a href="/deals" style="font-weight:700;color:var(--acc)">מבצעים מכל העולם ←</a></div><div class="dg" id="dg"></div></div></section>
@@ -1364,6 +1365,9 @@ $('#fRes').addEventListener('click',e=>{const b=e.target.closest('.zmore');if(b)
 {let shown=false;try{shown=sessionStorage.getItem('fl-exi')==='1';}catch(_){}
  document.addEventListener('mouseout',e=>{if(shown||e.relatedTarget||e.clientY>8||!document.body.classList.contains('res')||!LASTF||!(LASTF[1].items||[]).length)return;if(document.querySelector('#alm.on,#qv.on,#cartP.on'))return;shown=true;try{sessionStorage.setItem('fl-exi','1');}catch(_){}const it=LASTF[1].items[0];$('#exiP').textContent='רוצים שנשלח לכם מייל כשהמחיר של "'+it.name+'" יורד? בחינם, בלי הרשמה.';$('#exi').classList.add('on');$('#exiY').onclick=()=>{$('#exi').classList.remove('on');openAlert(it.name,it.query||LASTF[0]);};});
  $('#exi').addEventListener('click',e=>{if(e.target.id==='exiN'||e.target.classList.contains('bk'))$('#exi').classList.remove('on');});}
+
+/* ===== הנחות חמות מ-eBay, מתעדכן כל שעה ===== */
+if(AI_ON)fetch('/api/deals').then(r=>r.json()).then(L=>{if(!Array.isArray(L)||!L.length)return;$('#hotS').hidden=false;$('#hotL').innerHTML=L.slice(0,12).map(d=>'<a class="fd" href="'+esc(safeUrl(d.url))+'" target="_blank" rel="nofollow sponsored noopener" style="position:relative">'+(safeUrl(d.img)?'<img src="'+esc(d.img)+'" alt="" loading="lazy">':'')+'<span class="kk" data-notr>'+esc(d.store)+' · -'+d.pct+'%</span><b data-tra="en">'+esc(d.title)+'</b><span class="fp" data-notr>'+esc(d.price)+' <s>'+esc(d.was)+'</s></span></a>').join('');}).catch(()=>{});
 }
 </script>
 </body>

@@ -23,7 +23,11 @@ export default {
   async email(message, env, ctx) { await inboundEmail(message, env); },
   async scheduled(event, env, ctx) {
     // כל יום: התראות מחיר. ביום ראשון: גם הניוזלטר השבועי
-    ctx.waitUntil((async () => { try { await runAlerts(env); } catch {} if (new Date(event.scheduledTime).getUTCDay() === 0) { try { await runNewsletter(env); } catch {} try { await pingIndexNow(env); } catch {} } })());
+    const t = new Date(event.scheduledTime);
+    ctx.waitUntil((async () => {
+      try { await runDeals(env); } catch {}
+      if (t.getUTCHours() === 6) { try { await runAlerts(env); } catch {} if (t.getUTCDay() === 0) { try { await runNewsletter(env); } catch {} try { await pingIndexNow(env); } catch {} } }
+    })());
   },
   async fetch(req, env, ctx) {
     // מעבר לכתובת הראשית (למשל fin-dly.com): פעיל רק כשמוגדר CANONICAL_HOST ב-Cloudflare
@@ -68,7 +72,7 @@ export default {
     if (p === "/suppliers") return suppliersPage(url);
     if (p === "/pro") return proPage(url, req);
     if (p === "/stores") return storesPage(url);
-    if (p === "/deals") return dealsPage(url);
+    if (p === "/deals") return dealsPage(url, env);
     if (p === "/best") return bestIndex(url);
     { const mb = p.match(/^\/([a-z]{2})\/best$/); if (mb && LN[mb[1]]) return bestIndexL(env, url, mb[1]); }
     if (p === "/b2b") return Response.redirect(url.origin + "/d/b2b", 302);
@@ -77,6 +81,7 @@ export default {
     if (p === "/sub/ok") return subPage(url, env, "ok");
     if (p === "/sub/off") return subPage(url, env, "off");
     if (p === "/sub/me") return subPage(url, env, "me");
+    if (p === "/api/deals") return new Response(JSON.stringify(await doJSON(env, "dget", {})), { headers: { "content-type": "application/json", "cache-control": "public, max-age=600" } });
     if (p === "/api/trending") { const top = await doJSON(env, "ctop", { m: new Date().toISOString().slice(0, 7) }); return new Response(JSON.stringify(top.filter(([, n]) => n >= 3).slice(0, 8).map(([d]) => d)), { headers: { "content-type": "application/json", "cache-control": "public, max-age=3600" } }); }
     if (p === "/api/click" && req.method === "POST") return click(req, env);
     if (p === "/api/clicks" && req.method === "GET") return clicks(url, env);
@@ -163,7 +168,7 @@ header{background:#131921;color:#fff;position:sticky;top:0;z-index:5}header sele
 .logo{font-size:26px;font-weight:800;text-decoration:none;color:#fff;display:inline-flex;align-items:center;gap:0}.logo::before{content:"";width:32px;height:32px;flex:none;background:url(/favicon.svg) center/contain no-repeat;margin-inline-end:8px}.logo b{color:#febd69}
 header nav{display:flex;gap:6px;flex:1;overflow-x:auto;white-space:nowrap;scrollbar-width:none}header nav::-webkit-scrollbar{display:none}header nav a{flex:none}header div{flex-wrap:nowrap!important}header nav a{text-decoration:none;opacity:.85;padding:6px 10px;border-radius:8px}header nav a:hover{background:#ffffff1a;opacity:1}
 .hero{position:relative;color:#fff;background:#1d1d1f center/cover no-repeat;min-height:420px;display:flex;align-items:end}
-.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.72))}
+.hero{background-color:#232f3e;background-image:linear-gradient(135deg,#ff4747,#7a1663 55%,#131921)}.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.72))}
 .hero div{position:relative;max-width:1000px;margin:auto;width:100%;padding:48px 20px}.hero h1{font-size:clamp(34px,5.6vw,60px)}.hero p{margin:10px 0 0;opacity:.9}
 .tag{display:inline-block;background:var(--acc);color:#fff;border-radius:6px;padding:2px 10px;font-weight:700;font-size:14px;margin-bottom:12px}
 main{max-width:760px;margin:auto;padding:32px 20px 60px}main h2{font-size:30px;margin:40px 0 12px}
@@ -401,7 +406,7 @@ export class Registry {
       await s.put("l:" + id, { title: b.title, name: b.name, occasion: b.occasion, key, created: Date.now(), items: b.items.map(q => ({ q, t: 0 })) });
       return json({ id, key });
     }
-    if (["tget", "tput", "screate", "sget", "slist", "sact", "ssearch", "madd", "mlist", "pcreate", "pget", "pupdate", "pmark", "cinc", "cget", "ctop", "uadd", "uconf", "uget", "uset", "ulist", "useen", "unl", "ustats", "ycreate", "ysync", "vinc", "vstats", "eadd", "elist", "eget", "edel", "eunread", "oadd", "cfgget", "cfgset", "uall"].includes(op)) return this.more(op, b);
+    if (["tget", "tput", "screate", "sget", "slist", "sact", "ssearch", "madd", "mlist", "pcreate", "pget", "pupdate", "pmark", "cinc", "cget", "ctop", "uadd", "uconf", "uget", "uset", "ulist", "useen", "unl", "ustats", "ycreate", "ysync", "vinc", "vstats", "eadd", "elist", "eget", "edel", "eunread", "oadd", "cfgget", "cfgset", "uall", "dput", "dget"].includes(op)) return this.more(op, b);
     const L = await s.get("l:" + b.id);
     if (!L) return json({ error: "not found" }, 404);
     if (op === "get") return json({ title: L.title, name: L.name, occasion: L.occasion, items: L.items.map(i => ({ q: i.q, t: !!i.t })) });
@@ -475,6 +480,8 @@ export class Registry {
     if (op === "cfgget") return json((await s.get("cfg")) || {});
     if (op === "cfgset") { const c = (await s.get("cfg")) || {}; Object.assign(c, b.cfg); await s.put("cfg", c); return json(c); }
     if (op === "uall") { const out = []; for (const [, u] of await s.list({ prefix: "u:", limit: 5000 })) out.push({ email: u.email, confirmed: !!u.confirmed, news: !!u.news, alerts: (u.alerts || []).map(a => a.n || a.q), created: u.created }); return json(out.sort((a, c) => (c.created || 0) - (a.created || 0))); }
+    if (op === "dput") { const now = Date.now(); const cur = ((await s.get("dl")) || []).filter(d => now - d.at < 36 * 3600e3); const ids = new Set(b.list.map(d => d.id)); const out = [...b.list, ...cur.filter(d => !ids.has(d.id))].slice(0, 60); await s.put("dl", out); return json({ n: out.length }); }
+    if (op === "dget") { const now = Date.now(); return json(((await s.get("dl")) || []).filter(d => now - d.at < 36 * 3600e3)); }
     if (op === "uadd") {
       const ek = "ue:" + b.email; let id = await s.get(ek); let u = id ? await s.get("u:" + id) : null;
       if (!u) { const n = (await s.get("ucount")) || 0; if (n > 50000) return json({ error: "full" }); do { id = rid(10); } while (await s.get("u:" + id)); u = { id, email: b.email, t: rid(24), confirmed: false, news: false, alerts: [], lang: b.lang || "he", created: Date.now() }; await s.put(ek, id); await s.put("ucount", n + 1); }
@@ -1080,6 +1087,37 @@ async function adminCampaign(env, b) {
   return { ok: true, sent, total: subs.length };
 }
 
+// ===== מנוע מבצעים אוטומטי: כל שעה מחפש ב-eBay מוצרים מבוקשים עם הנחה אמיתית (מחיר מקורי מול מחיר עכשיו) =====
+async function runDeals(env) {
+  if (!env.EBAY_CLIENT_ID || !env.EBAY_CLIENT_SECRET) return;
+  const tok = await ebayToken(env);
+  const camp = String(env.EBAY_CAMPID || "").replace(/[^0-9]/g, "");
+  const hour = new Date().getUTCHours();
+  const pool = BEST.map(b => b.q);
+  const qs = Array.from({ length: 8 }, (_, i) => pool[(hour * 8 + i) % pool.length]);
+  const found = [];
+  for (const q of qs) {
+    try {
+      const r = await fetch("https://api.ebay.com/buy/browse/v1/item_summary/search?limit=50&filter=" + encodeURIComponent("conditions:{NEW},buyingOptions:{FIXED_PRICE},deliveryCountry:US") + "&q=" + encodeURIComponent(q), {
+        headers: { authorization: "Bearer " + tok, "X-EBAY-C-MARKETPLACE-ID": "EBAY_US", "X-EBAY-C-ENDUSERCTX": camp ? "affiliateCampaignId=" + camp : "" }, signal: AbortSignal.timeout(8000)
+      });
+      if (!r.ok) continue;
+      const j = await r.json();
+      for (const x of j.itemSummaries || []) {
+        const mp = x.marketingPrice, pct = parseFloat(mp?.discountPercentage);
+        const price = parseFloat(x.price?.value), was = parseFloat(mp?.originalPrice?.value);
+        const fb = parseFloat(x.seller?.feedbackPercentage);
+        if (!(pct >= 25 && pct <= 85 && price > 5 && was > price && (!fb || fb >= 97))) continue;
+        const url = okUrl(x.itemAffiliateWebUrl || x.itemWebUrl); if (!url) continue;
+        found.push({ id: "e" + cut(x.itemId, 60).replace(/[^\w|-]/g, ""), title: cut(x.title, 140), store: "eBay", url, img: okUrl(x.image?.imageUrl || x.thumbnailImages?.[0]?.imageUrl), price: x.price.currency === "USD" ? "$" + price.toFixed(2) : price.toFixed(2) + " " + cut(x.price.currency, 3), was: x.price.currency === "USD" ? "$" + was.toFixed(2) : was.toFixed(2), pct: Math.round(pct), q, at: Date.now() });
+      }
+    } catch {}
+  }
+  found.sort((a, b) => b.pct - a.pct);
+  const seenQ = {}; const pick = found.filter(d => (seenQ[d.q] = (seenQ[d.q] || 0) + 1) <= 2).slice(0, 12);
+  if (pick.length) await doJSON(env, "dput", { list: pick });
+}
+
 // ===== משימות מתוזמנות: התראות מחיר (כל יום) וניוזלטר (כל שבוע) =====
 async function runAlerts(env) {
   if (!mailOn(env) || !env.EBAY_CLIENT_ID) return;
@@ -1121,10 +1159,12 @@ ${A.length ? `<h2 style="font-size:19px;margin:22px 0 8px">מדריכי קניי
 
 // ===== מבצעים (הסוכן השבועי מעדכן את content/deals.json) =====
 const liveDeals = () => DEALS.filter(x => !x.until || x.until >= new Date().toISOString().slice(0, 10));
-function dealsPage(url) {
+async function dealsPage(url, env) {
   const L = liveDeals();
+  let H = []; try { H = await doJSON(env, "dget", {}); } catch {}
+  const hot = H.length ? `<h2>🔥 הנחות חמות עכשיו <small style="font-size:15px;color:var(--mut);font-weight:400">מתעדכן כל שעה</small></h2><div class="hgr">${H.map(d => `<a href="${esc(d.url)}" target="_blank" rel="nofollow sponsored noopener"><span class="pc">-${d.pct}%</span>${d.img ? `<img src="${esc(d.img)}" alt="" loading="lazy">` : ""}<b data-tra="en">${esc(d.title)}</b><span class="pp" data-notr>${esc(d.price)} <s>${esc(d.was)}</s></span><small data-notr>${esc(d.store)}</small></a>`).join("")}</div><style>.hgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}.hgr a{position:relative;display:grid;gap:6px;align-content:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-decoration:none}.hgr img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:10px}.hgr b{font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.hgr .pp{font-weight:800;color:var(--acc)}.hgr s{color:var(--mut);font-weight:400;font-size:13px}.hgr .pc{position:absolute;top:8px;inset-inline-start:8px;background:var(--acc);color:#fff;font-weight:800;font-size:13px;border-radius:99px;padding:2px 9px}.hgr small{color:var(--mut)}</style>` : "";
   const body = `<section class="hero" style="min-height:300px"><div><span class="tag">מתעדכן כל שבוע</span><h1>מבצעים מכל העולם</h1><p>מבצעים אמיתיים שבדקנו, מחנויות בכל המדינות: אלקטרוניקה, בית, אופנה, מזון ועוד. לכל מבצע יש קישור לדף המקורי ותאריך סיום.</p></div></section>
-<main style="max-width:1000px">${L.length ? `<div class="grid" style="padding:0">${L.map(d => `<a href="${esc(d.url)}" target="_blank" rel="nofollow sponsored noopener"><div class="t"><span class="tag">${esc(CN[d.country] || d.country || "")}</span><b>${esc(d.title)}</b><p>${esc(d.store)}${d.until ? " · עד " + esc(d.until) : ""}</p>${d.note ? `<p>${esc(d.note)}</p>` : ""}</div></a>`).join("")}</div>` : `<p class="lead">המבצעים של השבוע בדרך. הסוכן של Findly בודק מבצעים אמיתיים ומעדכן כאן.</p>`}
+<main style="max-width:1000px">${hot}${L.length ? `<div class="grid" style="padding:0">${L.map(d => `<a href="${esc(d.url)}" target="_blank" rel="nofollow sponsored noopener"><div class="t"><span class="tag">${esc(CN[d.country] || d.country || "")}</span><b>${esc(d.title)}</b><p>${esc(d.store)}${d.until ? " · עד " + esc(d.until) : ""}</p>${d.note ? `<p>${esc(d.note)}</p>` : ""}</div></a>`).join("")}</div>` : `<p class="lead">המבצעים של השבוע בדרך. הסוכן של Findly בודק מבצעים אמיתיים ומעדכן כאן.</p>`}
 <p style="color:var(--mut);font-size:14px;margin-top:24px">תנאי המבצע, המחיר והמלאי נקבעים בחנות. בדקו לפני קנייה.</p></main>`;
   return html(shell("מבצעים מכל העולם", "מבצעים אמיתיים מחנויות בכל העולם, מתעדכן כל שבוע.", url.origin + "/deals", body));
 }
@@ -1157,7 +1197,8 @@ const FOOTER = `<footer class="ft"><form class="nlf" data-news novalidate><b>ה�
 
 // ===== דפי "הכי טובים" לגוגל: דף לכל מוצר מבוקש, עם מדריך בחירה והשוואת חנויות =====
 const YR = () => Math.max(2026, new Date().getFullYear());
-const BEST_TAGS = { baby: ["תינוקות", "בריאות"], home: ["בית", "רהיטים", "עיצוב"], sport: ["ספורט", "טיולים"], tools: ["כלי עבודה", "שיפוץ"] };
+const BCATS = { baby: "תינוקות", home: "עיצוב הבית", sport: "ספורט", tools: "כלי עבודה ושיפוץ", electronics: "אלקטרוניקה", phones: "טלפונים", computers: "מחשבים", gaming: "גיימינג", appliances: "מוצרי חשמל", kitchen: "מטבח", beauty: "טיפוח ויופי", health: "בריאות", toys: "צעצועים", pets: "חיות מחמד", garden: "גינה", office: "משרד", travel: "טיולים ונסיעות", car: "רכב" };
+const BEST_TAGS = { electronics: ["אלקטרוניקה"], phones: ["אלקטרוניקה"], computers: ["מחשבים", "אלקטרוניקה"], gaming: ["אלקטרוניקה", "מחשבים"], appliances: ["מוצרי חשמל"], kitchen: ["בית", "מוצרי חשמל"], beauty: ["טיפוח"], health: ["בריאות"], toys: ["מתנות"], pets: ["חיות מחמד"], garden: ["גינה"], office: ["מחשבים"], travel: ["טיולים"], car: ["רכב"], baby: ["תינוקות", "בריאות"], home: ["בית", "רהיטים", "עיצוב"], sport: ["ספורט", "טיולים"], tools: ["כלי עבודה", "שיפוץ"] };
 function bestLinks(env, q, cat) {
   const E = encodeURIComponent;
   const camp = String(env.EBAY_CAMPID || "").replace(/[^0-9]/g, "");
@@ -1219,7 +1260,7 @@ async function bestPage(env, url, slug) {
   const title = `${b.n} הכי טוב ${YR()}: מה לבדוק ואיפה הכי זול`;
   const faq = [...(ai?.faq || []), { q: `איפה הכי זול לקנות ${b.n}?`, a: `המחירים משתנים כל יום ובין מדינות. בטבלה למעלה אפשר לבדוק בלחיצה את המחיר העדכני בכל חנות, כולל משלוח, ולבחור את הזול ביותר.` }];
   const img = IMAGES[b.c] || IMAGES.home || {};
-  const body = `<section class="hero" style="background-image:url('${esc(img.src || "")}')"><div><span class="tag">${esc(CATS[b.c] || "")}</span><h1>${esc(title)}</h1><p>${esc(b.d)}</p></div></section>
+  const body = `<section class="hero" ${img.src ? `style="background-image:url('${esc(img.src)}')"` : ""}><div><span class="tag">${esc(BCATS[b.c] || "")}</span><h1>${esc(title)}</h1><p>${esc(b.d)}</p></div></section>
 <main>
 ${ai?.who ? `<p class="lead">${esc(ai.who)}</p>` : ""}
 <h2>השוואת מחירים בכל החנויות</h2>
@@ -1230,7 +1271,7 @@ ${ai?.who ? `<p class="lead">${esc(ai.who)}</p>` : ""}
 ${ai?.mistakes?.length ? `<h2>טעויות נפוצות</h2><ul class="l">${ai.mistakes.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
 <h2>שאלות ותשובות</h2>
 <div class="fq">${faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}</div>
-${rel.length ? `<h2>עוד השוואות ב${esc(CATS[b.c] || "")}</h2><div class="sub">${rel.map(x => `<a href="/best/${x.slug}">${esc(x.n)}</a>`).join("")}</div>` : ""}
+${rel.length ? `<h2>עוד השוואות ב${esc(BCATS[b.c] || "")}</h2><div class="sub">${rel.map(x => `<a href="/best/${x.slug}">${esc(x.n)}</a>`).join("")}</div>` : ""}
 <div class="cta"><b style="font-size:20px">מחפשים משהו אחר?</b><br>כתבו מה אתם צריכים, ו-Findly ישווה בשבילכם בכל החנויות. <a href="/">לחיפוש</a></div>
 </main>
 <style>.bt{display:grid;gap:8px}.bt a{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid #8883;border-radius:14px;padding:10px 14px;text-decoration:none}.bt a:hover{border-color:var(--acc)}.bn{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}.bx b{display:block;font-size:18px;line-height:1.3}.bx small{color:var(--mut);font-size:14px}.bg{background:#febd69;color:#111;font-weight:700;border-radius:99px;padding:7px 16px;font-size:15px;white-space:nowrap}.bnote{font-size:15px;color:var(--mut)}.bnote a{color:var(--acc);font-weight:700}.fq{display:grid;gap:8px}.fq details{background:var(--card);border-radius:14px;padding:12px 16px}.fq summary{font-weight:700;cursor:pointer}.fq p{margin:8px 0 0;color:var(--mut)}.sub{display:flex;flex-wrap:wrap;gap:10px}.sub a{background:var(--card);border-radius:99px;padding:8px 16px;text-decoration:none;font-size:16px}.sub a:hover{background:var(--acc);color:#fff}</style>`;
@@ -1245,7 +1286,7 @@ const TQ = q => String(q).replace(/\b\w/g, c => c.toUpperCase());
 const EN_KIND = { "חנות בינלאומית": "Ships worldwide", "חדש ויד שנייה": "New & used", "ישר מהיצרן": "Direct from makers", "ארצות הברית": "US retailer", "עבודת יד ומתנות": "Handmade & gifts" };
 const CAT_EN = { baby: "Baby", home: "Home", sport: "Sports & Fitness", tools: "Tools & DIY" };
 const BEST_LANGS = Object.keys(LN);
-const BL_EN = { cmp: "Compare prices at every store", chk: "Check price", note: "Final price, shipping and availability are set by each store.", smart: "Smart compare →", what: "What to check before you buy", mist: "Common mistakes", faq: "FAQ", more: "More comparisons", other: "Looking for something else?", otherT: "Type what you need and Findly compares it across every store.", search: "Search", cheapQ: "Where is the cheapest place to buy it?", cheapA: "Prices change daily and differ by store. Use the table above to check today's price at each store, including shipping, and pick the lowest.", idxT: "The most wanted products: comparisons", idxD: "For each product: what to check before you buy, common mistakes, and prices at every store.", ww: "Ships worldwide", nu: "New & used", dm: "Direct from makers", us: "US retailer", hg: "Handmade & gifts", Baby: "Baby", Home: "Home", Sports: "Sports & Fitness", Tools: "Tools & DIY", best: "Best", dflt: "Compare prices across Amazon, eBay, Walmart and more, and learn what to check before you buy." };
+const BL_EN = { cmp: "Compare prices at every store", chk: "Check price", note: "Final price, shipping and availability are set by each store.", smart: "Smart compare →", what: "What to check before you buy", mist: "Common mistakes", faq: "FAQ", more: "More comparisons", other: "Looking for something else?", otherT: "Type what you need and Findly compares it across every store.", search: "Search", cheapQ: "Where is the cheapest place to buy it?", cheapA: "Prices change daily and differ by store. Use the table above to check today's price at each store, including shipping, and pick the lowest.", idxT: "The most wanted products: comparisons", idxD: "For each product: what to check before you buy, common mistakes, and prices at every store.", ww: "Ships worldwide", nu: "New & used", dm: "Direct from makers", us: "US retailer", hg: "Handmade & gifts", Baby: "Baby", Home: "Home", Sports: "Sports & Fitness", Tools: "Tools & DIY", Electronics: "Electronics", Phones: "Phones", Computers: "Computers", Gaming: "Gaming", Appliances: "Home Appliances", Kitchen: "Kitchen", Beauty: "Beauty & Care", Health: "Health", Toys: "Toys", Pets: "Pets", Garden: "Garden", Office: "Office", Travel: "Travel", Car: "Car", best: "Best", dflt: "Compare prices across Amazon, eBay, Walmart and more, and learn what to check before you buy." };
 async function bestLabels(env, lang) {
   if (lang === "en") return BL_EN;
   let m = {}; try { m = await translateStrings(env, lang, Object.values(BL_EN)); } catch {}
@@ -1258,14 +1299,14 @@ async function bestPageL(env, url, slug, lang) {
   const [ai, L] = await Promise.all([bestAI(env, b, lang), bestLabels(env, lang)]);
   const name = ai?.name || TQ(b.q);
   const KIND = { "חנות בינלאומית": L.ww, "חדש ויד שנייה": L.nu, "ישר מהיצרן": L.dm, "ארצות הברית": L.us, "עבודת יד ומתנות": L.hg };
-  const CAT = { baby: L.Baby, home: L.Home, sport: L.Sports, tools: L.Tools };
+  const CAT = { baby: L.Baby, home: L.Home, sport: L.Sports, tools: L.Tools, electronics: L.Electronics, phones: L.Phones, computers: L.Computers, gaming: L.Gaming, appliances: L.Appliances, kitchen: L.Kitchen, beauty: L.Beauty, health: L.Health, toys: L.Toys, pets: L.Pets, garden: L.Garden, office: L.Office, travel: L.Travel, car: L.Car };
   const links = bestLinks(env, b.q, b.c);
   const rel = BEST.filter(x => x.c === b.c && x.slug !== b.slug).slice(0, 8);
   const title = ai?.title || `${L.best} ${name} ${YR()}`;
   const faq = [...(ai?.faq || []), { q: L.cheapQ, a: L.cheapA }];
-  const img = IMAGES[b.c] || IMAGES.home || {};
+  const img = IMAGES[b.c] || {};
   const D = lang === "ar" ? "rtl" : "ltr";
-  const body = `<section class="hero" dir="${D}" style="background-image:url('${esc(img.src || "")}')"><div data-notr><span class="tag">${esc(CAT[b.c] || "")}</span><h1>${esc(title)}</h1><p>${esc(ai?.who || L.dflt)}</p></div></section>
+  const body = `<section class="hero" dir="${D}" ${img.src ? `style="background-image:url('${esc(img.src)}')"` : ""}><div data-notr><span class="tag">${esc(CAT[b.c] || "")}</span><h1>${esc(title)}</h1><p>${esc(ai?.who || L.dflt)}</p></div></section>
 <main dir="${D}" data-notr>
 <h2>${esc(L.cmp)}</h2>
 <div class="bt">${links.map(([n, u, k], i) => `<a href="${esc(u)}" target="_blank" rel="nofollow sponsored noopener"><span class="bn">${i + 1}</span><span class="bx"><b>${esc(n)}</b><small>${esc(KIND[k] || k)}</small></span><span class="bg">${esc(L.chk)}</span></a>`).join("")}</div>
@@ -1287,16 +1328,16 @@ ${rel.length ? `<h2>${esc(L.more)}</h2><div class="sub">${rel.map(x => `<a href=
 async function bestIndexL(env, url, lang) {
   const L = await bestLabels(env, lang);
   let names = {}; if (lang !== "en") { try { names = await translateStrings(env, lang, BEST.map(x => TQ(x.q))); } catch {} }
-  const CAT = { baby: L.Baby, home: L.Home, sport: L.Sports, tools: L.Tools };
+  const CAT = { baby: L.Baby, home: L.Home, sport: L.Sports, tools: L.Tools, electronics: L.Electronics, phones: L.Phones, computers: L.Computers, gaming: L.Gaming, appliances: L.Appliances, kitchen: L.Kitchen, beauty: L.Beauty, health: L.Health, toys: L.Toys, pets: L.Pets, garden: L.Garden, office: L.Office, travel: L.Travel, car: L.Car };
   const D = lang === "ar" ? "rtl" : "ltr";
   const body = `<section class="dh" dir="${D}" style="background:var(--card);padding:56px 20px 40px;text-align:center"><div style="max-width:760px;margin:auto" data-notr><h1 style="font-size:clamp(32px,5vw,52px)">${esc(L.idxT)} ${YR()}</h1><p style="color:var(--mut)">${esc(L.idxD)}</p></div></section>
-<main dir="${D}" data-notr style="max-width:1100px">${Object.entries(CAT).map(([k, v]) => `<h2>${esc(v)}</h2><div class="sub">${BEST.filter(x => x.c === k).map(x => `<a href="/${lang}/best/${x.slug}">${esc(names[TQ(x.q)] || TQ(x.q))}</a>`).join("")}</div>`).join("")}</main>
+<main dir="${D}" data-notr style="max-width:1100px">${Object.entries(CAT).filter(([k]) => BEST.some(x => x.c === k)).map(([k, v]) => `<h2>${esc(v)}</h2><div class="sub">${BEST.filter(x => x.c === k).map(x => `<a href="/${lang}/best/${x.slug}">${esc(names[TQ(x.q)] || TQ(x.q))}</a>`).join("")}</div>`).join("")}</main>
 <style>.sub{display:flex;flex-wrap:wrap;gap:10px}.sub a{background:var(--card);border-radius:99px;padding:10px 18px;text-decoration:none;font-size:16px}.sub a:hover{background:var(--acc);color:#fff}</style>`;
   return html(shell(`${L.idxT} ${YR()}`, L.idxD, url.origin + "/" + lang + "/best", body, bestAlt(url.origin, "/best"), lang));
 }
 function bestIndex(url) {
   const body = `<section class="dh" style="background:var(--card);padding:56px 20px 40px;text-align:center"><div style="max-width:760px;margin:auto"><h1 style="font-size:clamp(32px,5vw,52px)">המוצרים הכי מבוקשים: השוואות ${YR()}</h1><p style="color:var(--mut)">לכל מוצר: מה לבדוק לפני שקונים, טעויות נפוצות, והשוואת מחירים בכל החנויות.</p></div></section>
-<main style="max-width:1100px">${Object.entries(CATS).map(([k, v]) => `<h2>${esc(v)}</h2><div class="sub">${BEST.filter(x => x.c === k).map(x => `<a href="/best/${x.slug}">${esc(x.n)}</a>`).join("")}</div>`).join("")}</main>
+<main style="max-width:1100px">${Object.entries(BCATS).filter(([k]) => BEST.some(x => x.c === k)).map(([k, v]) => `<h2>${esc(v)}</h2><div class="sub">${BEST.filter(x => x.c === k).map(x => `<a href="/best/${x.slug}">${esc(x.n)}</a>`).join("")}</div>`).join("")}</main>
 <style>.sub{display:flex;flex-wrap:wrap;gap:10px}.sub a{background:var(--card);border-radius:99px;padding:10px 18px;text-decoration:none;font-size:16px}.sub a:hover{background:var(--acc);color:#fff}</style>`;
   return html(shell(`השוואות מוצרים ${YR()}`, "השוואות מחירים ומדריכי בחירה למוצרים הכי מבוקשים: תינוקות, בית, ספורט וכלי עבודה.", url.origin + "/best", body));
 }
