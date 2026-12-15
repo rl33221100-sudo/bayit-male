@@ -49,7 +49,7 @@ export default {
     const url = new URL(req.url);
     const p = url.pathname.replace(/\/+$/, "") || "/";
     // ספירת כניסות לעמודים (רק מספרים, בלי מידע אישי, בלי בוטים)
-    if (ctx && req.method === "GET" && !p.startsWith("/api/") && !/\.[a-z0-9]{2,5}$/i.test(p) && !/bot|crawl|spider|slurp|preview|monitor|curl|wget|python|headless|lighthouse|facebookexternalhit|whatsapp/i.test(req.headers.get("user-agent") || "")) {
+    if (ctx && req.method === "GET" && !url.searchParams.has("w") && (req.headers.get("sec-fetch-dest") || "document") === "document" && !p.startsWith("/api/") && !p.startsWith("/admin") && !/\.[a-z0-9]{2,5}$/i.test(p) && !/bot|crawl|spider|slurp|preview|monitor|curl|wget|python|headless|lighthouse|facebookexternalhit|whatsapp/i.test(req.headers.get("user-agent") || "")) {
       const pk = p === "/" ? "/" : "/" + p.split("/").filter(Boolean).slice(0, 2).join("/").slice(0, 60);
       ctx.waitUntil(doJSON(env, "vinc", { d: new Date().toISOString().slice(0, 10), p: pk, q: url.searchParams.has("q") ? 1 : 0 }).catch(() => {}));
     }
@@ -448,6 +448,12 @@ export class Registry {
     if (op === "pupdate") { const P = await s.get("p:" + b.id); if (!P) return json({ error: "not found" }, 404); if (P.key !== b.key) return json({ error: "denied" }, 403); const old = new Map(P.items.map(i => [i.n + "|" + i.r, i.b])); b.proj.items.forEach(i => { if (old.get(i.n + "|" + i.r)) i.b = true; }); await s.put("p:" + b.id, { ...P, ...b.proj, key: P.key, updated: Date.now() }); return json({ ok: true }); }
     if (op === "pmark") { const P = await s.get("p:" + b.id); if (!P) return json({ error: "not found" }, 404); const it = P.items[b.i]; if (!it) return json({ error: "no item" }, 404); it.b = !!b.b; await s.put("p:" + b.id, P); return json({ ok: true }); }
     if (op === "vinc") {
+      if (!(await s.get("fix1"))) { // ניקוי חד-פעמי: ביקורים של בדיקות אוטומטיות שנספרו בטעות
+        await s.delete(["v:2026-12-14", "v:2026-12-15"]);
+        const bad = []; for (const [k] of await s.list({ prefix: "vp:2026-12:", limit: 5000 })) if (/\/best|^vp:2026-12:\/(robots|admin)/.test(k)) bad.push(k);
+        for (let i = 0; i < bad.length; i += 128) await s.delete(bad.slice(i, i + 128));
+        await s.put("fix1", 1);
+      }
       const k = "v:" + b.d, v = (await s.get(k)) || { v: 0, f: 0, q: 0 };
       if (b.f) v.f++; else { v.v++; if (b.q) v.q++; }
       await s.put(k, v);
