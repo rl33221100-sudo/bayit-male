@@ -102,6 +102,16 @@ nav a:hover,nav a.on{background:var(--acc);opacity:1}
 .stats div{display:grid}.stats b{font-size:clamp(28px,4vw,40px);font-weight:900;color:var(--hi);line-height:1}.stats span{font-size:14px;opacity:.85}
 </style>
 <span id="stN" hidden></span>
+<section class="sh" id="sh"><div class="shw">
+<h1>כל החנויות. מחיר אחד, הכי טוב.</h1>
+<p>כותבים מה מחפשים, ו-Findly משווה בשבילכם ב-<b id="shN">110</b> חנויות ב-22 מדינות.</p>
+<form class="shf" id="shf" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="shq" type="search" placeholder="אייפון 16, עגלת תינוק, מקדחה..." aria-label="מה מחפשים?" autocomplete="off" enterkeyhint="search"><button>השוואה</button></form>
+<div class="shc" id="shc"></div>
+<div class="sht"><span>✓ חינם</span><span>✓ בלי הרשמה</span><span>✓ משלמים ישירות בחנות</span><span>✓ 17 שפות</span></div>
+</div>
+<div class="acg" id="acg"></div>
+<div class="trn" id="trn" hidden></div>
+</section>
 <section class="hero" id="hero"><div class="w mkh">
 <div class="car" id="car" aria-roledescription="carousel">
 <div class="sl" id="slides">
@@ -656,6 +666,32 @@ section.sec:has(> .w > .tl){display:none}
 @media(max-width:760px){.cmpT .ch,.cmpT .crw{grid-template-columns:88px repeat(var(--n),minmax(150px,1fr))}}
 </style>
 <style>.fz{display:inline-block;animation:fzz 1.4s infinite}@keyframes fzz{50%{transform:scale(1.25)}}.fl{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(210px,1fr);gap:12px;overflow-x:auto;padding-bottom:6px}.fd{display:grid;gap:6px;align-content:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-decoration:none;color:var(--ink)}.fd:hover{border-color:var(--acc)}.fd img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:10px}.fd b{font-size:15px;line-height:1.35}.fp{font-weight:900;font-size:18px;color:var(--acc)}.fp s{color:var(--mut);font-weight:400;font-size:13px}.cd{background:#131921;color:#febd69;font-weight:800;border-radius:8px;padding:5px 8px;font-size:13px;text-align:center;font-variant-numeric:tabular-nums}</style>
+<style>
+/* ===== דף הבית: חיפוש נקי (גוגל) + קטגוריות כמו אפליקציה + שורות עשירות (אמזון) ===== */
+.sh{background:radial-gradient(90% 120% at 50% -10%,#fff1ea 0%,#f4f6ff 45%,var(--bg) 80%);padding:42px 16px 18px;text-align:center}
+:root[data-theme=dark] .sh{background:radial-gradient(90% 120% at 50% -10%,#2a1d24 0%,#161b26 50%,var(--bg) 85%)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .sh{background:radial-gradient(90% 120% at 50% -10%,#2a1d24 0%,#161b26 50%,var(--bg) 85%)}}
+.shw{max-width:760px;margin:0 auto}
+.sh h1{font-size:clamp(30px,5.2vw,54px);line-height:1.1;margin:0 0 10px;letter-spacing:-.5px}
+.sh p{color:var(--mut);font-size:clamp(15px,2vw,18px);margin:0 0 22px}
+.shf{display:flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 6px 6px 6px;box-shadow:0 12px 40px rgba(20,30,60,.12);transition:border-color .15s,box-shadow .15s}
+.shf:focus-within{border-color:var(--acc);box-shadow:0 14px 44px rgba(255,71,71,.18)}
+.shf svg{width:22px;height:22px;margin-inline-start:12px;color:var(--mut);flex:none}
+.shf input{flex:1;min-width:0;border:0;background:none;outline:0;font:inherit;font-size:clamp(16px,2.2vw,20px);padding:12px 6px;color:var(--ink)}
+.shf button{border:0;background:var(--acc);color:#fff;font:inherit;font-weight:800;font-size:17px;border-radius:999px;padding:13px 26px;cursor:pointer}
+.shc{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 10px}.shc button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer}.shc button:hover{border-color:var(--acc);color:var(--acc)}
+.sht{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;color:var(--mut);font-size:13px;font-weight:600}
+.acg{max-width:1200px;margin:26px auto 0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px}
+.acg a{display:grid;gap:8px;justify-items:center;text-decoration:none;color:var(--ink);font-weight:700;font-size:14px}
+.acg .ai{width:100%;aspect-ratio:1;border-radius:24px;display:grid;place-items:center;color:#fff;box-shadow:0 10px 24px rgba(0,0,0,.12);transition:transform .15s}
+.acg a:hover .ai{transform:translateY(-3px) scale(1.03)}.acg .ai svg{width:44%;height:44%}
+.trn{max-width:1200px;margin:18px auto 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-size:14px}.trn b{color:var(--mut)}.trn a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:5px 12px;text-decoration:none}
+@media(max-width:860px){.acg{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.acg a{font-size:12.5px}.acg .ai{border-radius:20px}.sh{padding-top:26px}.shf button{padding:12px 16px;font-size:15px}}
+body.res .sh{display:none!important}
+@media(max-width:760px){body:not(.res) #srchForm{display:none}}
+#exi{position:fixed;inset:0;z-index:84;display:none;place-items:center}#exi.on{display:grid}#exi .bk{position:absolute;inset:0;background:rgba(0,0,0,.45)}#exi .bx{position:relative;background:var(--bg);color:var(--ink);border-radius:22px;width:min(420px,92vw);padding:26px;text-align:center;display:grid;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.35)}#exi h3{margin:0;font-size:22px}#exi .bx>button{justify-self:center}
+</style>
+<div id="exi" role="dialog" aria-modal="true" aria-labelledby="exiT"><div class="bk"></div><div class="bx"><h3 id="exiT">רגע לפני שהולכים 🔔</h3><p id="exiP" style="margin:0;color:var(--mut)"></p><button type="button" class="buyb" id="exiY">כן, תודיעו לי כשהמחיר יורד</button><button type="button" class="mex" id="exiN">לא תודה</button></div></div>
 <script>
 {
 /* ===== הגדרות בעל האתר (ב-Cloudflare הן מוזרקות אוטומטית) ===== */
@@ -667,7 +703,7 @@ const CFG={
   aliKey:/*ALIKEY*/''
 };
 const GEO=/*GEO*/'';
-const MKT=[['IL','ישראל (משלוח מאמזון ארה״ב)','com'],['US','ארצות הברית','com'],['GB','בריטניה','co.uk'],['CA','קנדה','ca'],['AU','אוסטרליה','com.au'],['DE','גרמניה','de'],['FR','צרפת','fr'],['IT','איטליה','it'],['ES','ספרד','es'],['NL','הולנד','nl'],['BE','בלגיה','com.be'],['SE','שוודיה','se'],['PL','פולין','pl'],['TR','טורקיה','com.tr'],['AE','איחוד האמירויות','ae'],['SA','ערב הסעודית','sa'],['EG','מצרים','eg'],['IN','הודו','in'],['JP','יפן','co.jp'],['SG','סינגפור','sg'],['BR','ברזיל','com.br'],['MX','מקסיקו','com.mx']];
+const MKT=[['US','ארצות הברית','com'],['IL','ישראל (משלוח מאמזון ארה״ב)','com'],['GB','בריטניה','co.uk'],['CA','קנדה','ca'],['AU','אוסטרליה','com.au'],['DE','גרמניה','de'],['FR','צרפת','fr'],['IT','איטליה','it'],['ES','ספרד','es'],['NL','הולנד','nl'],['BE','בלגיה','com.be'],['SE','שוודיה','se'],['PL','פולין','pl'],['TR','טורקיה','com.tr'],['AE','איחוד האמירויות','ae'],['SA','ערב הסעודית','sa'],['EG','מצרים','eg'],['IN','הודו','in'],['JP','יפן','co.jp'],['SG','סינגפור','sg'],['BR','ברזיל','com.br'],['MX','מקסיקו','com.mx']];
 const GEOMAP={AT:'DE',CH:'DE',NZ:'AU',IE:'GB'};
 const IMG=/*IMG*/{};
 const ART=/*ART*/[];
@@ -1315,6 +1351,19 @@ $('#fRes').addEventListener('change',e=>{const s=e.target.closest('.cadd');if(!s
 $('#fRes').addEventListener('click',e=>{const b=e.target.closest('[data-cx]');if(!b)return;const c=b.dataset.cx.slice(1);setCX(CX.filter(x=>x!==c));});
 
 $('#fRes').addEventListener('click',e=>{const b=e.target.closest('.zmore');if(b){b.parentElement.classList.add('open');b.remove();return;}const a=e.target.closest('a.cgo');if(a){e.preventDefault();document.querySelector(a.getAttribute('href'))?.scrollIntoView({behavior:'smooth',block:'start'});}});
+
+/* ===== דף הבית החדש ===== */
+{const AC=[['אלקטרוניקה','#6a5cff','#3fa3ff'],['טלפונים','#ff4d6d','#ff9a5a'],['מוצרי חשמל','#00a884','#6ad0a8'],['אופנה','#ff5fa2','#ffb17a'],['תינוקות','#4aa8ff','#8be0ff'],['בית ועיצוב','#ff8a3d','#ffc86b'],['ספורט','#17b26a','#9be15d'],['כלי עבודה','#5b6b84','#9aa9c2']];
+ $('#acg').innerHTML=AC.map(([n,a,b])=>{const sl=slugOf(n);return '<a href="'+(sl?'/d/'+sl:'/?q='+encodeURIComponent(n))+'"><span class="ai" style="background:linear-gradient(135deg,'+a+','+b+')">'+SV(DI[n]||DI['בית ועיצוב'])+'</span>'+esc(n)+'</a>';}).join('');
+ $('#shN').textContent=STORES.length||110;
+ $('#shc').innerHTML=POP.slice(0,6).map(x=>'<button type="button">'+esc(x)+'</button>').join('');
+ $('#shc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#q').value=b.textContent;go(b.textContent);});
+ $('#shf').addEventListener('submit',e=>{e.preventDefault();const v=$('#shq').value.trim();if(!v)return;$('#q').value=v;go(v);});
+ if(AI_ON)fetch('/api/trending').then(r=>r.json()).then(j=>{if(Array.isArray(j)&&j.length>=3){$('#trn').hidden=false;$('#trn').innerHTML='<b>החנויות הפופולריות החודש ב-Findly:</b>'+j.slice(0,8).map(d=>'<a href="https://'+esc(d)+'" target="_blank" rel="nofollow sponsored noopener" data-notr>'+esc(d)+'</a>').join('');}}).catch(()=>{});}
+/* ===== לפני שיוצאים: הצעה להתראת מחיר (פעם אחת, רק בתוצאות, רק במחשב) ===== */
+{let shown=false;try{shown=sessionStorage.getItem('fl-exi')==='1';}catch(_){}
+ document.addEventListener('mouseout',e=>{if(shown||e.relatedTarget||e.clientY>8||!document.body.classList.contains('res')||!LASTF||!(LASTF[1].items||[]).length)return;if(document.querySelector('#alm.on,#qv.on,#cartP.on'))return;shown=true;try{sessionStorage.setItem('fl-exi','1');}catch(_){}const it=LASTF[1].items[0];$('#exiP').textContent='רוצים שנשלח לכם מייל כשהמחיר של "'+it.name+'" יורד? בחינם, בלי הרשמה.';$('#exi').classList.add('on');$('#exiY').onclick=()=>{$('#exi').classList.remove('on');openAlert(it.name,it.query||LASTF[0]);};});
+ $('#exi').addEventListener('click',e=>{if(e.target.id==='exiN'||e.target.classList.contains('bk'))$('#exi').classList.remove('on');});}
 }
 </script>
 </body>

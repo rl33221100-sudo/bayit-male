@@ -76,6 +76,7 @@ export default {
     if (p === "/sub/ok") return subPage(url, env, "ok");
     if (p === "/sub/off") return subPage(url, env, "off");
     if (p === "/sub/me") return subPage(url, env, "me");
+    if (p === "/api/trending") { const top = await doJSON(env, "ctop", { m: new Date().toISOString().slice(0, 7) }); return new Response(JSON.stringify(top.filter(([, n]) => n >= 3).slice(0, 8).map(([d]) => d)), { headers: { "content-type": "application/json", "cache-control": "public, max-age=3600" } }); }
     if (p === "/api/click" && req.method === "POST") return click(req, env);
     if (p === "/api/clicks" && req.method === "GET") return clicks(url, env);
     if (p === "/api/pro/ai" && req.method === "POST") return proAI(req, env);
@@ -639,7 +640,7 @@ ${c.approved ? "" : `<div style="background:#ffd166;color:#1d0f22;text-align:cen
   return html(shell(c.store, cut(c.intro || c.desc, 160), url.origin + "/c/" + id, body, c.approved ? "" : '<meta name="robots" content="noindex">'));
 }
 function suppliersPage(url) {
-  const opts = [["IL","ישראל"],["US","ארה״ב"],["GB","בריטניה"],["CA","קנדה"],["AU","אוסטרליה"],["DE","גרמניה"],["FR","צרפת"],["IT","איטליה"],["ES","ספרד"],["NL","הולנד"],["IN","הודו"],["AE","איחוד האמירויות"],["JP","יפן"],["CN","סין"],["BR","ברזיל"],["MX","מקסיקו"],["OT","אחר"]].map(([v, n]) => `<option value="${v}">${n}</option>`).join("");
+  const opts = [["US","ארה״ב"],["IL","ישראל"],["GB","בריטניה"],["CA","קנדה"],["AU","אוסטרליה"],["DE","גרמניה"],["FR","צרפת"],["IT","איטליה"],["ES","ספרד"],["NL","הולנד"],["IN","הודו"],["AE","איחוד האמירויות"],["JP","יפן"],["CN","סין"],["BR","ברזיל"],["MX","מקסיקו"],["OT","אחר"]].map(([v, n]) => `<option value="${v}">${n}</option>`).join("");
   const body = `<section class="hero"><div><span class="tag">חינם</span><h1>יש לך חנות? קבל קטלוג אוטומטי, בכל השפות</h1><p>מעלים את המוצרים פעם אחת. Findly בונה לכם עמוד קטלוג יפה, מתרגם אותו לכל שפה, ומכניס את המוצרים לחיפוש ולהשוואת המחירים של Findly. הקונים עוברים ישר לחנות שלכם.</p></div></section>
 <main style="max-width:860px">
 <div class="cta" style="margin-top:0"><b style="font-size:22px">כמה לקוחות Findly שלח לחנות שלכם?</b><form id="rf" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><input id="rd" placeholder="כתובת האתר, למשל myshop.com" aria-label="כתובת האתר" data-notr style="flex:1;min-width:200px;font:inherit;padding:12px;border-radius:12px;border:1px solid #8885"><button style="background:var(--acc);color:#fff;border:0;border-radius:99px;padding:12px 18px;font-weight:700;cursor:pointer">בדיקה</button></form><div id="ro" aria-live="polite" style="margin-top:10px"></div></div>
