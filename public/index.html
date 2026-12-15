@@ -1354,8 +1354,8 @@ $('#fRes').addEventListener('click',e=>{const b=e.target.closest('[data-cx]');if
 $('#fRes').addEventListener('click',e=>{const b=e.target.closest('.zmore');if(b){b.parentElement.classList.add('open');b.remove();return;}const a=e.target.closest('a.cgo');if(a){e.preventDefault();document.querySelector(a.getAttribute('href'))?.scrollIntoView({behavior:'smooth',block:'start'});}});
 
 /* ===== דף הבית החדש ===== */
-{const AC=[['אלקטרוניקה','#6a5cff','#3fa3ff'],['טלפונים','#ff4d6d','#ff9a5a'],['מוצרי חשמל','#00a884','#6ad0a8'],['אופנה','#ff5fa2','#ffb17a'],['תינוקות','#4aa8ff','#8be0ff'],['בית ועיצוב','#ff8a3d','#ffc86b'],['ספורט','#17b26a','#9be15d'],['כלי עבודה','#5b6b84','#9aa9c2']];
- $('#acg').innerHTML=AC.map(([n,a,b])=>{const sl=slugOf(n);return '<a href="'+(sl?'/d/'+sl:'/?q='+encodeURIComponent(n))+'"><span class="ai" style="background:linear-gradient(135deg,'+a+','+b+')">'+SV(DI[n]||DI['בית ועיצוב'])+'</span>'+esc(n)+'</a>';}).join('');
+{const AC=CATEG.length?CATEG:[{slug:'electronics',n:'אלקטרוניקה'}];
+ $('#acg').innerHTML=AC.map(c=>'<a href="/d/'+c.slug+'"'+(c.slug==='b2b'?' class="b2"':'')+'><span class="ai">'+SV(c.icon||DI[c.n]||DI['בית ועיצוב'])+'</span><span class="an">'+esc(c.n)+'</span></a>').join('');
  $('#shN').textContent=STORES.length||110;
  $('#shc').innerHTML=POP.slice(0,6).map(x=>'<button type="button">'+esc(x)+'</button>').join('');
  $('#shc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#q').value=b.textContent;go(b.textContent);});
@@ -1370,5 +1370,37 @@ $('#fRes').addEventListener('click',e=>{const b=e.target.closest('.zmore');if(b)
 if(AI_ON)fetch('/api/deals').then(r=>r.json()).then(L=>{if(!Array.isArray(L)||!L.length)return;$('#hotS').hidden=false;$('#hotL').innerHTML=L.slice(0,12).map(d=>'<a class="fd" href="'+esc(safeUrl(d.url))+'" target="_blank" rel="nofollow sponsored noopener" style="position:relative">'+(safeUrl(d.img)?'<img src="'+esc(d.img)+'" alt="" loading="lazy">':'')+'<span class="kk" data-notr>'+esc(d.store)+' · -'+d.pct+'%</span><b data-tra="en">'+esc(d.title)+'</b><span class="fp" data-notr>'+esc(d.price)+' <s>'+esc(d.was)+'</s></span></a>').join('');}).catch(()=>{});
 }
 </script>
+<style id="y2a">
+/* ===== עיצוב בהשראת יד2 ואמזון ===== */
+:root{--acc:#ff7100;--hi:#ffd814;--bg:light-dark(#fff,#0f1111);--pg:light-dark(#eaeded,#0b0c0c);--card:light-dark(#fff,#1a1d1f);--line:light-dark(#d5d9d9,#2f3336);--ink:light-dark(#0f1111,#f2f2f2);--mut:light-dark(#565959,#b5b9b9)}
+body{background:var(--pg)!important;font-family:Heebo,Arial,sans-serif}
+.sh{background:linear-gradient(180deg,#232f3e 0,#37475a 62%,var(--pg) 100%)!important;padding:34px 16px 8px!important;color:#fff}
+.sh h1{color:#fff!important;font-size:clamp(26px,4.2vw,42px)!important;font-weight:800}
+.sh p{color:#dfe4ea!important}.sh p b{color:#febd69}
+.shf{background:#fff!important;border:0!important;border-radius:10px!important;padding:0!important;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.25)!important;max-width:780px;margin:auto}
+.shf:focus-within{box-shadow:0 0 0 3px #ffa41c!important}
+.shf input{color:#0f1111!important;padding:15px 8px!important}.shf svg{color:#565959!important}
+.shf button{background:#febd69!important;color:#0f1111!important;border-radius:0!important;padding:0 30px!important;align-self:stretch;font-size:18px!important}
+.shf button:hover{background:#f3a847!important}
+.shc button{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.35)!important;color:#fff!important}
+.shc button:hover{background:#fff!important;color:#0f1111!important}
+.sht{color:#dfe4ea!important}
+.acg{display:flex!important;gap:6px!important;overflow-x:auto;scroll-snap-type:x mandatory;background:var(--card);border-radius:12px;padding:18px 12px!important;margin:22px auto 0!important;box-shadow:0 2px 10px rgba(0,0,0,.08);scrollbar-width:thin}
+.acg a{flex:0 0 96px;scroll-snap-align:start;gap:8px!important;font-weight:600!important;font-size:13.5px!important;text-align:center;color:var(--ink)!important;line-height:1.25}
+.acg .ai{width:68px!important;height:68px;aspect-ratio:auto!important;border-radius:50%!important;background:light-dark(#fff4eb,#2a1d12)!important;color:#ff7100!important;box-shadow:none!important;border:1px solid light-dark(#ffd9bf,#4a3220)}
+.acg .ai svg{width:34px!important;height:34px!important}
+.acg a:hover .ai{background:#ff7100!important;color:#fff!important;transform:none!important}
+.acg a.b2 .ai{background:light-dark(#eef3ff,#16203a)!important;color:#0a5cff!important;border-color:light-dark(#cfdcff,#28365e)}
+.trn a{background:var(--card)!important}
+.sec{padding:18px 0 0!important}
+.sec>.w{background:var(--card);border-radius:12px;padding:22px clamp(14px,3vw,28px)!important;box-shadow:0 2px 10px rgba(0,0,0,.07)}
+.sec>.w>h2,.sh2{font-size:clamp(21px,2.6vw,28px)!important;font-weight:800!important;margin-bottom:14px}
+.hero{background:transparent!important;padding-top:18px!important}
+#acg::-webkit-scrollbar{height:6px}#acg::-webkit-scrollbar-thumb{background:#ccc;border-radius:9px}
+a{text-underline-offset:3px}
+.buyb,.pbtn{background:#ffd814!important;color:#0f1111!important;border-radius:99px!important}
+.buyb:hover,.pbtn:hover{background:#f7ca00!important}
+@media(max-width:760px){.sh{padding-top:22px!important}.acg{border-radius:0;margin-top:14px!important}.acg a{flex-basis:80px;font-size:12.5px!important}.acg .ai{width:58px!important;height:58px}.sec>.w{border-radius:0}.shf button{padding:0 18px!important}}
+</style>
 </body>
 </html>
