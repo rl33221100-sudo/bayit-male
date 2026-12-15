@@ -311,7 +311,7 @@ async function claude(env, payload) {
     headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({ model: MODEL, max_tokens: 1400, ...payload })
   });
-  if (!r.ok) throw new Error("upstream " + r.status);
+  if (!r.ok) throw new Error("upstream " + r.status + " " + (await r.text().catch(() => "")).slice(0, 300));
   const d = await r.json();
   return (d.content || []).filter(b => b.type === "text").map(b => b.text).join("\n").trim();
 }
