@@ -7,6 +7,7 @@ import DEALS from "../content/deals.json";
 import CATEG from "../content/categories.json";
 import BEST from "../content/best.json";
 import VS from "../content/vs.json";
+import CARS from "../content/cars.json";
 
 const MODEL = "claude-haiku-5-5";
 const LIMIT = 20, WINDOW = 10 * 60e3;
@@ -17,6 +18,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": 
 const cut = (v, n) => String(v ?? "").slice(0, n);
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json; charset=utf-8" } });
 const html = (h, s = 200) => new Response(h, { status: s, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=60" } });
+const DAY_LIMIT = 30;
 const amz = (env, q) => "https://www.amazon.com/s?k=" + encodeURIComponent(q) + (env.AMAZON_TAG ? "&tag=" + encodeURIComponent(env.AMAZON_TAG) : "");
 const sorted = () => [...ARTICLES].sort((a, b) => b.date.localeCompare(a.date));
 
@@ -58,6 +60,10 @@ export default {
       const pk = p === "/" ? "/" : "/" + p.split("/").filter(Boolean).slice(0, 2).join("/").slice(0, 60);
       ctx.waitUntil(doJSON(env, "vinc", { d: new Date().toISOString().slice(0, 10), p: pk, q: url.searchParams.has("q") ? 1 : 0 }).catch(() => {}));
     }
+    if (req.method === "POST" && /^\/api\/(chat|room|list|compare|find|offers|identify|pro\/ai)$/.test(p)) {
+      const n = await doJSON(env, "rlinc", { k: new Date().toISOString().slice(0, 10) + ":" + (req.headers.get("cf-connecting-ip") || "x") }).then(r => r.n || 0).catch(() => 0);
+      if (n > DAY_LIMIT) return p === "/api/chat" ? json({ reply: "הגעתם למספר השאלות המרבי להיום. אפשר להמשיך לחפש ולהשוות בחנויות כרגיל, ומחר העוזר יחזור לענות." }) : json({ error: "daily" }, 429);
+    }
     if (p === "/api/chat" && req.method === "POST") return chat(req, env);
     if (p === "/api/room" && req.method === "POST") return room(req, env);
     if (p === "/api/list" && req.method === "POST") return smartList(req, env);
@@ -76,6 +82,8 @@ export default {
     if (p === "/deals") return dealsPage(url, env);
     if (p === "/best") return bestIndex(url);
     { const mb = p.match(/^\/([a-z]{2})\/best$/); if (mb && LN[mb[1]]) return bestIndexL(env, url, mb[1]); }
+    if (p === "/car" || p === "/en/car") return carIndex(url, p.startsWith("/en"));
+    { const mc = p.match(/^(\/en)?\/car\/([a-z0-9-]{1,40})(?:\/([a-z0-9-]{1,40}))?$/); if (mc) return mc[3] ? carModel(env, url, mc[2], mc[3], !!mc[1]) : carMake(url, mc[2], !!mc[1]); }
     if (p === "/vs") return vsIndex(url, "");
     { const mv = p.match(/^\/([a-z]{2})\/vs$/); if (mv && LN[mv[1]]) return vsIndex(url, mv[1]); }
     if (p === "/b2b") return Response.redirect(url.origin + "/d/b2b", 302);
@@ -226,7 +234,7 @@ footer{background:var(--panel)!important;border-top:3px solid #ff7100!important}
 footer a:hover{color:#ff7100}
 </style></head><body>
 <header><div class="h1r"><a class="logo" href="/" data-logo><b>Find</b>ly</a><form class="hs" action="/" method="get" role="search"><input name="q" placeholder="חפשו כל דבר: אייפון, שואב, עגלה..." aria-label="חיפוש"><button aria-label="השוואה">השוואה</button></form><a class="hcart" href="/?cart=open" aria-label="הסל שלי"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l3 12h11l2-8H6"/></svg></a><select data-lang aria-label="שפה" style="background:none;color:#fff;border:1px solid #ffffff66;border-radius:99px;padding:6px 10px"></select></div>
-<nav class="dnav" aria-label="מחלקות"><a href="/#deps" class="all">☰ כל המחלקות</a><a href="/deals">מבצעים</a><a href="/best">השוואות</a><a href="/vs">מה עדיף?</a>${CATEG.map(c => `<a href="/d/${c.slug}"${url.endsWith("/d/" + c.slug) ? ' aria-current="page"' : ""}>${esc(c.n)}</a>`).join("")}<a href="/maamarim">מדריכים</a><a href="/stores">כל החנויות</a><a href="/pro">למעצבים וקבלנים</a></nav></header>
+<nav class="dnav" aria-label="מחלקות"><a href="/#deps" class="all">☰ כל המחלקות</a><a href="/deals">מבצעים</a><a href="/best">השוואות</a><a href="/vs">מה עדיף?</a><a href="/car">אביזרים לרכב שלי</a>${CATEG.map(c => `<a href="/d/${c.slug}"${url.endsWith("/d/" + c.slug) ? ' aria-current="page"' : ""}>${esc(c.n)}</a>`).join("")}<a href="/maamarim">מדריכים</a><a href="/stores">כל החנויות</a><a href="/pro">למעצבים וקבלנים</a></nav></header>
 ${body}
 <script>{try{const m=JSON.parse(localStorage.getItem("bm-mkt")||"null");const D={IL:"com",US:"com",GB:"co.uk",CA:"ca",AU:"com.au",DE:"de",FR:"fr",IT:"it",ES:"es",NL:"nl",BE:"com.be",SE:"se",PL:"pl",TR:"com.tr",AE:"ae",SA:"sa",EG:"eg",IN:"in",JP:"co.jp",SG:"sg",BR:"com.br",MX:"com.mx"};const d=D[m];const T=${TAGS_JSON.replace(/</g, "\\u003c")};if(d&&d!=="com")for(const a of document.querySelectorAll('a[href^="https://www.amazon.com/s"]')){const u=new URL(a.href);const k=u.searchParams.get("k");a.href="https://www.amazon."+d+"/s?k="+encodeURIComponent(k)+(T[d]?"&tag="+encodeURIComponent(T[d]):"");}}catch(e){}}</script>
 ${FOOTER}
@@ -271,7 +279,7 @@ async function pingIndexNow(env) {
 }
 async function sitemap(url, env) {
   const cats = (await supShowcase(env, 500)).map(c => ["/c/" + c.id, new Date(c.created || Date.now()).toISOString().slice(0, 10)]);
-  const u = [["/", "2026-12-13"], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date]), ["/en/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/en/maamar/" + a.slug, a.date]), ["/suppliers", "2026-12-13"], ["/pro", "2026-12-14"], ["/stores", "2026-12-14"], ["/deals", new Date().toISOString().slice(0, 10)], ...CATEG.map(c => ["/d/" + c.slug, "2026-12-14"]), ["/best", "2026-12-14"], ...BEST.map(b => ["/best/" + b.slug, "2026-12-14"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/best", "2026-12-15"], ...BEST.map(b => ["/" + l + "/best/" + b.slug, "2026-12-15"])]), ["/vs", "2026-12-15"], ...VS.map(v => ["/vs/" + v.slug, "2026-12-15"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/vs", "2026-12-15"], ...VS.map(v => ["/" + l + "/vs/" + v.slug, "2026-12-15"])]), ["/about", "2026-12-14"], ["/privacy", "2026-12-14"], ["/terms", "2026-12-14"], ["/contact", "2026-12-14"], ["/accessibility", "2026-12-14"], ...cats];
+  const u = [["/", "2026-12-13"], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date]), ["/en/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/en/maamar/" + a.slug, a.date]), ["/suppliers", "2026-12-13"], ["/pro", "2026-12-14"], ["/stores", "2026-12-14"], ["/deals", new Date().toISOString().slice(0, 10)], ...CATEG.map(c => ["/d/" + c.slug, "2026-12-14"]), ["/best", "2026-12-14"], ...BEST.map(b => ["/best/" + b.slug, "2026-12-14"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/best", "2026-12-15"], ...BEST.map(b => ["/" + l + "/best/" + b.slug, "2026-12-15"])]), ["/vs", "2026-12-15"], ["/car", "2026-12-15"], ["/en/car", "2026-12-15"], ...CARS.makes.flatMap(mk => ["", "/en"].flatMap(b => [[b + "/car/" + mk.s, "2026-12-15"], ...mk.models.map(md => [b + "/car/" + mk.s + "/" + md.s, "2026-12-15"])])), ...VS.map(v => ["/vs/" + v.slug, "2026-12-15"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/vs", "2026-12-15"], ...VS.map(v => ["/" + l + "/vs/" + v.slug, "2026-12-15"])]), ["/about", "2026-12-14"], ["/privacy", "2026-12-14"], ["/terms", "2026-12-14"], ["/contact", "2026-12-14"], ["/accessibility", "2026-12-14"], ...cats];
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${u.map(([p, d]) => `<url><loc>${url.origin}${encodeURI(p)}</loc><lastmod>${d}</lastmod></url>`).join("\n")}\n</urlset>`, { headers: { "content-type": "application/xml" } });
 }
 
@@ -433,7 +441,7 @@ export class Registry {
       await s.put("l:" + id, { title: b.title, name: b.name, occasion: b.occasion, key, created: Date.now(), items: b.items.map(q => ({ q, t: 0 })) });
       return json({ id, key });
     }
-    if (["tget", "tput", "screate", "sget", "slist", "sact", "ssearch", "madd", "mlist", "pcreate", "pget", "pupdate", "pmark", "cinc", "cget", "ctop", "uadd", "uconf", "uget", "uset", "ulist", "useen", "unl", "ustats", "ycreate", "ysync", "vinc", "vstats", "eadd", "elist", "eget", "edel", "eunread", "oadd", "cfgget", "cfgset", "uall", "dput", "dget"].includes(op)) return this.more(op, b);
+    if (["rlinc", "ptall", "ptset", "tget", "tput", "screate", "sget", "slist", "sact", "ssearch", "madd", "mlist", "pcreate", "pget", "pupdate", "pmark", "cinc", "cget", "ctop", "uadd", "uconf", "uget", "uset", "ulist", "useen", "unl", "ustats", "ycreate", "ysync", "vinc", "vstats", "eadd", "elist", "eget", "edel", "eunread", "oadd", "cfgget", "cfgset", "uall", "dput", "dget"].includes(op)) return this.more(op, b);
     const L = await s.get("l:" + b.id);
     if (!L) return json({ error: "not found" }, 404);
     if (op === "get") return json({ title: L.title, name: L.name, occasion: L.occasion, items: L.items.map(i => ({ q: i.q, t: !!i.t })) });
@@ -472,6 +480,9 @@ export class Registry {
       else if (b.act === "delete") await s.delete("s:" + b.id);
       return json({ ok: true });
     }
+    if (op === "rlinc") { const k = "rl:" + b.k, n = ((await s.get(k)) || 0) + 1; await s.put(k, n); if (Math.random() < 0.002) { const today = "rl:" + b.k.slice(0, 10); const old = [...(await s.list({ prefix: "rl:", limit: 1000 })).keys()].filter(x => !x.startsWith(today)); if (old.length) await s.delete(old.slice(0, 128)); } return json({ n }); }
+    if (op === "ptall") { const o = {}; for (const [k, v] of await s.list({ prefix: "pt:", limit: 2000 })) o[k.slice(3)] = v; return json(o); }
+    if (op === "ptset") { if (b.v) await s.put("pt:" + b.d, b.v); else await s.delete("pt:" + b.d); return json({ ok: true }); }
     if (op === "cinc") { const k = "c:" + b.m + ":" + b.d; await s.put(k, ((await s.get(k)) || 0) + 1); return json({ ok: true }); }
     if (op === "cget") { const out = {}; for (const m of b.months) out[m] = (await s.get("c:" + m + ":" + b.d)) || 0; return json(out); }
     if (op === "ctop") { const out = []; for (const [k, v] of await s.list({ prefix: "c:" + b.m + ":", limit: 5000 })) out.push([k.split(":").slice(2).join(":"), v]); return json(out.sort((a, c) => c[1] - a[1]).slice(0, 100)); }
@@ -676,6 +687,16 @@ async function admin(req, env, act) {
   if (act === "act" && b.act === "campaign") return json(await adminCampaign(env, b));
   if (act === "act" && b.act === "cfg") { const f = cut(b.fwd, 200).trim().toLowerCase(); if (f && !okEmail(f)) return json({ error: "email" }, 400); return json(await doJSON(env, "cfgset", { cfg: { fwd: f } })); }
   if (act === "list" && b.what === "stats") { const [v, u] = await Promise.all([doJSON(env, "vstats", {}), doJSON(env, "ustats", {})]); return json({ ...v, subs: u, mail: mailOn(env) }); }
+  if (act === "list" && b.what === "partners") {
+    const m = new Date().toISOString().slice(0, 7), pm = new Date(Date.now() - 31 * 864e5).toISOString().slice(0, 7);
+    const [top, prev, stt] = await Promise.all([doJSON(env, "ctop", { m }), doJSON(env, "ctop", { m: pm }), doJSON(env, "ptall", {})]);
+    const pv = Object.fromEntries(prev), all = new Map(top);
+    for (const [d] of prev) if (!all.has(d)) all.set(d, 0);
+    for (const d of Object.keys(stt)) if (!all.has(d)) all.set(d, 0);
+    const name = d => (STORES.find(x => x.d === d || d.endsWith("." + x.d)) || {}).n || d;
+    return json([...all].filter(([d]) => !/(^|\.)google\./.test(d)).map(([d, n]) => ({ d, n, p: pv[d] || 0, name: name(d), st: stt[d] || null })).sort((a, c) => (c.n + c.p) - (a.n + a.p)).slice(0, 300));
+  }
+  if (act === "act" && b.act === "pset") { const d = cut(b.d, 80).toLowerCase(); if (!/^[a-z0-9.-]+$/.test(d)) return json({ error: "d" }, 400); const st = ["sent", "yes", "no"].includes(b.st) ? b.st : ""; return json(await doJSON(env, "ptset", { d, v: st ? { st, at: Date.now(), to: cut(b.to, 200) } : null })); }
   if (act === "list" && b.what === "top") {
     const top = await doJSON(env, "ctop", { m: new Date().toISOString().slice(0, 7) });
     const joined = new Set((await doJSON(env, "slist", { all: true, limit: 500 })).map(c => { try { return new URL(c.site).hostname.replace(/^www\./, ""); } catch { return ""; } }));
@@ -1094,7 +1115,13 @@ async function adminSend(env, b) {
   const text = cut(b.text, 20000);
   const inner = esc(text).replace(/\n/g, "<br>");
   if (!mailOn(env)) return { error: "nomail" };
+  const stt = await doJSON(env, "ptall", {}).catch(() => ({}));
+  const tod = to.split("@")[1] || "";
+  const pd = cut(b.partner, 80).toLowerCase();
+  if (Object.entries(stt).some(([d, v]) => v && v.st === "no" && (d === pd || tod === d || tod.endsWith("." + d)))) return { error: "blocked" };
+  if (pd && stt[pd] && stt[pd].st === "sent") return { error: "already" };
   const ok = await sendMail(env, to, subject, `<div style="font-size:16px;line-height:1.7">${inner}</div>`, null).catch(() => false);
+  if (ok && pd && /^[a-z0-9.-]+$/.test(pd)) await doJSON(env, "ptset", { d: pd, v: { st: "sent", at: Date.now(), to } });
   if (!ok) return { error: "send" };
   await doJSON(env, "oadd", { m: { id: rid(10), from: "contact@" + SITE(env).slice(8), to, subject, text, date: Date.now(), read: true } });
   return { ok: true };
@@ -1431,6 +1458,52 @@ function vsIndex(url, lang) {
   const base = lang ? "/" + lang : "";
   const body = `<section class="dh" style="background:var(--card);padding:56px 20px 40px;text-align:center"><div style="max-width:760px;margin:auto" data-notr><h1 style="font-size:clamp(30px,5vw,48px)">${lang ? "Which one should you buy?" : "מה עדיף לקנות?"} ${YR()}</h1></div></section><main style="max-width:1000px" data-notr><div class="sub" style="display:flex;flex-wrap:wrap;gap:10px">${VS.map(x => `<a style="background:var(--card);border:1px solid var(--line);border-radius:99px;padding:10px 18px;text-decoration:none" href="${base}/vs/${x.slug}">${esc(lang ? TQ(x.qa) + " vs " + TQ(x.qb) : x.a + " או " + x.b)}</a>`).join("")}</div></main>`;
   return html(shell(lang ? "Which one should you buy?" : "מה עדיף לקנות? השוואות", lang ? "Side-by-side comparisons of popular product types." : "השוואות בין סוגי מוצרים: מה עדיף ולמי.", url.origin + base + "/vs", body, bestAlt(url.origin, "/vs"), lang));
+}
+// ===== רכבים: עמוד לכל דגם עם כל האביזרים, ובחירת מדינה =====
+const CAR_HE = { Toyota: "טויוטה", Honda: "הונדה", Nissan: "ניסאן", Mazda: "מאזדה", Mitsubishi: "מיצובישי", Subaru: "סובארו", Suzuki: "סוזוקי", Lexus: "לקסוס", Hyundai: "יונדאי", Kia: "קיה", Genesis: "ג׳נסיס", Volkswagen: "פולקסווגן", Skoda: "סקודה", Seat: "סיאט", Cupra: "קופרה", Audi: "אאודי", BMW: "ב.מ.וו", "Mercedes-Benz": "מרצדס", Porsche: "פורשה", Opel: "אופל", Peugeot: "פיג׳ו", Citroen: "סיטרואן", Renault: "רנו", Dacia: "דאצ׳יה", Fiat: "פיאט", "Alfa Romeo": "אלפא רומיאו", Volvo: "וולוו", Ford: "פורד", Chevrolet: "שברולט", GMC: "GMC", Jeep: "ג׳יפ", Dodge: "דודג׳", Ram: "ראם", Cadillac: "קאדילק", Tesla: "טסלה", "Land Rover": "לנד רובר", Jaguar: "יגואר", Mini: "מיני", BYD: "BYD", MG: "MG", Geely: "ג׳ילי", Chery: "צ׳רי", Polestar: "פולסטאר" };
+const CAR_C = [["US", "ארה״ב", "com"], ["IL", "ישראל", "com"], ["GB", "בריטניה", "co.uk"], ["DE", "גרמניה", "de"], ["FR", "צרפת", "fr"], ["IT", "איטליה", "it"], ["ES", "ספרד", "es"], ["CA", "קנדה", "ca"], ["AU", "אוסטרליה", "com.au"], ["AT", "אוסטריה", "at"], ["CH", "שווייץ", "ch"], ["IE", "אירלנד", "ie"], ["NL", "הולנד", "nl"], ["PL", "פולין", "pl"], ["BE", "בלגיה", "com"], ["SE", "שוודיה", "com"], ["NO", "נורווגיה", "com"], ["DK", "דנמרק", "com"], ["FI", "פינלנד", "com"], ["PT", "פורטוגל", "com"], ["GR", "יוון", "com"], ["CZ", "צ׳כיה", "com"], ["TR", "טורקיה", "com"], ["AE", "איחוד האמירויות", "com"], ["SA", "ערב הסעודית", "com"], ["EG", "מצרים", "com"], ["IN", "הודו", "com"], ["JP", "יפן", "com"], ["KR", "דרום קוריאה", "com"], ["CN", "סין", "com"], ["SG", "סינגפור", "com"], ["ID", "אינדונזיה", "com"], ["ZA", "דרום אפריקה", "com"], ["NZ", "ניו זילנד", "com"], ["BR", "ברזיל", "com"], ["MX", "מקסיקו", "com"], ["CL", "צ׳ילה", "com"]];
+const carName = (mk, en) => en ? mk.m : (CAR_HE[mk.m] || mk.m);
+function carStores(env, q, cc) {
+  const E = encodeURIComponent, c = CAR_C.find(x => x[0] === cc) || CAR_C[0];
+  const camp = cc === "US" ? String(env.EBAY_CAMPID || "").replace(/[^0-9]/g, "") : "";
+  const ak = String(env.ALI_SHORTKEY || "").replace(/[^A-Za-z0-9_-]/g, ""), aliU = "https://www.aliexpress.com/wholesale?SearchText=" + E(q);
+  const out = [["Amazon", amz(env, q)], ["eBay" + (c[2] !== "com" ? " " + c[2] : ""), "https://www.ebay." + c[2] + "/sch/i.html?_nkw=" + E(q) + (camp ? "&mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=" + camp + "&toolid=10001&mkevt=1" : "")], ["AliExpress", ak ? "https://s.click.aliexpress.com/deep_link.htm?aff_short_key=" + E(ak) + "&dl_target_url=" + E(aliU) : aliU], ["Temu", "https://www.temu.com/search_result.html?search_key=" + E(q)]];
+  if (cc === "US") out.push(["Walmart", "https://www.walmart.com/search?q=" + E(q)]);
+  return out;
+}
+const carLocal = cc => STORES.filter(x => x.t.includes("רכב") && (x.c || []).includes(cc)).slice(0, 12);
+function carSel(cc, en) { return `<form class="csel" method="get"><label>${en ? "Buy from:" : "לקנות מ:"} <select name="c" onchange="this.form.submit()">${CAR_C.map(([k, n]) => `<option value="${k}"${k === cc ? " selected" : ""}>${en ? k : esc(n)}</option>`).join("")}</select></label><noscript><button>OK</button></noscript></form>`; }
+const CAR_CSS = `<style>.csel{display:flex;justify-content:center;margin:14px 0 0}.csel select{font:inherit;font-size:16px;padding:8px 12px;border-radius:10px;border:0;margin-inline-start:6px}.cm{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.cm a{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;text-decoration:none;font-weight:700;text-align:center}.cm a:hover{border-color:#ff7100;color:#ff7100}.cm small{display:block;color:var(--mut);font-weight:400}.ca{display:grid;gap:10px}.ca details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}.ca summary{cursor:pointer;font-weight:700;font-size:17px;display:flex;justify-content:space-between;gap:8px;align-items:center}.ca summary span{background:#ffd814;color:#0f1111;border-radius:99px;padding:4px 12px;font-size:14px;white-space:nowrap}.ca .bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ca .bt a{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:8px 14px;text-decoration:none;font-weight:600;min-height:44px;display:inline-flex;align-items:center}.ca .bt a:hover{border-color:#ff7100}.ls{display:flex;flex-wrap:wrap;gap:8px}.ls a{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:8px 14px;text-decoration:none}</style>`;
+function carAlt(origin, path) { return `<link rel="alternate" hreflang="he" href="${origin}${path}"><link rel="alternate" hreflang="en" href="${origin}/en${path}"><link rel="alternate" hreflang="x-default" href="${origin}/en${path}">`; }
+function carIndex(url, en) {
+  const B = en ? "/en" : "";
+  const body = `<section class="hero"><div><span class="tag">${en ? "Car parts & accessories" : "רכב ואביזרים"}</span><h1>${en ? "Accessories for every car" : "כל האביזרים לכל רכב"}</h1><p>${en ? "Choose your car and see everything for it, from the badge to a rooftop tent, at stores in 37 countries." : "בחרו את הרכב שלכם, ותראו את כל מה שיש בשבילו: מהלוגו ועד אוהל גג, בחנויות ב-37 מדינות."}</p></div></section>
+<main style="max-width:1100px"><h2>${en ? "Choose a make" : "בחרו יצרן"}</h2><div class="cm">${CARS.makes.map(mk => `<a href="${B}/car/${mk.s}">${esc(carName(mk, en))}<small>${mk.models.length} ${en ? "models" : "דגמים"}</small></a>`).join("")}</div></main>${CAR_CSS}`;
+  return html(shell(en ? "Car accessories for every make and model | Findly" : "אביזרים לכל רכב: כל היצרנים והדגמים", en ? "Find accessories and parts for your exact car and compare prices at stores in 37 countries." : "אביזרים וחלקים לכל דגם רכב, והשוואת מחירים בחנויות ב-37 מדינות.", url.origin + B + "/car", body, carAlt(url.origin, "/car"), en ? "en" : ""));
+}
+function carMake(url, ms, en) {
+  const mk = CARS.makes.find(x => x.s === ms); const B = en ? "/en" : "";
+  if (!mk) return Response.redirect(url.origin + B + "/car", 302);
+  const N = carName(mk, en);
+  const body = `<section class="hero"><div><span class="tag">${esc(N)}</span><h1>${en ? esc(N) + " accessories by model" : "אביזרים ל" + esc(N) + " לפי דגם"}</h1></div></section>
+<main style="max-width:1100px"><h2>${en ? "Choose your model" : "בחרו דגם"}</h2><div class="cm">${mk.models.map(m => `<a href="${B}/car/${mk.s}/${m.s}" dir="ltr">${esc(mk.m + " " + m.n)}</a>`).join("")}</div>
+<h2>${en ? "Other makes" : "יצרנים נוספים"}</h2><div class="ls">${CARS.makes.filter(x => x !== mk).map(x => `<a href="${B}/car/${x.s}">${esc(carName(x, en))}</a>`).join("")}</div></main>${CAR_CSS}`;
+  return html(shell(en ? `${N} accessories and parts for every model | Findly` : `אביזרים ל${N}: כל הדגמים`, en ? `Accessories for every ${N} model, compared across stores.` : `אביזרים וחלקים לכל דגמי ${N}, עם השוואת מחירים בחנויות.`, url.origin + B + "/car/" + mk.s, body, carAlt(url.origin, "/car/" + mk.s), en ? "en" : ""));
+}
+function carModel(env, url, ms, mds, en) {
+  const mk = CARS.makes.find(x => x.s === ms), md = mk && mk.models.find(x => x.s === mds); const B = en ? "/en" : "";
+  if (!md) return Response.redirect(url.origin + B + "/car" + (mk ? "/" + mk.s : ""), 302);
+  const g = String(url.searchParams.get("c") || "").toUpperCase();
+  const cc = CAR_C.some(x => x[0] === g) ? g : (en ? "US" : "IL");
+  const car = mk.m + " " + md.n, N = (en ? mk.m : carName(mk, false)) + " " + md.n;
+  const loc = carLocal(cc);
+  const body = `<section class="hero"><div><span class="tag" dir="ltr">${esc(car)}</span><h1>${en ? "Everything for your " + esc(car) : "כל האביזרים ל" + esc(N)}</h1><p>${en ? CARS.acc.length + " kinds of accessories and parts, from the badge to a rooftop tent. Pick a country and compare." : CARS.acc.length + " סוגי אביזרים וחלקים, מהלוגו ועד אוהל גג. בחרו מאיזו מדינה לקנות, והשוו."}</p>${carSel(cc, en)}</div></section>
+<main style="max-width:900px"><div class="ca">${CARS.acc.map(([he, eq, fit]) => { const q = (fit ? car + " " : "") + eq; return `<details><summary>${esc(en ? eq.replace(/^./, c => c.toUpperCase()) : he)}<span>${en ? "Compare" : "השוואה"}</span></summary><div class="bt" data-notr>${carStores(env, q, cc).map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="nofollow sponsored noopener">${esc(n)}</a>`).join("")}<a href="/?q=${encodeURIComponent(q)}">${en ? "All stores →" : "כל החנויות ←"}</a></div></details>`; }).join("")}</div>
+${loc.length ? `<h2>${en ? "Car stores in this country" : "חנויות רכב במדינה שבחרתם"}</h2><div class="ls" data-notr>${loc.map(x => `<a href="https://${esc(x.d)}" target="_blank" rel="nofollow noopener">${esc(x.n)}</a>`).join("")}</div>` : ""}
+<p class="bnote" style="color:var(--mut);font-size:15px">${en ? "Always check the part fits your car's year and trim before you buy. Price, shipping and availability are set by each store." : "לפני שקונים, בדקו שהחלק מתאים לשנת הייצור ולגרסה של הרכב שלכם. המחיר, המשלוח והזמינות נקבעים בחנות."}</p>
+<h2>${en ? "More " + esc(mk.m) + " models" : "עוד דגמים של " + esc(carName(mk, false))}</h2><div class="ls">${mk.models.filter(x => x !== md).map(x => `<a href="${B}/car/${mk.s}/${x.s}" dir="ltr">${esc(mk.m + " " + x.n)}</a>`).join("")}</div></main>${CAR_CSS}`;
+  const canon = url.origin + B + "/car/" + mk.s + "/" + md.s;
+  return html(shell(en ? `${car} accessories & parts: compare prices ${YR()} | Findly` : `אביזרים ל${N} ${YR()}: השוואת מחירים בכל החנויות`, en ? `Floor mats, seat covers, LED bulbs, roof racks and ${CARS.acc.length - 4} more accessories for the ${car}. Compare prices across stores.` : `שטיחונים, כיסויי מושבים, נורות LED, גגונים ועוד ${CARS.acc.length - 4} סוגי אביזרים ל${N}. השוואת מחירים בכל החנויות.`, canon, body, carAlt(url.origin, "/car/" + mk.s + "/" + md.s), en ? "en" : ""));
 }
 function bestIndex(url) {
   const body = `<section class="dh" style="background:var(--card);padding:56px 20px 40px;text-align:center"><div style="max-width:760px;margin:auto"><h1 style="font-size:clamp(32px,5vw,52px)">המוצרים הכי מבוקשים: השוואות ${YR()}</h1><p style="color:var(--mut)">לכל מוצר: מה לבדוק לפני שקונים, טעויות נפוצות, והשוואת מחירים בכל החנויות.</p></div></section>
