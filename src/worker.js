@@ -202,6 +202,28 @@ main h2{font-size:clamp(22px,3vw,28px)}
 .grid a,.sub a,.sg a{border:1px solid var(--line)}
 @media(max-width:700px){main{border-radius:0;margin:0 0 24px;box-shadow:none}body{font-size:16.5px}.h1r{flex-wrap:wrap!important;gap:10px}.hs{order:3;flex-basis:100%!important;max-width:none}.h1r .logo{margin-inline-end:auto}}
 .logo{direction:ltr}.hs,.hs input{background:#fff!important;color:#111!important;color-scheme:light}
+/* ===== עיצוב יד2 + אמזון, עם כתום ===== */
+:root{--acc:#ff7100;--page:light-dark(#eaeded,#0b0c0c);--panel:light-dark(#fff,#1a1d1f);--card:light-dark(#f7f8f8,#22262a);--line:light-dark(#d5d9d9,#2f3336)}
+header{border-bottom:3px solid #ff7100}
+.hero,.hero.ph{background:linear-gradient(135deg,#232f3e 0,#37475a 70%,#4a3a2a 100%)!important;min-height:250px!important;border-bottom:0}
+.hero::before{background:linear-gradient(90deg,rgba(255,113,0,.18),transparent 60%)!important}
+.hero h1{font-weight:800}
+.tag{background:#ff7100!important;border-radius:99px!important;padding:3px 12px!important}
+main{border-radius:12px!important;box-shadow:0 2px 10px rgba(0,0,0,.08)!important}
+main h2::after{background:#ff7100!important;width:40px!important;height:4px!important}
+.pr a,.cta a,.vc a span,.ds button{background:#ffd814!important;color:#0f1111!important;border-radius:99px!important}
+.pr a:hover,.cta a:hover{background:#f7ca00!important}
+.pr div,.vp div,.fq details{background:var(--card)!important;border:1px solid var(--line);border-radius:12px!important}
+.cta{background:light-dark(#fff4eb,#2a1d12)!important;border:1px solid light-dark(#ffd9bf,#4a3220)!important;border-radius:14px!important}
+.sub a,.sg a,.grid a{background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:12px!important}
+.sub a{border-radius:99px!important}.sub a:hover,.sg a:hover,.grid a:hover{border-color:#ff7100!important;color:#ff7100}
+.sg a b{color:inherit}
+.dh{background:linear-gradient(135deg,#232f3e,#37475a)!important;color:#fff!important;border-bottom:0}
+.dh h1,.dh p{color:#fff!important}.dh .dic{background:#fff4eb!important;color:#ff7100!important;border-radius:50%!important}
+.ds{background:#fff!important;border-radius:10px!important;overflow:hidden}.ds input{color:#111!important}
+.vt{border-radius:12px!important}.vh span{background:#ff7100!important;color:#fff!important}
+footer{background:var(--panel)!important;border-top:3px solid #ff7100!important}
+footer a:hover{color:#ff7100}
 </style></head><body>
 <header><div class="h1r"><a class="logo" href="/" data-logo><b>Find</b>ly</a><form class="hs" action="/" method="get" role="search"><input name="q" placeholder="חפשו כל דבר: אייפון, שואב, עגלה..." aria-label="חיפוש"><button aria-label="השוואה">השוואה</button></form><a class="hcart" href="/?cart=open" aria-label="הסל שלי"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l3 12h11l2-8H6"/></svg></a><select data-lang aria-label="שפה" style="background:none;color:#fff;border:1px solid #ffffff66;border-radius:99px;padding:6px 10px"></select></div>
 <nav class="dnav" aria-label="מחלקות"><a href="/#deps" class="all">☰ כל המחלקות</a><a href="/deals">מבצעים</a><a href="/best">השוואות</a><a href="/vs">מה עדיף?</a>${CATEG.map(c => `<a href="/d/${c.slug}"${url.endsWith("/d/" + c.slug) ? ' aria-current="page"' : ""}>${esc(c.n)}</a>`).join("")}<a href="/maamarim">מדריכים</a><a href="/stores">כל החנויות</a><a href="/pro">למעצבים וקבלנים</a></nav></header>
