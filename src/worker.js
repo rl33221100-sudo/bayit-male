@@ -70,7 +70,7 @@ export default {
     if (p === "/stores") return storesPage(url);
     if (p === "/deals") return dealsPage(url);
     if (p === "/best") return bestIndex(url);
-    if (p === "/en/best") return bestIndexEn(url);
+    { const mb = p.match(/^\/([a-z]{2})\/best$/); if (mb && LN[mb[1]]) return bestIndexL(env, url, mb[1]); }
     if (p === "/b2b") return Response.redirect(url.origin + "/d/b2b", 302);
     if (p === "/api/sub" && req.method === "POST") return subscribe(req, env);
     if (p === "/api/sub/set" && req.method === "POST") return subSet(req, env);
@@ -96,7 +96,7 @@ export default {
     if ((m = p.match(/^\/p\/([a-z0-9]{6,12})$/))) return projPage(url, m[1]);
     if ((m = p.match(/^\/d\/([a-z0-9-]{2,20})$/))) return deptPage(url, m[1]);
     if ((m = p.match(/^\/best\/([a-z0-9-]{2,80})$/))) return bestPage(env, url, m[1]);
-    if ((m = p.match(/^\/en\/best\/([a-z0-9-]{2,80})$/))) return bestPageEn(env, url, m[1]);
+    if ((m = p.match(/^\/([a-z]{2})\/best\/([a-z0-9-]{2,80})$/)) && LN[m[1]]) return bestPageL(env, url, m[2], m[1]);
     if ((m = p.match(/^\/api\/proj\/([a-z0-9]{6,12})$/)) && req.method === "GET") return regDO(env, "pget", { id: m[1] });
     if ((m = p.match(/^\/api\/proj\/([a-z0-9]{6,12})\/update$/)) && req.method === "POST") return projWrite(req, env, "pupdate", m[1]);
     if ((m = p.match(/^\/api\/proj\/([a-z0-9]{6,12})\/mark$/)) && req.method === "POST") return projMark(req, env, m[1]);
@@ -179,6 +179,19 @@ ul.l{padding-inline-start:22px}ul.l li{margin:6px 0}
 .grid a{background:var(--card);border-radius:28px;transition:transform .2s}.grid a:hover{transform:translateY(-4px)}.grid a{overflow:hidden;text-decoration:none;display:flex;flex-direction:column}
 .grid .im{height:190px;background:#e3e3e8 center/cover}.grid div.t{padding:16px 18px 20px}.grid b{font-size:21px;line-height:1.3;display:block;margin:6px 0}.grid p{margin:0;color:var(--mut);font-size:16px}
 footer{border-top:1px solid #8883;padding:40px 20px 30px;font-size:14px;color:var(--mut);background:var(--card)}
+/* ===== עיצוב פנימי משופר ונגיש ===== */
+:root{--page:light-dark(#f2f3f5,#0b0b0c);--panel:light-dark(#fff,#151517);--card:light-dark(#f5f6f8,#1f1f22);--mut:light-dark(#4a4f57,#b4b0a8);--line:light-dark(#e3e6ea,#2b2b2f)}
+body{background:var(--page);font-size:17px;line-height:1.75}
+main{background:var(--panel);border-radius:22px;margin:24px auto 40px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 30px rgba(0,0,0,.05);padding:28px clamp(18px,4vw,40px) 44px}
+main p a,main li a,.lead a{text-decoration:underline;text-underline-offset:3px}
+main h2{font-size:clamp(22px,3vw,28px)}
+.hero{min-height:340px}.hero::before{background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.78))}
+.hero h1{text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.cta{border:1px solid var(--line)}
+.cta a,.pr a{min-height:44px;display:inline-flex;align-items:center}
+.grid a,.sub a,.sg a{border:1px solid var(--line)}
+@media(max-width:700px){main{border-radius:0;margin:0 0 24px;box-shadow:none}body{font-size:16.5px}.h1r{flex-wrap:wrap!important;gap:10px}.hs{order:3;flex-basis:100%!important;max-width:none}.h1r .logo{margin-inline-end:auto}}
+.logo{direction:ltr}.hs,.hs input{background:#fff!important;color:#111!important;color-scheme:light}
 </style></head><body>
 <header><div class="h1r"><a class="logo" href="/" data-logo><b>Find</b>ly</a><form class="hs" action="/" method="get" role="search"><input name="q" placeholder="חפשו כל דבר: אייפון, שואב, עגלה..." aria-label="חיפוש"><button aria-label="השוואה">השוואה</button></form><a class="hcart" href="/?cart=open" aria-label="הסל שלי"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l3 12h11l2-8H6"/></svg></a><select data-lang aria-label="שפה" style="background:none;color:#fff;border:1px solid #ffffff66;border-radius:99px;padding:6px 10px"></select></div>
 <nav class="dnav" aria-label="מחלקות"><a href="/#deps" class="all">☰ כל המחלקות</a><a href="/deals">מבצעים</a><a href="/best">השוואות</a>${CATEG.map(c => `<a href="/d/${c.slug}"${url.endsWith("/d/" + c.slug) ? ' aria-current="page"' : ""}>${esc(c.n)}</a>`).join("")}<a href="/maamarim">מדריכים</a><a href="/stores">כל החנויות</a><a href="/pro">למעצבים וקבלנים</a></nav></header>
@@ -226,7 +239,7 @@ async function pingIndexNow(env) {
 }
 async function sitemap(url, env) {
   const cats = (await supShowcase(env, 500)).map(c => ["/c/" + c.id, new Date(c.created || Date.now()).toISOString().slice(0, 10)]);
-  const u = [["/", "2026-12-13"], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date]), ["/en/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/en/maamar/" + a.slug, a.date]), ["/suppliers", "2026-12-13"], ["/pro", "2026-12-14"], ["/stores", "2026-12-14"], ["/deals", new Date().toISOString().slice(0, 10)], ...CATEG.map(c => ["/d/" + c.slug, "2026-12-14"]), ["/best", "2026-12-14"], ...BEST.map(b => ["/best/" + b.slug, "2026-12-14"]), ["/en/best", "2026-12-15"], ...BEST.map(b => ["/en/best/" + b.slug, "2026-12-15"]), ["/about", "2026-12-14"], ["/privacy", "2026-12-14"], ["/terms", "2026-12-14"], ["/contact", "2026-12-14"], ["/accessibility", "2026-12-14"], ...cats];
+  const u = [["/", "2026-12-13"], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date]), ["/en/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/en/maamar/" + a.slug, a.date]), ["/suppliers", "2026-12-13"], ["/pro", "2026-12-14"], ["/stores", "2026-12-14"], ["/deals", new Date().toISOString().slice(0, 10)], ...CATEG.map(c => ["/d/" + c.slug, "2026-12-14"]), ["/best", "2026-12-14"], ...BEST.map(b => ["/best/" + b.slug, "2026-12-14"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/best", "2026-12-15"], ...BEST.map(b => ["/" + l + "/best/" + b.slug, "2026-12-15"])]), ["/about", "2026-12-14"], ["/privacy", "2026-12-14"], ["/terms", "2026-12-14"], ["/contact", "2026-12-14"], ["/accessibility", "2026-12-14"], ...cats];
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${u.map(([p, d]) => `<url><loc>${url.origin}${encodeURI(p)}</loc><lastmod>${d}</lastmod></url>`).join("\n")}\n</urlset>`, { headers: { "content-type": "application/xml" } });
 }
 
@@ -1153,28 +1166,31 @@ function bestLinks(env, q, cat) {
     ["Etsy", "https://www.etsy.com/search?q=" + E(q), "עבודת יד ומתנות"]
   ];
 }
-async function bestAI(env, b, en) {
-  const key = (en ? "t:best2en:" : "t:best2:") + b.slug;
+async function bestAI(env, b, lang) {
+  const en = !!lang; const LNAME = lang ? (LN[lang] || "English") : "Hebrew";
+  const key = (lang === "en" ? "t:best2en:" : lang ? "t:best3:" + lang + ":" : "t:best2:") + b.slug;
   try { const got = await doJSON(env, "tget", { keys: [key] }); if (got[key]) return JSON.parse(got[key]); } catch {}
   if (!env.ANTHROPIC_API_KEY) return null;
   try {
     const t = await Promise.race([
-      claude(env, { max_tokens: 3000, system: `You write short, honest ${en ? "English (US)" : "Hebrew"} buying advice for a price-comparison site. Answer ONLY in this exact line format, one item per line, no other text:
+      claude(env, { max_tokens: 3000, system: `You write short, honest ${LNAME} buying advice for a price-comparison site. Answer ONLY in this exact line format, one item per line, no other text:${en ? "\nNAME: the product type name in " + LNAME + ", short, as shoppers search for it\nTITLE: an SEO page title in " + LNAME + " meaning: Best <product> " + YR() + ": what to check and where it is cheapest" : ""}
 WHO: one sentence - who this product is for
 F: a thing to look for (write exactly 5 F lines)
 M: a common buying mistake (write exactly 3 M lines)
 Q: a question shoppers ask
 A: its answer, 1-2 sentences
-(write exactly 3 Q/A pairs). Never name brands or models, never give prices, ratings, reviews or statistics. Write natural, simple ${en ? "American English" : "Hebrew"}.`, messages: [{ role: "user", content: `${en ? "Product: " + b.q + "\n(Hebrew name: " + b.n + ")" : "מוצר: " + b.n}\nתיאור: ${b.d}\nטיפ: ${b.t}` }] }),
+(write exactly 3 Q/A pairs). Never name brands or models, never give prices, ratings, reviews or statistics. Write natural, simple ${lang === "en" ? "American English" : LNAME}.`, messages: [{ role: "user", content: `${en ? "Product: " + b.q + "\n(Hebrew name: " + b.n + ")" : "מוצר: " + b.n}\nתיאור: ${b.d}\nטיפ: ${b.t}` }] }),
       new Promise((_, r) => setTimeout(() => r(new Error("slow")), 15000))
     ]);
     const S = (v, n) => cut(String(v || "").replace(/^[\s*•\-–]+/, "").trim(), n);
     const o = { who: "", features: [], mistakes: [], faq: [] };
     for (const raw of String(t).split(/\r?\n/)) {
-      const m = raw.trim().replace(/^[*•\-–\d.)\s]+/, "").match(/^(WHO|F|M|Q|A)\s*[:：]\s*(.+)$/i);
+      const m = raw.trim().replace(/^[*•\-–\d.)\s]+/, "").match(/^(NAME|TITLE|WHO|F|M|Q|A)\s*[:：]\s*(.+)$/i);
       if (!m) continue;
       const k = m[1].toUpperCase(), v = m[2];
-      if (k === "WHO") o.who = S(v, 220);
+      if (k === "NAME") o.name = S(v, 80);
+      else if (k === "TITLE") o.title = S(v, 140);
+      else if (k === "WHO") o.who = S(v, 220);
       else if (k === "F" && o.features.length < 6) o.features.push(S(v, 200));
       else if (k === "M" && o.mistakes.length < 4) o.mistakes.push(S(v, 200));
       else if (k === "Q" && o.faq.length < 4) o.faq.push({ q: S(v, 160), a: "" });
@@ -1215,47 +1231,61 @@ ${rel.length ? `<h2>עוד השוואות ב${esc(CATS[b.c] || "")}</h2><div cla
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(f => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Findly", item: url.origin + "/" }, { "@type": "ListItem", position: 2, name: "השוואות", item: url.origin + "/best" }, { "@type": "ListItem", position: 3, name: b.n, item: url.origin + "/best/" + b.slug }] }
   ];
-  return html(shell(title, `${b.n}: ${b.d} השוואת מחירים באמזון, eBay, עלי אקספרס ועוד, ומה חשוב לבדוק.`, url.origin + "/best/" + b.slug, body, `<link rel="alternate" hreflang="he" href="${url.origin}/best/${b.slug}"><link rel="alternate" hreflang="en" href="${url.origin}/en/best/${b.slug}"><meta property="og:image" content="${esc(img.src || "")}"><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`));
+  return html(shell(title, `${b.n}: ${b.d} השוואת מחירים באמזון, eBay, עלי אקספרס ועוד, ומה חשוב לבדוק.`, url.origin + "/best/" + b.slug, body, `${bestAlt(url.origin, "/best/" + b.slug)}<meta property="og:image" content="${esc(img.src || "")}"><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`));
 }
 // ===== דפי השוואה באנגלית לשוק האמריקאי: /en/best/... =====
 const TQ = q => String(q).replace(/\b\w/g, c => c.toUpperCase());
 const EN_KIND = { "חנות בינלאומית": "Ships worldwide", "חדש ויד שנייה": "New & used", "ישר מהיצרן": "Direct from makers", "ארצות הברית": "US retailer", "עבודת יד ומתנות": "Handmade & gifts" };
 const CAT_EN = { baby: "Baby", home: "Home", sport: "Sports & Fitness", tools: "Tools & DIY" };
-async function bestPageEn(env, url, slug) {
+const BEST_LANGS = Object.keys(LN);
+const BL_EN = { cmp: "Compare prices at every store", chk: "Check price", note: "Final price, shipping and availability are set by each store.", smart: "Smart compare →", what: "What to check before you buy", mist: "Common mistakes", faq: "FAQ", more: "More comparisons", other: "Looking for something else?", otherT: "Type what you need and Findly compares it across every store.", search: "Search", cheapQ: "Where is the cheapest place to buy it?", cheapA: "Prices change daily and differ by store. Use the table above to check today's price at each store, including shipping, and pick the lowest.", idxT: "The most wanted products: comparisons", idxD: "For each product: what to check before you buy, common mistakes, and prices at every store.", ww: "Ships worldwide", nu: "New & used", dm: "Direct from makers", us: "US retailer", hg: "Handmade & gifts", Baby: "Baby", Home: "Home", Sports: "Sports & Fitness", Tools: "Tools & DIY", best: "Best", dflt: "Compare prices across Amazon, eBay, Walmart and more, and learn what to check before you buy." };
+async function bestLabels(env, lang) {
+  if (lang === "en") return BL_EN;
+  let m = {}; try { m = await translateStrings(env, lang, Object.values(BL_EN)); } catch {}
+  const o = {}; for (const [k, v] of Object.entries(BL_EN)) o[k] = m[v] || v; return o;
+}
+const bestAlt = (origin, path) => `<link rel="alternate" hreflang="he" href="${origin}${path}">` + BEST_LANGS.map(l => `<link rel="alternate" hreflang="${l === "zh" ? "zh-Hans" : l}" href="${origin}/${l}${path}">`).join("") + `<link rel="alternate" hreflang="x-default" href="${origin}/en${path}">`;
+async function bestPageL(env, url, slug, lang) {
   const b = BEST.find(x => x.slug === slug);
-  if (!b) return html(shell("Not found", "", url.href, `<main dir="ltr"><h1>Page not found</h1><p><a href="/en/best">All comparisons</a></p></main>`, "", "en"), 404);
-  const ai = await bestAI(env, b, true);
-  const name = TQ(b.q);
+  if (!b) return html(shell("Not found", "", url.href, `<main dir="auto"><h1>404</h1><p><a href="/${lang}/best">Findly</a></p></main>`, "", lang), 404);
+  const [ai, L] = await Promise.all([bestAI(env, b, lang), bestLabels(env, lang)]);
+  const name = ai?.name || TQ(b.q);
+  const KIND = { "חנות בינלאומית": L.ww, "חדש ויד שנייה": L.nu, "ישר מהיצרן": L.dm, "ארצות הברית": L.us, "עבודת יד ומתנות": L.hg };
+  const CAT = { baby: L.Baby, home: L.Home, sport: L.Sports, tools: L.Tools };
   const links = bestLinks(env, b.q, b.c);
   const rel = BEST.filter(x => x.c === b.c && x.slug !== b.slug).slice(0, 8);
-  const title = `Best ${name} ${YR()}: What to Check & Where It's Cheapest`;
-  const faq = [...(ai?.faq || []), { q: `Where is the cheapest place to buy a ${b.q}?`, a: `Prices change daily and differ by store. Use the table above to check today's price at each store, including shipping, and pick the lowest.` }];
+  const title = ai?.title || `${L.best} ${name} ${YR()}`;
+  const faq = [...(ai?.faq || []), { q: L.cheapQ, a: L.cheapA }];
   const img = IMAGES[b.c] || IMAGES.home || {};
-  const body = `<section class="hero" dir="ltr" style="background-image:url('${esc(img.src || "")}')"><div><span class="tag" data-notr>${esc(CAT_EN[b.c] || "")}</span><h1 data-notr>${esc(title)}</h1><p data-notr>${esc(ai?.who || "Compare prices across Amazon, eBay, Walmart and more, and learn what to check before you buy.")}</p></div></section>
-<main dir="ltr" data-notr>
-<h2>Compare prices at every store</h2>
-<div class="bt">${links.map(([n, u, k], i) => `<a href="${esc(u)}" target="_blank" rel="nofollow sponsored noopener"><span class="bn">${i + 1}</span><span class="bx"><b>${esc(n)}</b><small>${esc(EN_KIND[k] || k)}</small></span><span class="bg">Check price</span></a>`).join("")}</div>
-<p class="bnote">Final price, shipping and availability are set by each store. <a href="/?q=${encodeURIComponent(b.q)}">Smart compare →</a></p>
-${ai?.features?.length ? `<h2>What to check before you buy</h2><ul class="l">${ai.features.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
-${ai?.mistakes?.length ? `<h2>Common mistakes</h2><ul class="l">${ai.mistakes.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
-<h2>FAQ</h2>
+  const D = lang === "ar" ? "rtl" : "ltr";
+  const body = `<section class="hero" dir="${D}" style="background-image:url('${esc(img.src || "")}')"><div data-notr><span class="tag">${esc(CAT[b.c] || "")}</span><h1>${esc(title)}</h1><p>${esc(ai?.who || L.dflt)}</p></div></section>
+<main dir="${D}" data-notr>
+<h2>${esc(L.cmp)}</h2>
+<div class="bt">${links.map(([n, u, k], i) => `<a href="${esc(u)}" target="_blank" rel="nofollow sponsored noopener"><span class="bn">${i + 1}</span><span class="bx"><b>${esc(n)}</b><small>${esc(KIND[k] || k)}</small></span><span class="bg">${esc(L.chk)}</span></a>`).join("")}</div>
+<p class="bnote">${esc(L.note)} <a href="/?q=${encodeURIComponent(b.q)}">${esc(L.smart)}</a></p>
+${ai?.features?.length ? `<h2>${esc(L.what)}</h2><ul class="l">${ai.features.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+${ai?.mistakes?.length ? `<h2>${esc(L.mist)}</h2><ul class="l">${ai.mistakes.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+<h2>${esc(L.faq)}</h2>
 <div class="fq">${faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}</div>
-${rel.length ? `<h2>More ${esc(CAT_EN[b.c] || "")} comparisons</h2><div class="sub">${rel.map(x => `<a href="/en/best/${x.slug}">${esc(TQ(x.q))}</a>`).join("")}</div>` : ""}
-<div class="cta"><b style="font-size:20px">Looking for something else?</b><br>Type what you need and Findly compares it across every store. <a href="/">Search</a></div>
+${rel.length ? `<h2>${esc(L.more)}</h2><div class="sub">${rel.map(x => `<a href="/${lang}/best/${x.slug}">${esc(TQ(x.q))}</a>`).join("")}</div>` : ""}
+<div class="cta"><b style="font-size:20px">${esc(L.other)}</b><br>${esc(L.otherT)} <a href="/">${esc(L.search)}</a></div>
 </main>
-<style>.bt{display:grid;gap:8px}.bt a{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid #8883;border-radius:14px;padding:10px 14px;text-decoration:none}.bt a:hover{border-color:var(--acc)}.bn{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}.bx b{display:block;font-size:18px;line-height:1.3}.bx small{color:var(--mut);font-size:14px}.bg{background:#febd69;color:#111;font-weight:700;border-radius:99px;padding:7px 16px;font-size:15px;white-space:nowrap}.bnote{font-size:15px;color:var(--mut)}.bnote a{color:var(--acc);font-weight:700}.fq{display:grid;gap:8px}.fq details{background:var(--card);border-radius:14px;padding:12px 16px}.fq summary{font-weight:700;cursor:pointer}.fq p{margin:8px 0 0;color:var(--mut)}.sub{display:flex;flex-wrap:wrap;gap:10px}.sub a{background:var(--card);border-radius:99px;padding:8px 16px;text-decoration:none;font-size:16px}.sub a:hover{background:var(--acc);color:#fff}</style>`;
+<style>.bt{display:grid;gap:8px}.bt a{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid #8883;border-radius:14px;padding:10px 14px;text-decoration:none;min-height:56px}.bt a:hover,.bt a:focus-visible{border-color:var(--acc)}.bn{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}.bx b{display:block;font-size:18px;line-height:1.3}.bx small{color:var(--mut);font-size:14px}.bg{background:#febd69;color:#111;font-weight:700;border-radius:99px;padding:7px 16px;font-size:15px;white-space:nowrap}.bnote{font-size:15px;color:var(--mut)}.bnote a{color:var(--acc);font-weight:700}.fq{display:grid;gap:8px}.fq details{background:var(--card);border-radius:14px;padding:12px 16px}.fq summary{font-weight:700;cursor:pointer;min-height:28px}.fq p{margin:8px 0 0;color:var(--mut)}.sub{display:flex;flex-wrap:wrap;gap:10px}.sub a{background:var(--card);border-radius:99px;padding:8px 16px;text-decoration:none;font-size:16px;min-height:40px;display:inline-flex;align-items:center}.sub a:hover{background:var(--acc);color:#fff}</style>`;
   const ld = [
-    { "@context": "https://schema.org", "@type": "FAQPage", inLanguage: "en", mainEntity: faq.map(f => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
-    { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Findly", item: url.origin + "/" }, { "@type": "ListItem", position: 2, name: "Comparisons", item: url.origin + "/en/best" }, { "@type": "ListItem", position: 3, name, item: url.origin + "/en/best/" + b.slug }] }
+    { "@context": "https://schema.org", "@type": "FAQPage", inLanguage: lang, mainEntity: faq.map(f => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+    { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Findly", item: url.origin + "/" }, { "@type": "ListItem", position: 2, name: L.more, item: url.origin + "/" + lang + "/best" }, { "@type": "ListItem", position: 3, name, item: url.origin + "/" + lang + "/best/" + b.slug }] }
   ];
-  const alt = `<link rel="alternate" hreflang="en" href="${url.origin}/en/best/${b.slug}"><link rel="alternate" hreflang="he" href="${url.origin}/best/${b.slug}"><link rel="alternate" hreflang="x-default" href="${url.origin}/en/best/${b.slug}">`;
-  return html(shell(title, `${name}: compare prices at Amazon, eBay, Walmart, AliExpress and more, plus what to check before you buy.`, url.origin + "/en/best/" + b.slug, body, `${alt}<meta property="og:image" content="${esc(img.src || "")}"><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`, "en"));
+  return html(shell(title, `${name}: ${ai?.who || L.dflt}`, url.origin + "/" + lang + "/best/" + b.slug, body, `${bestAlt(url.origin, "/best/" + b.slug)}<meta property="og:image" content="${esc(img.src || "")}"><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`, lang));
 }
-function bestIndexEn(url) {
-  const body = `<section class="dh" dir="ltr" style="background:var(--card);padding:56px 20px 40px;text-align:center"><div style="max-width:760px;margin:auto" data-notr><h1 style="font-size:clamp(32px,5vw,52px)">The most wanted products: ${YR()} comparisons</h1><p style="color:var(--mut)">For each product: what to check before you buy, common mistakes, and prices at every store.</p></div></section>
-<main dir="ltr" data-notr style="max-width:1100px">${Object.entries(CAT_EN).map(([k, v]) => `<h2>${esc(v)}</h2><div class="sub">${BEST.filter(x => x.c === k).map(x => `<a href="/en/best/${x.slug}">${esc(TQ(x.q))}</a>`).join("")}</div>`).join("")}</main>
+async function bestIndexL(env, url, lang) {
+  const L = await bestLabels(env, lang);
+  let names = {}; if (lang !== "en") { try { names = await translateStrings(env, lang, BEST.map(x => TQ(x.q))); } catch {} }
+  const CAT = { baby: L.Baby, home: L.Home, sport: L.Sports, tools: L.Tools };
+  const D = lang === "ar" ? "rtl" : "ltr";
+  const body = `<section class="dh" dir="${D}" style="background:var(--card);padding:56px 20px 40px;text-align:center"><div style="max-width:760px;margin:auto" data-notr><h1 style="font-size:clamp(32px,5vw,52px)">${esc(L.idxT)} ${YR()}</h1><p style="color:var(--mut)">${esc(L.idxD)}</p></div></section>
+<main dir="${D}" data-notr style="max-width:1100px">${Object.entries(CAT).map(([k, v]) => `<h2>${esc(v)}</h2><div class="sub">${BEST.filter(x => x.c === k).map(x => `<a href="/${lang}/best/${x.slug}">${esc(names[TQ(x.q)] || TQ(x.q))}</a>`).join("")}</div>`).join("")}</main>
 <style>.sub{display:flex;flex-wrap:wrap;gap:10px}.sub a{background:var(--card);border-radius:99px;padding:10px 18px;text-decoration:none;font-size:16px}.sub a:hover{background:var(--acc);color:#fff}</style>`;
-  return html(shell(`Product comparisons ${YR()}`, "Price comparisons and buying guides for the most wanted products: baby, home, sports and tools.", url.origin + "/en/best", body, `<link rel="alternate" hreflang="he" href="${url.origin}/best"><link rel="alternate" hreflang="en" href="${url.origin}/en/best">`, "en"));
+  return html(shell(`${L.idxT} ${YR()}`, L.idxD, url.origin + "/" + lang + "/best", body, bestAlt(url.origin, "/best"), lang));
 }
 function bestIndex(url) {
   const body = `<section class="dh" style="background:var(--card);padding:56px 20px 40px;text-align:center"><div style="max-width:760px;margin:auto"><h1 style="font-size:clamp(32px,5vw,52px)">המוצרים הכי מבוקשים: השוואות ${YR()}</h1><p style="color:var(--mut)">לכל מוצר: מה לבדוק לפני שקונים, טעויות נפוצות, והשוואת מחירים בכל החנויות.</p></div></section>
