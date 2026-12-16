@@ -9,6 +9,7 @@ import BEST from "../content/best.json";
 import VS from "../content/vs.json";
 import CARS from "../content/cars.json";
 import GIFTS from "../content/gifts.json";
+import GUIDES from "../content/guides.json";
 
 const MODEL = "claude-haiku-5-5";
 const LIMIT = 20, WINDOW = 10 * 60e3;
@@ -93,6 +94,7 @@ export default {
     if (p === "/deals") return dealsPage(url, env);
     if (p === "/best") return bestIndex(url);
     { const mb = p.match(/^\/([a-z]{2})\/best$/); if (mb && LN[mb[1]]) return bestIndexL(env, url, mb[1]); }
+    { const mu = p.match(/^(?:\/([a-z]{2}))?\/guide(?:\/([a-z0-9-]{2,80}))?$/); if (mu && (!mu[1] || LN[mu[1]])) return mu[2] ? guidePage(env, url, mu[2], mu[1] || "") : guideIndex(url, mu[1] || ""); }
     { const mg = p.match(/^(?:\/([a-z]{2}))?\/gifts(?:\/([a-z0-9-]{2,60}))?$/); if (mg && (!mg[1] || LN[mg[1]])) return mg[2] ? giftPage(env, url, mg[2], mg[1] || "") : giftIndex(url, mg[1] || ""); }
     if (p === "/car" || p === "/en/car") return carIndex(url, p.startsWith("/en"));
     { const mc = p.match(/^(\/en)?\/car\/([a-z0-9-]{1,40})(?:\/([a-z0-9-]{1,40}))?$/); if (mc) return mc[3] ? carModel(env, url, mc[2], mc[3], !!mc[1]) : carMake(url, mc[2], !!mc[1]); }
@@ -158,6 +160,7 @@ async function home(req, env, url, reg = null) {
        .replace("/*EBAY*/''", JSON.stringify(String(env.EBAY_CAMPID || "").replace(/[^0-9]/g, "")))
        .replace("/*GEO2*/''", JSON.stringify(String(req.cf?.country || "").slice(0, 2)))
        .replace("/*OFFERS*/false", String(!!(env.EBAY_CLIENT_ID && env.EBAY_CLIENT_SECRET)))
+       .replace("/*CARS*/[]", JSON.stringify(CARS.makes.map(mk => [mk.m, CAR_HE[mk.m] || mk.m, mk.s, mk.models.map(m => [m.n, m.s])])))
        .replace("/*CATEG*/[]", JSON.stringify(CATEG.map(c => ({ slug: c.slug, n: c.n, d: c.d, icon: c.icon }))))
        .replace("/*DEALS*/[]", JSON.stringify(liveDeals().slice(0, 12)).replace(/</g, "\\u003c"))
        .replace("/*STORES*/[]", JSON.stringify(STORES).replace(/</g, "\\u003c"))
@@ -246,7 +249,7 @@ footer{background:var(--panel)!important;border-top:3px solid #ff7100!important}
 footer a:hover{color:#ff7100}
 </style></head><body>
 <header><div class="h1r"><a class="logo" href="/" data-logo><b>Find</b>ly</a><form class="hs" action="/" method="get" role="search"><input name="q" placeholder="חפשו כל דבר: אייפון, שואב, עגלה..." aria-label="חיפוש"><button aria-label="השוואה">השוואה</button></form><a class="hcart" href="/?cart=open" aria-label="הסל שלי"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l3 12h11l2-8H6"/></svg></a><select data-lang aria-label="שפה" style="background:none;color:#fff;border:1px solid #ffffff66;border-radius:99px;padding:6px 10px"></select></div>
-<nav class="dnav" aria-label="מחלקות"><a href="/#deps" class="all">☰ כל המחלקות</a><a href="/deals">מבצעים</a><a href="/best">השוואות</a><a href="/vs">מה עדיף?</a><a href="/gifts">🎁 מתנות</a><a href="/car">אביזרים לרכב שלי</a>${CATEG.map(c => `<a href="/d/${c.slug}"${url.endsWith("/d/" + c.slug) ? ' aria-current="page"' : ""}>${esc(c.n)}</a>`).join("")}<a href="/maamarim">מדריכים</a><a href="/stores">כל החנויות</a><a href="/pro">למעצבים וקבלנים</a></nav></header>
+<nav class="dnav" aria-label="מחלקות"><a href="/#deps" class="all">☰ כל המחלקות</a><a href="/deals">מבצעים</a><a href="/best">השוואות</a><a href="/vs">מה עדיף?</a><a href="/gifts">🎁 מתנות</a><a href="/guide">איך לבחור</a><a href="/car">אביזרים לרכב שלי</a>${CATEG.map(c => `<a href="/d/${c.slug}"${url.endsWith("/d/" + c.slug) ? ' aria-current="page"' : ""}>${esc(c.n)}</a>`).join("")}<a href="/maamarim">מדריכים</a><a href="/stores">כל החנויות</a><a href="/pro">למעצבים וקבלנים</a></nav></header>
 ${body}
 <script>{try{const m=JSON.parse(localStorage.getItem("bm-mkt")||"null");const D={IL:"com",US:"com",GB:"co.uk",CA:"ca",AU:"com.au",DE:"de",FR:"fr",IT:"it",ES:"es",NL:"nl",BE:"com.be",SE:"se",PL:"pl",TR:"com.tr",AE:"ae",SA:"sa",EG:"eg",IN:"in",JP:"co.jp",SG:"sg",BR:"com.br",MX:"com.mx"};const d=D[m];const T=${TAGS_JSON.replace(/</g, "\\u003c")};if(d&&d!=="com")for(const a of document.querySelectorAll('a[href^="https://www.amazon.com/s"]')){const u=new URL(a.href);const k=u.searchParams.get("k");a.href="https://www.amazon."+d+"/s?k="+encodeURIComponent(k)+(T[d]?"&tag="+encodeURIComponent(T[d]):"");}}catch(e){}}</script>
 ${FOOTER}
@@ -291,7 +294,7 @@ async function pingIndexNow(env) {
 }
 async function sitemap(url, env) {
   const cats = (await supShowcase(env, 500)).map(c => ["/c/" + c.id, new Date(c.created || Date.now()).toISOString().slice(0, 10)]);
-  const u = [["/", "2026-12-13"], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date]), ["/en/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/en/maamar/" + a.slug, a.date]), ["/suppliers", "2026-12-13"], ["/pro", "2026-12-14"], ["/stores", "2026-12-14"], ["/deals", new Date().toISOString().slice(0, 10)], ...CATEG.map(c => ["/d/" + c.slug, "2026-12-14"]), ["/best", "2026-12-14"], ...BEST.map(b => ["/best/" + b.slug, "2026-12-14"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/best", "2026-12-15"], ...BEST.map(b => ["/" + l + "/best/" + b.slug, "2026-12-15"])]), ["/vs", "2026-12-15"], ["/gifts", "2026-12-16"], ...GIFTS.map(g => ["/gifts/" + g.slug, "2026-12-16"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/gifts", "2026-12-16"], ...GIFTS.map(g => ["/" + l + "/gifts/" + g.slug, "2026-12-16"])]), ["/car", "2026-12-15"], ["/en/car", "2026-12-15"], ...CARS.makes.flatMap(mk => ["", "/en"].flatMap(b => [[b + "/car/" + mk.s, "2026-12-15"], ...mk.models.map(md => [b + "/car/" + mk.s + "/" + md.s, "2026-12-15"])])), ...VS.map(v => ["/vs/" + v.slug, "2026-12-15"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/vs", "2026-12-15"], ...VS.map(v => ["/" + l + "/vs/" + v.slug, "2026-12-15"])]), ["/about", "2026-12-14"], ["/privacy", "2026-12-14"], ["/terms", "2026-12-14"], ["/contact", "2026-12-14"], ["/accessibility", "2026-12-14"], ...cats];
+  const u = [["/", "2026-12-13"], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date]), ["/en/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/en/maamar/" + a.slug, a.date]), ["/suppliers", "2026-12-13"], ["/pro", "2026-12-14"], ["/stores", "2026-12-14"], ["/deals", new Date().toISOString().slice(0, 10)], ...CATEG.map(c => ["/d/" + c.slug, "2026-12-14"]), ["/best", "2026-12-14"], ...BEST.map(b => ["/best/" + b.slug, "2026-12-14"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/best", "2026-12-15"], ...BEST.map(b => ["/" + l + "/best/" + b.slug, "2026-12-15"])]), ["/vs", "2026-12-15"], ["/guide", "2026-12-16"], ...GUIDES.map(g => ["/guide/" + g.slug, "2026-12-16"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/guide", "2026-12-16"], ...GUIDES.map(g => ["/" + l + "/guide/" + g.slug, "2026-12-16"])]), ["/gifts", "2026-12-16"], ...GIFTS.map(g => ["/gifts/" + g.slug, "2026-12-16"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/gifts", "2026-12-16"], ...GIFTS.map(g => ["/" + l + "/gifts/" + g.slug, "2026-12-16"])]), ["/car", "2026-12-15"], ["/en/car", "2026-12-15"], ...CARS.makes.flatMap(mk => ["", "/en"].flatMap(b => [[b + "/car/" + mk.s, "2026-12-15"], ...mk.models.map(md => [b + "/car/" + mk.s + "/" + md.s, "2026-12-15"])])), ...VS.map(v => ["/vs/" + v.slug, "2026-12-15"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/vs", "2026-12-15"], ...VS.map(v => ["/" + l + "/vs/" + v.slug, "2026-12-15"])]), ["/about", "2026-12-14"], ["/privacy", "2026-12-14"], ["/terms", "2026-12-14"], ["/contact", "2026-12-14"], ["/accessibility", "2026-12-14"], ...cats];
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${u.map(([p, d]) => `<url><loc>${url.origin}${encodeURI(p)}</loc><lastmod>${d}</lastmod></url>`).join("\n")}\n</urlset>`, { headers: { "content-type": "application/xml" } });
 }
 
@@ -1547,6 +1550,66 @@ function giftIndex(url, lang) {
   const body = `<section class="hero"><div><span class="tag">🎁 ${YR()}</span><h1>${he ? "מדריכי מתנות" : "Gift guides"}</h1><p>${he ? "רעיונות למתנה לכל אחד ולכל חג, עם השוואת מחירים בכל החנויות." : "Gift ideas for everyone and every holiday, with prices compared across stores."}</p></div></section><main style="max-width:1000px"><div class="sub">${GIFTS.map(x => `<a href="${B}/gifts/${x.slug}">${esc(he ? x.he : x.en)}</a>`).join("")}</div></main>`;
   return html(shell(he ? "מדריכי מתנות " + YR() : "Gift guides " + YR(), he ? "רעיונות למתנה לכל אחד ולכל חג." : "Gift ideas for everyone, with prices compared across stores.", url.origin + B + "/gifts", body, giftAlt(url.origin, "/gifts"), lang));
 }
+// ===== מדריכי "איך לבחור": עצות לפני קנייה, בכל השפות =====
+async function guideAI(env, g, lang) {
+  const key = "t:gd1:" + (lang || "he") + ":" + g.slug;
+  try { const got = await doJSON(env, "tget", { keys: [key] }); if (got[key]) return JSON.parse(got[key]); } catch {}
+  if (!env.ANTHROPIC_API_KEY) return null;
+  const LNAME = lang ? (LN[lang] || "English") : "Hebrew";
+  try {
+    const t = await Promise.race([claude(env, { max_tokens: 3000, system: `You write a practical, honest buying guide for a price-comparison site, in ${LNAME}. Answer ONLY in this exact line format, one item per line, no other text:
+NAME: the product name in ${LNAME}
+TITLE: SEO title in ${LNAME} meaning "How to choose a <product> in ${YR()}: the complete guide"
+INTRO: 2 sentences
+STEP: what to check | 1-2 sentences explaining why and how   (write exactly 7 STEP lines)
+MISTAKE: a common mistake buyers make, one sentence   (exactly 3)
+TIP: one money-saving tip, one sentence   (exactly 2)
+Q: a question shoppers ask
+ANS: its answer, 1-2 sentences   (exactly 4 Q/ANS pairs)
+Never name brands or models, never give prices, ratings or statistics, never invent facts. Safety-related advice must be general and correct.`, messages: [{ role: "user", content: g.q + " (" + g.he + ")" }] }), new Promise((_, r) => setTimeout(() => r(new Error("slow")), 25000))]);
+    const S = (x, n) => cut(String(x || "").trim(), n);
+    const o = { steps: [], mis: [], tips: [], faq: [] };
+    for (const raw of String(t).split(/\r?\n/)) {
+      const m = raw.trim().replace(/^[*•\-–\d.)\s]+/, "").match(/^(NAME|TITLE|INTRO|STEP|MISTAKE|TIP|Q|ANS)\s*[:：]\s*(.+)$/i); if (!m) continue;
+      const k = m[1].toUpperCase(), v = m[2];
+      if (k === "NAME") o.name = S(v, 80); else if (k === "TITLE") o.title = S(v, 140); else if (k === "INTRO") o.intro = S(v, 400);
+      else if (k === "STEP" && o.steps.length < 9) { const c = v.split("|"); if (c.length >= 2) o.steps.push([S(c[0], 100), S(c.slice(1).join("|"), 400)]); }
+      else if (k === "MISTAKE" && o.mis.length < 4) o.mis.push(S(v, 300)); else if (k === "TIP" && o.tips.length < 3) o.tips.push(S(v, 300));
+      else if (k === "Q" && o.faq.length < 5) o.faq.push({ q: S(v, 160), a: "" });
+      else if (k === "ANS" && o.faq.length && !o.faq[o.faq.length - 1].a) o.faq[o.faq.length - 1].a = S(v, 400);
+    }
+    o.faq = o.faq.filter(f => f.q && f.a);
+    if (!o.name || !o.title || o.steps.length < 5) return null;
+    await doJSON(env, "tput", { map: { [key]: JSON.stringify(o) } });
+    return o;
+  } catch { return null; }
+}
+async function guidePage(env, url, slug, lang) {
+  const g = GUIDES.find(x => x.slug === slug); const B = lang ? "/" + lang : "";
+  if (!g) return Response.redirect(url.origin + B + "/guide", 302);
+  const ai = await guideAI(env, g, lang);
+  if (!ai) return html(shell(lang ? "Coming soon" : "המדריך בהכנה", "", url.origin + B + "/guide/" + g.slug, `<main><h1>${lang ? "This guide is being written. Please try again in a minute." : "המדריך נכתב עכשיו. נסו שוב בעוד דקה."}</h1><p><a href="/?q=${encodeURIComponent(g.q)}">${lang ? "Compare prices now →" : "להשוואת מחירים עכשיו ←"}</a></p></main>`, "", lang), 503);
+  const E = { he: ["מה לבדוק לפני שקונים", "טעויות נפוצות", "איך לחסוך", "שאלות ותשובות", "השוואת מחירים", "כל החנויות ←", "עוד מדריכים", "מדריך קנייה"], en: ["What to check before you buy", "Common mistakes", "How to save", "FAQ", "Compare prices", "All stores →", "More guides", "Buying guide"] };
+  let L = lang ? E.en : E.he;
+  if (lang && lang !== "en") { let m = {}; try { m = await translateStrings(env, lang, E.en); } catch {} L = E.en.map(x => m[x] || x); }
+  const D = !lang || lang === "ar" ? "rtl" : "ltr";
+  const body = `<section class="hero" dir="${D}"><div data-notr><span class="tag">${esc(L[7])}</span><h1>${esc(ai.title)}</h1><p>${esc(ai.intro || "")}</p></div></section>
+<main dir="${D}" data-notr style="max-width:860px">
+<h2>${esc(L[0])}</h2><ol class="gs">${ai.steps.map(([a, b]) => `<li><b>${esc(a)}</b><p>${esc(b)}</p></li>`).join("")}</ol>
+${ai.mis.length ? `<h2>${esc(L[1])}</h2><ul class="gm">${ai.mis.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+${ai.tips.length ? `<h2>${esc(L[2])}</h2><ul class="gt">${ai.tips.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+<h2>${esc(L[4])}: ${esc(ai.name)}</h2><div class="gb">${bestLinks(env, g.q, g.c).slice(0, 6).map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="nofollow sponsored noopener">${esc(n)}</a>`).join("")}<a class="all" href="${B}/?q=${encodeURIComponent(g.q)}">${esc(L[5])}</a></div>
+${ai.faq.length ? `<h2>${esc(L[3])}</h2><div class="fq">${ai.faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}</div>` : ""}
+<h2>${esc(L[6])}</h2><div class="sub">${GUIDES.filter(x => x !== g && x.c === g.c).concat(GUIDES.filter(x => x.c !== g.c)).slice(0, 10).map(x => `<a href="${B}/guide/${x.slug}">${esc(lang ? x.q : x.he)}</a>`).join("")}</div></main>
+<style>.gs{padding-inline-start:22px;display:grid;gap:10px}.gs li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}.gs li::marker{color:#ff7100;font-weight:800}.gs b{font-size:18px}.gs p{margin:4px 0 0}.gm li,.gt li{margin:6px 0;line-height:1.6}.gm li::marker{content:"⚠️ "}.gt li::marker{content:"💡 "}.gb{display:flex;flex-wrap:wrap;gap:8px}.gb a{background:#ffd814;color:#0f1111;border-radius:99px;padding:9px 16px;text-decoration:none;font-weight:700;min-height:44px;display:inline-flex;align-items:center}.gb a.all{background:var(--panel);border:1px solid var(--line);color:inherit}.fq{display:grid;gap:8px}.fq details{border-radius:12px;padding:12px 16px}.fq summary{font-weight:700;cursor:pointer}.sub{display:flex;flex-wrap:wrap;gap:10px}</style>`;
+  const ld = `<script type="application/ld+json">${JSON.stringify([{ "@context": "https://schema.org", "@type": "HowTo", name: ai.title, step: ai.steps.map(([a, b], i) => ({ "@type": "HowToStep", position: i + 1, name: a, text: b })) }, ...(ai.faq.length ? [{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: ai.faq.map(f => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }] : [])]).replace(/</g, "\\u003c")}</script>`;
+  return html(shell(ai.title, ai.intro || ai.title, url.origin + B + "/guide/" + g.slug, body, giftAlt(url.origin, "/guide/" + g.slug) + ld, lang));
+}
+function guideIndex(url, lang) {
+  const B = lang ? "/" + lang : "", he = !lang;
+  const body = `<section class="hero"><div><span class="tag">${he ? "מדריכי קנייה" : "Buying guides"}</span><h1>${he ? "איך לבחור נכון: " + GUIDES.length + " מדריכים לפני שקונים" : GUIDES.length + " buying guides: how to choose right"}</h1><p>${he ? "מה לבדוק, אילו טעויות לא לעשות ואיך לחסוך, לכל מוצר." : "What to check, which mistakes to avoid and how to save, for every product."}</p></div></section><main style="max-width:1000px"><div class="sub" style="display:flex;flex-wrap:wrap;gap:10px">${GUIDES.map(x => `<a style="background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:10px 18px;text-decoration:none" href="${B}/guide/${x.slug}">${esc(he ? "איך לבחור " + x.he : "How to choose a " + x.q)}</a>`).join("")}</div></main>`;
+  return html(shell(he ? "מדריכי קנייה: איך לבחור נכון" : "Buying guides: how to choose", he ? "מדריכים לפני קנייה: מה לבדוק ואיך לחסוך." : "Buying guides: what to check and how to save.", url.origin + B + "/guide", body, giftAlt(url.origin, "/guide"), lang));
+}
 function bestIndex(url) {
   const body = `<section class="dh" style="background:var(--card);padding:56px 20px 40px;text-align:center"><div style="max-width:760px;margin:auto"><h1 style="font-size:clamp(32px,5vw,52px)">המוצרים הכי מבוקשים: השוואות ${YR()}</h1><p style="color:var(--mut)">לכל מוצר: מה לבדוק לפני שקונים, טעויות נפוצות, והשוואת מחירים בכל החנויות.</p></div></section>
 <main style="max-width:1100px">${Object.entries(BCATS).filter(([k]) => BEST.some(x => x.c === k)).map(([k, v]) => `<h2>${esc(v)}</h2><div class="sub">${BEST.filter(x => x.c === k).map(x => `<a href="/best/${x.slug}">${esc(x.n)}</a>`).join("")}</div>`).join("")}</main>
@@ -1561,7 +1624,8 @@ function deptPage(url, slug) {
   const sv = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   const q = x => "/?q=" + encodeURIComponent(x) + (c.b2b ? "&b2b=1" : "");
   const st = STORES.filter(x => c.b2b ? x.b2b : x.t.includes(c.n) || x.t.some(t => c.n.includes(t))).slice(0, 24);
-  const body = `<section class="dh"><div><span class="dic">${sv(c.icon)}</span><h1>${esc(c.n)}</h1><p>${esc(c.d)}. ${c.b2b ? "מצאו ספקים, מפעלים וסיטונאים בכל העולם, והשוו ביניהם בקלות." : "בחרו תת-קטגוריה, ונמצא לכם את המוצרים המתאימים וישווה מחירים בכל החנויות."}</p>
+  const carBox = slug === "car" ? `<a href="/car" style="display:block;margin:18px auto 0;max-width:640px;background:#ff7100;color:#fff;border-radius:14px;padding:16px 20px;font-weight:800;font-size:19px;text-decoration:none">🚗 בחרו את הרכב שלכם (43 יצרנים, 249 דגמים) וקבלו את כל האביזרים שמתאימים לו ←</a>` : "";
+  const body = `<section class="dh"><div><span class="dic">${sv(c.icon)}</span><h1>${esc(c.n)}</h1>${carBox}<p>${esc(c.d)}. ${c.b2b ? "מצאו ספקים, מפעלים וסיטונאים בכל העולם, והשוו ביניהם בקלות." : "בחרו תת-קטגוריה, ונמצא לכם את המוצרים המתאימים וישווה מחירים בכל החנויות."}</p>
 <form class="ds" action="/" method="get"><input name="q" placeholder="${c.b2b ? "מה אתם צריכים לייצר או לקנות בכמויות?" : "חיפוש ב" + esc(c.n)}" aria-label="חיפוש">${c.b2b ? '<input type="hidden" name="b2b" value="1">' : ""}<button>חיפוש</button></form></div></section>
 <main style="max-width:1100px">
 <h2>תתי-קטגוריות</h2><div class="sub">${c.subs.map(x => `<a href="${q(x)}">${esc(x)}</a>`).join("")}</div>

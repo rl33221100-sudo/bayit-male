@@ -56,7 +56,7 @@ nav a:hover,nav a.on{background:var(--acc);opacity:1}
 </div>
 <div class="mk2"><div class="w">
 <button type="button" id="allDeps" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>כל המחלקות</button>
-<nav class="scroll" id="nav"><a href="/deals">מבצעים</a><a href="#hot">מחפשים עכשיו</a><a href="/d/b2b">ספקים ומפעלים</a><a href="/pro">למעצבים וקבלנים</a><a href="#kelim">כלים חכמים</a><a href="#gift">רשימת מתנות</a><a href="/stores">כל החנויות</a><a href="/suppliers">למוכרים</a><a href="/best">השוואות</a><a href="/d/electronics">אלקטרוניקה</a><a href="/d/phones">טלפונים</a><a href="/d/appliances">מוצרי חשמל</a><a href="/d/fashion">אופנה</a><a href="/d/baby">תינוקות</a><a href="/d/home">בית ועיצוב</a><a href="/d/sport">ספורט</a><a href="/d/tools">כלי עבודה</a><a href="/d/grocery">סופר ומזון</a></nav>
+<nav class="scroll" id="nav"><a href="/deals">מבצעים</a><a href="/car">🚗 אביזרים לרכב שלי</a><a href="/gifts">🎁 מתנות</a><a href="/guide">איך לבחור</a><a href="#hot">מחפשים עכשיו</a><a href="/d/b2b">ספקים ומפעלים</a><a href="/pro">למעצבים וקבלנים</a><a href="#kelim">כלים חכמים</a><a href="#gift">רשימת מתנות</a><a href="/stores">כל החנויות</a><a href="/suppliers">למוכרים</a><a href="/best">השוואות</a><a href="/d/electronics">אלקטרוניקה</a><a href="/d/phones">טלפונים</a><a href="/d/appliances">מוצרי חשמל</a><a href="/d/fashion">אופנה</a><a href="/d/baby">תינוקות</a><a href="/d/home">בית ועיצוב</a><a href="/d/sport">ספורט</a><a href="/d/tools">כלי עבודה</a><a href="/d/grocery">סופר ומזון</a></nav>
 </div></div>
 <div id="mega" hidden><div class="w" id="megaL"></div></div>
 </header>
@@ -109,7 +109,7 @@ nav a:hover,nav a.on{background:var(--acc);opacity:1}
 <div class="shc" id="shc"></div>
 <div class="sht"><span>✓ חינם</span><span>✓ בלי הרשמה</span><span>✓ משלמים ישירות בחנות</span><span>✓ 17 שפות</span></div>
 </div>
-<div class="acg" id="acg"></div><a href="/gifts" class="gfb">🎁 מדריכי מתנות לחגים: רעיונות לכל אחד, עם השוואת מחירים <b>←</b></a>
+<div class="acg" id="acg"></div><a href="/gifts" class="gfb">🎁 מדריכי מתנות לחגים: רעיונות לכל אחד, עם השוואת מחירים <b>←</b></a><section class="carw" aria-labelledby="carwT"><h2 id="carwT">🚗 אביזרים לרכב שלכם</h2><p>בחרו יצרן ודגם, ותקבלו את כל מה שמתאים לרכב: מהלוגו ועד אוהל גג, בחנויות ב-37 מדינות.</p><form id="carF"><label><span class="sr">יצרן</span><select id="carM" required><option value="">יצרן</option></select></label><label><span class="sr">דגם</span><select id="carD" required disabled><option value="">דגם</option></select></label><button>לאביזרים ←</button></form></section>
 <div class="trn" id="trn" hidden></div>
 </section>
 <section class="hero" id="hero"><div class="w mkh">
@@ -714,6 +714,7 @@ const STORES=/*STORES*/[];
 const OFFERS_ON=/*OFFERS*/false;
 const DEALS=/*DEALS*/[];
 const CATEG=/*CATEG*/[];
+const CARS=/*CARS*/[];
 let MODE=new URLSearchParams(location.search).get('b2b')?'b2b':'retail';
 const UPDATED='13.12.2026';
 const CATS={baby:'תינוקות',home:'עיצוב הבית',sport:'ספורט',tools:'כלי עבודה ושיפוץ'};
@@ -1402,7 +1403,14 @@ a{text-underline-offset:3px}
 .buyb,.pbtn{background:#ffd814!important;color:#0f1111!important;border-radius:99px!important}
 .buyb:hover,.pbtn:hover{background:#f7ca00!important}
 @media(max-width:760px){.sh{padding-top:22px!important}.acg{border-radius:0;margin-top:14px!important}.acg a{flex-basis:80px;font-size:12.5px!important}.acg .ai{width:58px!important;height:58px}.sec>.w{border-radius:0}.shf button{padding:0 18px!important}}
+.carw{max-width:1100px;margin:12px auto 0;background:var(--card);border-radius:12px;padding:18px 20px;box-shadow:0 2px 10px rgba(0,0,0,.08)}.carw h2{margin:0 0 4px;font-size:22px}.carw p{margin:0 0 12px;color:var(--mut)}#carF{display:flex;flex-wrap:wrap;gap:10px}#carF label{flex:1 1 180px}#carF select{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}#carF button{background:#ff7100;color:#fff;border:0;border-radius:10px;padding:12px 22px;font:inherit;font-weight:800;font-size:16px;cursor:pointer}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .gfb{display:block;max-width:1100px;margin:12px auto 0;background:linear-gradient(90deg,#ff7100,#ff9a3d);color:#fff!important;border-radius:12px;padding:14px 18px;font-weight:800;font-size:17px;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.1)}.gfb:hover{filter:brightness(1.05)}
 </style>
+<script>
+(function(){try{const M=document.getElementById('carM'),D=document.getElementById('carD'),F=document.getElementById('carF');if(!M||!CARS.length)return;
+M.innerHTML='<option value="">יצרן</option>'+CARS.map((c,i)=>'<option value="'+i+'">'+c[1]+(c[1]!==c[0]?' · '+c[0]:'')+'</option>').join('');
+M.onchange=()=>{const c=CARS[M.value];D.disabled=!c;D.innerHTML='<option value="">דגם</option>'+(c?c[3].map(m=>'<option value="'+m[1]+'">'+m[0]+'</option>').join(''):'');};
+F.onsubmit=e=>{e.preventDefault();const c=CARS[M.value];if(!c)return M.focus();location.href='/car/'+c[2]+(D.value?'/'+D.value:'');};}catch(_){}})();
+</script>
 </body>
 </html>
