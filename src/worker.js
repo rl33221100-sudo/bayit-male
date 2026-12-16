@@ -1493,7 +1493,7 @@ function carIndex(url, en) {
   const B = en ? "/en" : "";
   const body = `<section class="hero"><div><span class="tag">${en ? "Car parts & accessories" : "רכב ואביזרים"}</span><h1>${en ? "Accessories for every car" : "כל האביזרים לכל רכב"}</h1><p>${en ? "Choose your car and see everything for it, from the badge to a rooftop tent, at stores in 37 countries." : "בחרו את הרכב שלכם, ותראו את כל מה שיש בשבילו: מהלוגו ועד אוהל גג, בחנויות ב-37 מדינות."}</p></div></section>
 <main style="max-width:1100px"><h2>${en ? "Choose a make" : "בחרו יצרן"}</h2><div class="cm">${CARS.makes.map(mk => `<a href="${B}/car/${mk.s}">${esc(carName(mk, en))}<small>${mk.models.length} ${en ? "models" : "דגמים"}</small></a>`).join("")}</div></main>${CAR_CSS}`;
-  return html(shell(en ? "Car accessories for every make and model | Findly" : "אביזרים לכל רכב: כל היצרנים והדגמים", en ? "Find accessories and parts for your exact car and compare prices at stores in 37 countries." : "אביזרים וחלקים לכל דגם רכב, והשוואת מחירים בחנויות ב-37 מדינות.", url.origin + B + "/car", body, carAlt(url.origin, "/car"), en ? "en" : ""));
+  return html(shell(en ? "Car accessories for every make and model" : "אביזרים לכל רכב: כל היצרנים והדגמים", en ? "Find accessories and parts for your exact car and compare prices at stores in 37 countries." : "אביזרים וחלקים לכל דגם רכב, והשוואת מחירים בחנויות ב-37 מדינות.", url.origin + B + "/car", body, carAlt(url.origin, "/car"), en ? "en" : ""));
 }
 function carMake(url, ms, en) {
   const mk = CARS.makes.find(x => x.s === ms); const B = en ? "/en" : "";
@@ -1502,7 +1502,7 @@ function carMake(url, ms, en) {
   const body = `<section class="hero"><div><span class="tag">${esc(N)}</span><h1>${en ? esc(N) + " accessories by model" : "אביזרים ל" + esc(N) + " לפי דגם"}</h1></div></section>
 <main style="max-width:1100px"><h2>${en ? "Choose your model" : "בחרו דגם"}</h2><div class="cm">${mk.models.map(m => `<a href="${B}/car/${mk.s}/${m.s}" dir="ltr">${esc(mk.m + " " + m.n)}</a>`).join("")}</div>
 <h2>${en ? "Other makes" : "יצרנים נוספים"}</h2><div class="ls">${CARS.makes.filter(x => x !== mk).map(x => `<a href="${B}/car/${x.s}">${esc(carName(x, en))}</a>`).join("")}</div></main>${CAR_CSS}`;
-  return html(shell(en ? `${N} accessories and parts for every model | Findly` : `אביזרים ל${N}: כל הדגמים`, en ? `Accessories for every ${N} model, compared across stores.` : `אביזרים וחלקים לכל דגמי ${N}, עם השוואת מחירים בחנויות.`, url.origin + B + "/car/" + mk.s, body, carAlt(url.origin, "/car/" + mk.s), en ? "en" : ""));
+  return html(shell(en ? `${N} accessories and parts for every model` : `אביזרים ל${N}: כל הדגמים`, en ? `Accessories for every ${N} model, compared across stores.` : `אביזרים וחלקים לכל דגמי ${N}, עם השוואת מחירים בחנויות.`, url.origin + B + "/car/" + mk.s, body, carAlt(url.origin, "/car/" + mk.s), en ? "en" : ""));
 }
 function carModel(env, url, ms, mds, en) {
   const mk = CARS.makes.find(x => x.s === ms), md = mk && mk.models.find(x => x.s === mds); const B = en ? "/en" : "";
@@ -1517,7 +1517,7 @@ ${loc.length ? `<h2>${en ? "Car stores in this country" : "חנויות רכב �
 <p class="bnote" style="color:var(--mut);font-size:15px">${en ? "Always check the part fits your car's year and trim before you buy. Price, shipping and availability are set by each store." : "לפני שקונים, בדקו שהחלק מתאים לשנת הייצור ולגרסה של הרכב שלכם. המחיר, המשלוח והזמינות נקבעים בחנות."}</p>
 <h2>${en ? "More " + esc(mk.m) + " models" : "עוד דגמים של " + esc(carName(mk, false))}</h2><div class="ls">${mk.models.filter(x => x !== md).map(x => `<a href="${B}/car/${mk.s}/${x.s}" dir="ltr">${esc(mk.m + " " + x.n)}</a>`).join("")}</div></main>${CAR_CSS}`;
   const canon = url.origin + B + "/car/" + mk.s + "/" + md.s;
-  return html(shell(en ? `${car} accessories & parts: compare prices ${YR()} | Findly` : `אביזרים ל${N} ${YR()}: השוואת מחירים בכל החנויות`, en ? `Floor mats, seat covers, LED bulbs, roof racks and ${CARS.acc.length - 4} more accessories for the ${car}. Compare prices across stores.` : `שטיחונים, כיסויי מושבים, נורות LED, גגונים ועוד ${CARS.acc.length - 4} סוגי אביזרים ל${N}. השוואת מחירים בכל החנויות.`, canon, body, carAlt(url.origin, "/car/" + mk.s + "/" + md.s), en ? "en" : ""));
+  return html(shell(en ? `${car} accessories & parts: compare prices ${YR()}` : `אביזרים ל${N} ${YR()}: השוואת מחירים בכל החנויות`, en ? `Floor mats, seat covers, LED bulbs, roof racks and ${CARS.acc.length - 4} more accessories for the ${car}. Compare prices across stores.` : `שטיחונים, כיסויי מושבים, נורות LED, גגונים ועוד ${CARS.acc.length - 4} סוגי אביזרים ל${N}. השוואת מחירים בכל החנויות.`, canon, body, carAlt(url.origin, "/car/" + mk.s + "/" + md.s), en ? "en" : ""));
 }
 // ===== מדריכי מתנות: 18 מדריכים, בכל השפות =====
 async function giftText(env, g, lang) {
@@ -1540,12 +1540,12 @@ async function giftPage(env, url, slug, lang) {
 <h2>${esc(L.more)}</h2><div class="sub">${GIFTS.filter(x => x !== g).map(x => `<a href="${B}/gifts/${x.slug}">${esc(he ? x.he : x.en)}</a>`).join("")}</div></main>
 <style>.gl{list-style:none;padding:0;display:grid;gap:12px}.gl li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.gh b{font-size:18px}.gl .bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.gl .bt a{background:#ffd814;color:#0f1111;border-radius:99px;padding:8px 14px;text-decoration:none;font-weight:700;min-height:44px;display:inline-flex;align-items:center}.gl .bt a.all{background:var(--panel);border:1px solid var(--line);color:inherit}.gl .bt a:hover{filter:brightness(.95)}</style>`;
   const ld = `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "ItemList", name: T.title, itemListElement: T.items.map((n, k) => ({ "@type": "ListItem", position: k + 1, name: n })) }).replace(/</g, "\\u003c")}</script>`;
-  return html(shell(`${T.title} ${Y} | Findly`, `${T.title}: ${T.items.slice(0, 4).join(", ")}…`, url.origin + B + "/gifts/" + g.slug, body, giftAlt(url.origin, "/gifts/" + g.slug) + ld, lang));
+  return html(shell(`${T.title} ${Y}`, `${T.title}: ${T.items.slice(0, 4).join(", ")}…`, url.origin + B + "/gifts/" + g.slug, body, giftAlt(url.origin, "/gifts/" + g.slug) + ld, lang));
 }
 function giftIndex(url, lang) {
   const B = lang ? "/" + lang : "", he = !lang;
   const body = `<section class="hero"><div><span class="tag">🎁 ${YR()}</span><h1>${he ? "מדריכי מתנות" : "Gift guides"}</h1><p>${he ? "רעיונות למתנה לכל אחד ולכל חג, עם השוואת מחירים בכל החנויות." : "Gift ideas for everyone and every holiday, with prices compared across stores."}</p></div></section><main style="max-width:1000px"><div class="sub">${GIFTS.map(x => `<a href="${B}/gifts/${x.slug}">${esc(he ? x.he : x.en)}</a>`).join("")}</div></main>`;
-  return html(shell(he ? "מדריכי מתנות " + YR() : "Gift guides " + YR() + " | Findly", he ? "רעיונות למתנה לכל אחד ולכל חג." : "Gift ideas for everyone, with prices compared across stores.", url.origin + B + "/gifts", body, giftAlt(url.origin, "/gifts"), lang));
+  return html(shell(he ? "מדריכי מתנות " + YR() : "Gift guides " + YR(), he ? "רעיונות למתנה לכל אחד ולכל חג." : "Gift ideas for everyone, with prices compared across stores.", url.origin + B + "/gifts", body, giftAlt(url.origin, "/gifts"), lang));
 }
 function bestIndex(url) {
   const body = `<section class="dh" style="background:var(--card);padding:56px 20px 40px;text-align:center"><div style="max-width:760px;margin:auto"><h1 style="font-size:clamp(32px,5vw,52px)">המוצרים הכי מבוקשים: השוואות ${YR()}</h1><p style="color:var(--mut)">לכל מוצר: מה לבדוק לפני שקונים, טעויות נפוצות, והשוואת מחירים בכל החנויות.</p></div></section>
