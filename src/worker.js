@@ -979,10 +979,10 @@ async function ebayToken(env) {
   if (EBAY_TOKEN && Date.now() < EBAY_EXP) return EBAY_TOKEN;
   const r = await fetch("https://api.ebay.com/identity/v1/oauth2/token", {
     method: "POST",
-    headers: { "content-type": "application/x-www-form-urlencoded", authorization: "Basic " + btoa(env.EBAY_CLIENT_ID + ":" + env.EBAY_CLIENT_SECRET) },
+    headers: { "content-type": "application/x-www-form-urlencoded", authorization: "Basic " + btoa(String(env.EBAY_CLIENT_ID).trim() + ":" + String(env.EBAY_CLIENT_SECRET).trim()) },
     body: "grant_type=client_credentials&scope=" + encodeURIComponent("https://api.ebay.com/oauth/api_scope")
   });
-  if (!r.ok) throw new Error("ebay token " + r.status);
+  if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error("token " + r.status + " " + String(e.error || "").slice(0, 40)); }
   const j = await r.json();
   EBAY_TOKEN = j.access_token; EBAY_EXP = Date.now() + ((j.expires_in || 7200) - 120) * 1000;
   return EBAY_TOKEN;
@@ -1018,7 +1018,7 @@ async function offers(req, env) {
   const res = await Promise.allSettled([ebayOffers(env, q, country), supplierOffers(env, q)]);
   const list = res.flatMap(r => r.status === "fulfilled" ? r.value : []);
   list.sort((a, b) => (a.cur || "").localeCompare(b.cur || "") || (a.price ?? 1e12) + (a.ship || 0) - ((b.price ?? 1e12) + (b.ship || 0)));
-  return json({ offers: list.slice(0, 40), sources: res.map((r, i) => [["eBay", "Findly"][i], r.status === "fulfilled" ? "ok" : "error"]) });
+  return json({ offers: list.slice(0, 40), sources: res.map((r, i) => [["eBay", "Findly"][i], r.status === "fulfilled" ? "ok" : "error: " + String(r.reason?.message || "").slice(0, 60)]) });
 }
 
 // ===== מדידת קליקים לחנויות (רק מספרים, בלי מידע אישי) =====
