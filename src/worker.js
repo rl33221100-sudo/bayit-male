@@ -70,6 +70,16 @@ export default {
     if (p === "/api/compare" && req.method === "POST") return compare(req, env);
     if (p === "/api/q2en" && req.method === "POST") return q2en(req, env);
     if (p === "/api/tr" && req.method === "POST") return translate(req, env);
+    if (p === "/api/hv" && req.method === "POST") {
+      const ip = req.headers.get("cf-connecting-ip") || "x", now = Date.now();
+      const l = (clickHits.get("hv" + ip) || []).filter(t => now - t < 60e3); l.push(now); clickHits.set("hv" + ip, l);
+      if (l.length <= 20 && !/bot|crawl|spider|headless|lighthouse/i.test(req.headers.get("user-agent") || "")) {
+        let b = {}; try { b = JSON.parse(await req.text()); } catch {}
+        const src = ["google", "bing", "social", "ai", "other", "direct"].includes(b.s) ? b.s : "direct";
+        if (ctx) ctx.waitUntil(doJSON(env, "hinc", { d: new Date().toISOString().slice(0, 10), u: b.u ? 1 : 0, s: b.u ? src : "" }).catch(() => {}));
+      }
+      return new Response(null, { status: 204 });
+    }
     if (p === "/api/find" && req.method === "POST") { if (ctx) ctx.waitUntil(doJSON(env, "vinc", { d: new Date().toISOString().slice(0, 10), f: 1 }).catch(() => {})); return find(req, env); }
     if (p === "/api/offers" && req.method === "POST") return offers(req, env);
     if (p === "/api/identify" && req.method === "POST") return identify(req, env);
@@ -441,7 +451,7 @@ export class Registry {
       await s.put("l:" + id, { title: b.title, name: b.name, occasion: b.occasion, key, created: Date.now(), items: b.items.map(q => ({ q, t: 0 })) });
       return json({ id, key });
     }
-    if (["rlinc", "ptall", "ptset", "tget", "tput", "screate", "sget", "slist", "sact", "ssearch", "madd", "mlist", "pcreate", "pget", "pupdate", "pmark", "cinc", "cget", "ctop", "uadd", "uconf", "uget", "uset", "ulist", "useen", "unl", "ustats", "ycreate", "ysync", "vinc", "vstats", "eadd", "elist", "eget", "edel", "eunread", "oadd", "cfgget", "cfgset", "uall", "dput", "dget"].includes(op)) return this.more(op, b);
+    if (["hinc", "rlinc", "ptall", "ptset", "tget", "tput", "screate", "sget", "slist", "sact", "ssearch", "madd", "mlist", "pcreate", "pget", "pupdate", "pmark", "cinc", "cget", "ctop", "uadd", "uconf", "uget", "uset", "ulist", "useen", "unl", "ustats", "ycreate", "ysync", "vinc", "vstats", "eadd", "elist", "eget", "edel", "eunread", "oadd", "cfgget", "cfgset", "uall", "dput", "dget"].includes(op)) return this.more(op, b);
     const L = await s.get("l:" + b.id);
     if (!L) return json({ error: "not found" }, 404);
     if (op === "get") return json({ title: L.title, name: L.name, occasion: L.occasion, items: L.items.map(i => ({ q: i.q, t: !!i.t })) });
@@ -503,11 +513,13 @@ export class Registry {
       if (b.p) { const pk = "vp:" + b.d.slice(0, 7) + ":" + b.p; await s.put(pk, ((await s.get(pk)) || 0) + 1); }
       return json({ ok: true });
     }
+    if (op === "hinc") { const k = "h:" + b.d, v = (await s.get(k)) || { h: 0, u: 0, s: {} }; v.h++; if (b.u) { v.u++; if (b.s) v.s[b.s] = (v.s[b.s] || 0) + 1; } await s.put(k, v); return json({ ok: true }); }
     if (op === "vstats") {
       const days = []; for (let i = 0; i < 30; i++) days.push(new Date(Date.now() - i * 86400e3).toISOString().slice(0, 10));
       const m = await s.get(days.map(d => "v:" + d));
       const pages = []; for (const [k, v] of await s.list({ prefix: "vp:" + days[0].slice(0, 7) + ":", limit: 3000 })) pages.push([k.split(":").slice(2).join(":"), v]);
-      return json({ days: days.map(d => [d, m.get("v:" + d) || { v: 0, f: 0, q: 0 }]), pages: pages.sort((a, c) => c[1] - a[1]).slice(0, 25) });
+      const hm = await s.get(days.map(d => "h:" + d));
+      return json({ human: days.map(d => [d, hm.get("h:" + d) || { h: 0, u: 0, s: {} }]), days: days.map(d => [d, m.get("v:" + d) || { v: 0, f: 0, q: 0 }]), pages: pages.sort((a, c) => c[1] - a[1]).slice(0, 25) });
     }
     if (op === "eadd") { const k = "e:" + String(9e15 - Date.now()).padStart(16, "0") + ":" + b.m.id; await s.put(k, b.m); await s.put("ei:" + b.m.id, k); return json({ ok: true }); }
     if (op === "elist") { const out = []; for (const [, m] of await s.list({ prefix: b.sent ? "o:" : "e:", limit: 200 })) out.push({ id: m.id, from: m.from, to: m.to, subject: m.subject, date: m.date, read: !!m.read, snip: (m.text || "").slice(0, 140) }); return json(out); }

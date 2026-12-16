@@ -242,3 +242,20 @@ html.a11y-na *,html.a11y-na *::before,html.a11y-na *::after{animation:none!impor
     }, true);
   } catch {}
 })();
+
+// ===== ספירת אנשים אמיתיים: נספר רק מי שהדף פתוח אצלו 3 שניות ועשה משהו (גלילה, תנועה, נגיעה, הקלדה) =====
+(function () {
+  try {
+    if (location.pathname.startsWith('/admin') || /[?&]w(=|&|$)/.test(location.search) || navigator.webdriver) return;
+    let done = false, act = false, t0 = Date.now();
+    const go = () => {
+      if (done || !act || Date.now() - t0 < 3000 || document.visibilityState !== 'visible') return; done = true;
+      const T = new Date().toISOString().slice(0, 10); let u = 0;
+      try { if (localStorage.getItem('fl-hv') !== T) { localStorage.setItem('fl-hv', T); u = 1; } } catch {}
+      const r = document.referrer || ''; let s = 'direct';
+      if (r && !r.includes(location.host)) s = /google\./.test(r) ? 'google' : /bing\.|duckduckgo|yahoo\./.test(r) ? 'bing' : /facebook|instagram|t\.co|twitter|x\.com|whatsapp|tiktok|linkedin|reddit|pinterest|youtube/.test(r) ? 'social' : /chatgpt|openai|claude|perplexity|gemini|copilot/.test(r) ? 'ai' : 'other';
+      try { navigator.sendBeacon('/api/hv', JSON.stringify({ u, s })); } catch {}
+    };
+    ['scroll', 'pointermove', 'touchstart', 'keydown', 'click'].forEach(e => addEventListener(e, () => { act = true; setTimeout(go, 3100); go(); }, { passive: true, once: false }));
+  } catch {}
+})();
