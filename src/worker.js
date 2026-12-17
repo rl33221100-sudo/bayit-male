@@ -380,7 +380,7 @@ function pickJSON(t) {
     }
     out += (inStr && (c === "\n" || c === "\r")) ? " " : c;
   }
-  return JSON.parse(out.replace(/,\s*([\]}])/g, "$1"));
+  try { return JSON.parse(out.replace(/,\s*([\]}])/g, "$1")); } catch (e) { const pos = +(String(e.message).match(/position (\d+)/) || [])[1] || 0; e.message += " | " + out.slice(Math.max(0, pos - 160), pos + 60); throw e; }
 }
 
 async function guard(req, env) {
