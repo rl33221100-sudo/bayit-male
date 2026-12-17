@@ -603,7 +603,7 @@ async function q2en(req, env) {
 
 // ===== שפות =====
 const LN = { en: "English", es: "Spanish", fr: "French", de: "German", it: "Italian", pt: "Portuguese", ru: "Russian", ar: "Arabic", tr: "Turkish", nl: "Dutch", pl: "Polish", uk: "Ukrainian", hi: "Hindi", ja: "Japanese", ko: "Korean", zh: "Chinese (Simplified)" };
-const langLine = l => (l && LN[l]) ? `IMPORTANT: Write every text meant for the shopper in ${LN[l]}, including product names. Keep the JSON keys and the PICKS line exactly as specified.\n` : "";
+const langLine = l => (!l || l === "he") ? `IMPORTANT: Write every text meant for the shopper in Hebrew, including product names (brand names may stay in Latin letters). Keep the JSON keys and the PICKS line exactly as specified.\n` : LN[l] ? `IMPORTANT: Write every text meant for the shopper in ${LN[l]}, including product names. Keep the JSON keys and the PICKS line exactly as specified.\n` : "";
 const doJSON = async (env, op, data) => (await regStub(env).fetch("https://reg/" + op, { method: "POST", body: JSON.stringify(data) })).json();
 async function sha(t) { const h = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(t)); return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 24); }
 
