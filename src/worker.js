@@ -363,7 +363,12 @@ async function claude(env, payload) {
 
 function pickJSON(t) {
   const a = t.indexOf("{"), b = t.lastIndexOf("}");
-  return JSON.parse(t.slice(a, b + 1));
+  const raw = t.slice(a, b + 1);
+  try { return JSON.parse(raw); } catch (e) {
+    // עברית: גרשיים בתוך מילה (ס"מ, סה"כ, ארה"ב) שוברים JSON. מחליפים אותם בגרשיים עבריים.
+    const fixed = raw.replace(/([\u0590-\u05FF])"([\u0590-\u05FF])/g, "$1״$2").replace(/,\s*([\]}])/g, "$1");
+    return JSON.parse(fixed);
+  }
 }
 
 async function guard(req, env) {
@@ -603,7 +608,7 @@ async function q2en(req, env) {
 
 // ===== שפות =====
 const LN = { en: "English", es: "Spanish", fr: "French", de: "German", it: "Italian", pt: "Portuguese", ru: "Russian", ar: "Arabic", tr: "Turkish", nl: "Dutch", pl: "Polish", uk: "Ukrainian", hi: "Hindi", ja: "Japanese", ko: "Korean", zh: "Chinese (Simplified)" };
-const langLine = l => (!l || l === "he") ? `IMPORTANT: Write every text meant for the shopper in Hebrew, including product names (brand names may stay in Latin letters). Keep the JSON keys and the PICKS line exactly as specified.\n` : LN[l] ? `IMPORTANT: Write every text meant for the shopper in ${LN[l]}, including product names. Keep the JSON keys and the PICKS line exactly as specified.\n` : "";
+const langLine = l => (!l || l === "he") ? `IMPORTANT: Write every text meant for the shopper in Hebrew, including product names (brand names may stay in Latin letters). Inside Hebrew text never use the ASCII double quote character; for abbreviations use the Hebrew gershayim ״ (for example ס״מ, ארה״ב). Keep the JSON keys and the PICKS line exactly as specified.\n` : LN[l] ? `IMPORTANT: Write every text meant for the shopper in ${LN[l]}, including product names. Keep the JSON keys and the PICKS line exactly as specified.\n` : "";
 const doJSON = async (env, op, data) => (await regStub(env).fetch("https://reg/" + op, { method: "POST", body: JSON.stringify(data) })).json();
 async function sha(t) { const h = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(t)); return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 24); }
 

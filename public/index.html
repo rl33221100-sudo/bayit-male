@@ -998,7 +998,7 @@ $('#fRelL').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 const OFFS=new Map();const offRow=o=>{OFFS.set(o.url,o);return offRow0(o);};const offRow0=o=>'<a class="of" data-u="'+esc(o.url)+'" href="'+esc(o.url)+'" target="_blank" rel="nofollow sponsored noopener">'+(safeUrl(o.img)?'<img src="'+esc(o.img)+'" alt="" loading="lazy">':'<span></span>')+'<div><b data-tra="en">'+esc(o.title)+'</b>'+(o.cond?'<small data-notr>'+esc(o.cond)+'</small>':'')+'</div><div class="pr" data-notr>'+(o.price!=null?esc(o.cur)+' '+o.price.toFixed(2):'')+(o.ship!=null?'<small>'+(o.ship?'+ '+o.ship.toFixed(2)+' משלוח':'משלוח חינם')+'</small>':'')+'</div></a>';
 async function liveStrip(q){const box=document.getElementById('fLive');if(!box||!OFFERS_ON)return;box.innerHTML='<div class="lvh"><b>מוצרים במחיר הכי טוב</b></div><div class="lvl">'+'<div class="lvc sk"></div>'.repeat(4)+'</div>';
   try{const j=await post('/api/offers',{q});const L=(j.offers||[]).filter(o=>o.price!=null&&safeUrl(o.img)).sort((a,b)=>(a.price+(a.ship||0))-(b.price+(b.ship||0))).slice(0,12);if(!L.length){box.innerHTML='';return;}
-   box.innerHTML='<div class="lvh"><b>מוצרים במחיר הכי טוב</b><small>'+L.length+' הצעות · מהזול ליקר</small></div><div class="lvl">'+L.map(o=>{OFFS.set(o.url,o);return '<a class="lvc of" data-u="'+esc(o.url)+'" href="'+esc(o.url)+'" target="_blank" rel="nofollow sponsored noopener"><img src="'+esc(o.img)+'" alt="" loading="lazy"><b data-tra="en">'+esc(o.title)+'</b><span class="lp" data-notr>'+esc(o.cur==='USD'?'$':o.cur+' ')+o.price.toFixed(2)+'</span><small>'+(o.ship?'+ משלוח':'משלוח חינם')+'</small></a>';}).join('')+'</div>';}catch(_){box.innerHTML='';}}
+   box.innerHTML='<div class="lvh"><b>מוצרים במחיר הכי טוב</b><small>'+L.length+' הצעות · מהזול ליקר</small></div><div class="lvl">'+L.map(o=>{OFFS.set(o.url,o);return '<a class="lvc" data-u="'+esc(o.url)+'" href="'+esc(o.url)+'" target="_blank" rel="nofollow sponsored noopener"><img src="'+esc(o.img)+'" alt="" loading="lazy"><b data-tra="en">'+esc(o.title)+'</b><span class="lp" data-notr>'+esc(o.cur==='USD'?'$':o.cur+' ')+o.price.toFixed(2)+'</span><small>'+(o.ship?'+ משלוח':'משלוח חינם')+'</small></a>';}).join('')+'</div>';}catch(_){box.innerHTML='';}}
 $('#fRes').addEventListener('click',async e=>{
   const b=e.target.closest('.pbtn');if(!b)return;const row=b.closest('.cr');let box=row.querySelector('.ofr');
   if(box){box.remove();return;}
@@ -1306,7 +1306,7 @@ const qvOpen=o=>{const bx=$('#qv .bx');const tot=o.price!=null?(o.price+(o.ship|
   $('#qv').classList.add('on');};
 $('#qv').addEventListener('click',e=>{if(e.target.closest('.cx')||e.target.classList.contains('bk'))$('#qv').classList.remove('on');});
 addEventListener('keydown',e=>{if(e.key==='Escape'){$('#qv').classList.remove('on');$('#cartP').classList.remove('on');}});
-$('#fRes').addEventListener('click',e=>{const a=e.target.closest('a.of');if(!a)return;const o=OFFS.get(a.dataset.u);if(!o)return;e.preventDefault();qvOpen(o);});
+$('#fRes').addEventListener('click',e=>{const a=e.target.closest('a.of,a.lvc');if(!a)return;const o=OFFS.get(a.dataset.u);if(!o)return;e.preventDefault();qvOpen(o);});
 saveCart();
 
 /* ===== שיתוף (וואטסאפ / שיתוף של הטלפון) ===== */
