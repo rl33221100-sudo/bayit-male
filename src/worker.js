@@ -380,7 +380,11 @@ function pickJSON(t) {
     }
     out += (inStr && (c === "\n" || c === "\r")) ? " " : c;
   }
-  try { return JSON.parse(out.replace(/,\s*([\]}])/g, "$1")); } catch (e) { const pos = +(String(e.message).match(/position (\d+)/) || [])[1] || 0; e.message += " | " + out.slice(Math.max(0, pos - 160), pos + 60); throw e; }
+  try { return JSON.parse(out.replace(/,\s*([\]}])/g, "$1")); } catch {}
+  // תשובה שנחתכה באמצע: סוגרים את המערכים והאובייקטים שנשארו פתוחים
+  let cut2 = out.slice(0, out.lastIndexOf("}") + 1), st = [], q = false;
+  for (let k = 0; k < cut2.length; k++) { const c = cut2[k]; if (q) { if (c === "\\") k++; else if (c === '"') q = false; continue; } if (c === '"') q = true; else if (c === "{" || c === "[") st.push(c); else if (c === "}" || c === "]") st.pop(); }
+  return JSON.parse((cut2 + st.reverse().map(c => c === "{" ? "}" : "]").join("")).replace(/,\s*([\]}])/g, "$1"));
 }
 
 async function guard(req, env) {
@@ -675,7 +679,7 @@ async function find(req, env) {
 Return JSON only: {"dept":"the single best matching department name, copied exactly from this list: ${CATEG.filter(c => !c.b2b).map(c => c.n).join(" | ")}","intro":"one helpful sentence","related":["3-6 short names of accessories or complementary products people usually buy with it"],"shops":[{"name":"store name","domain":"store domain, e.g. example.com"}],"items":[{"name":"specific product type (you may use a well-known product category or model family)","why":"who it fits, one sentence","check":"what to check before buying, one sentence","level":"budget, mid or premium (price level of this option compared to the others)","pro":"main advantage, up to 6 words","con":"main drawback, up to 6 words","query":"short English search query for online stores"}]}
 3-6 items, ordered from best fit. "shops": 3-8 real, well-known online stores that sell this kind of product and serve shoppers in ${country} (specialty stores first; local stores of that country are welcome). Only include stores you are highly confident really exist with exactly that domain; never guess a domain; fewer is better than wrong.. No prices, ratings, reviews or facts you are not sure of. If the language is not specified above, write in Hebrew.`;
   try {
-    const [t, local] = await Promise.all([claude(env, { system, messages: [{ role: "user", content: q }] }), localP]);
+    const [t, local] = await Promise.all([claude(env, { max_tokens: 3200, system, messages: [{ role: "user", content: q }] }), localP]);
     const j = pickJSON(t);
     const shops0 = (j.shops || []).slice(0, 8).map(x => ({ name: cut(x.name, 40), domain: cut(String(x.domain || "").toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0], 60) })).filter(x => x.name && /^[a-z0-9.-]+\.[a-z]{2,}$/.test(x.domain));
     const known = d => STORES.some(x => d === x.d || d.endsWith("." + x.d));
