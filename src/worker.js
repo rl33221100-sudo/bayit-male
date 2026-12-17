@@ -373,7 +373,9 @@ function pickJSON(t) {
     if (c === '"') {
       if (!inStr) { inStr = true; out += c; continue; }
       let m = k + 1; while (m < raw.length && /\s/.test(raw[m])) m++;
-      if (m >= raw.length || ",:}]".includes(raw[m])) { inStr = false; out += c; } else out += '\\"';
+      let close = m >= raw.length || "}]".includes(raw[m]);
+      if (!close && (raw[m] === "," || raw[m] === ":")) { let n = m + 1; while (n < raw.length && /\s/.test(raw[n])) n++; close = n >= raw.length || /["{\[\]}\d\-tfn]/.test(raw[n]); }
+      if (close) { inStr = false; out += c; } else out += '\\"';
       continue;
     }
     out += (inStr && (c === "\n" || c === "\r")) ? " " : c;
