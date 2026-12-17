@@ -364,11 +364,21 @@ async function claude(env, payload) {
 function pickJSON(t) {
   const a = t.indexOf("{"), b = t.lastIndexOf("}");
   const raw = t.slice(a, b + 1);
-  try { return JSON.parse(raw); } catch (e) {
-    // עברית: גרשיים בתוך מילה (ס"מ, סה"כ, ארה"ב) שוברים JSON. מחליפים אותם בגרשיים עבריים.
-    const fixed = raw.replace(/([\u0590-\u05FF])"([\u0590-\u05FF])/g, "$1״$2").replace(/,\s*([\]}])/g, "$1");
-    return JSON.parse(fixed);
+  try { return JSON.parse(raw); } catch {}
+  // תיקון: גרשיים בתוך טקסט (ס"מ, "מילה במרכאות") שוברים JSON. גרשיים שלא סוגרים מחרוזת מקבלים escape.
+  let out = "", inStr = false;
+  for (let k = 0; k < raw.length; k++) {
+    const c = raw[k];
+    if (inStr && c === "\\") { out += c + (raw[k + 1] || ""); k++; continue; }
+    if (c === '"') {
+      if (!inStr) { inStr = true; out += c; continue; }
+      let m = k + 1; while (m < raw.length && /\s/.test(raw[m])) m++;
+      if (m >= raw.length || ",:}]".includes(raw[m])) { inStr = false; out += c; } else out += '\\"';
+      continue;
+    }
+    out += (inStr && (c === "\n" || c === "\r")) ? " " : c;
   }
+  return JSON.parse(out.replace(/,\s*([\]}])/g, "$1"));
 }
 
 async function guard(req, env) {
