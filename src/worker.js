@@ -721,6 +721,12 @@ async function admin(req, env, act) {
   if (act === "list" && b.what === "subs") return json(await doJSON(env, "uall", {}));
   if (act === "list" && b.what === "cfg") { const c = await doJSON(env, "cfgget", {}); const u = await doJSON(env, "eunread", {}); return json({ ...c, unread: u.n, mail: mailOn(env), ebay: !!env.EBAY_CLIENT_ID, amazon: env.AMAZON_TAG || "", skim: env.SKIMLINKS_ID || "", sovrn: !!env.SOVRN_KEY, ali: !!env.ALI_SHORTKEY, ai: !!env.ANTHROPIC_API_KEY }); }
   if (act === "act" && b.act === "maildel") return json(await doJSON(env, "edel", { id: cut(b.id, 12), sent: !!b.sent }));
+  if (act === "act" && b.act === "tr") {
+    const to = b.to === "en" ? "English" : "Hebrew", txt = cut(String(b.text || ""), 12000);
+    if (!txt.trim()) return json({ text: "" });
+    try { const t = await claude(env, { max_tokens: 4000, system: `Translate the user's email into natural, polite ${to}. Keep names, email addresses, links, numbers and line breaks. Reply with the translation only, no notes.`, messages: [{ role: "user", content: txt }] }); return json({ text: t }); }
+    catch (e) { return json({ error: "tr" }, 502); }
+  }
   if (act === "act" && b.act === "send") return json(await adminSend(env, b));
   if (act === "act" && b.act === "campaign") return json(await adminCampaign(env, b));
   if (act === "act" && b.act === "cfg") { const f = cut(b.fwd, 200).trim().toLowerCase(); if (f && !okEmail(f)) return json({ error: "email" }, 400); return json(await doJSON(env, "cfgset", { cfg: { fwd: f } })); }
