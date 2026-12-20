@@ -10,6 +10,7 @@ import VS from "../content/vs.json";
 import CARS from "../content/cars.json";
 import GIFTS from "../content/gifts.json";
 import GUIDES from "../content/guides.json";
+import UNDER from "../content/under.json";
 
 const MODEL = "claude-haiku-5-5";
 const LIMIT = 20, WINDOW = 10 * 60e3;
@@ -82,7 +83,7 @@ export default {
       }
       return new Response(null, { status: 204 });
     }
-    if (p === "/api/find" && req.method === "POST") { if (ctx) ctx.waitUntil(doJSON(env, "vinc", { d: new Date().toISOString().slice(0, 10), f: 1 }).catch(() => {})); return find(req, env); }
+    if (p === "/api/find" && req.method === "POST") { if (ctx) { ctx.waitUntil(doJSON(env, "vinc", { d: new Date().toISOString().slice(0, 10), f: 1 }).catch(() => {})); const rc = req.clone(); ctx.waitUntil(rc.json().then(b => { const q = String(b.q || "").toLowerCase().replace(/[^\p{L}\p{N} \-]/gu, " ").replace(/\s+/g, " ").trim(); if (q.length >= 2 && q.length <= 40 && !/\d{5,}|@/.test(q) && !/^המוצרים הכי מומלצים/.test(q)) return doJSON(env, "qinc", { w: isoWeek(), q }); }).catch(() => {})); } return find(req, env); }
     if (p === "/api/offers" && req.method === "POST") return offers(req, env);
     if (p === "/api/identify" && req.method === "POST") return identify(req, env);
     if (p === "/api/sup/create" && req.method === "POST") return supCreate(req, env);
@@ -92,8 +93,10 @@ export default {
     if (p === "/pro") return proPage(url, req);
     if (p === "/stores") return storesPage(url);
     if (p === "/deals") return dealsPage(url, env);
+    if (p === "/trending") return trendingPage(url, env);
     if (p === "/best") return bestIndex(url);
     { const mb = p.match(/^\/([a-z]{2})\/best$/); if (mb && LN[mb[1]]) return bestIndexL(env, url, mb[1]); }
+    { const mn = p.match(/^(?:\/([a-z]{2}))?\/under(?:\/([a-z0-9-]{2,80}))?$/); if (mn && (!mn[1] || LN[mn[1]])) return mn[2] ? underPage(env, url, mn[2], mn[1] || "") : underIndex(url, mn[1] || ""); }
     { const mu = p.match(/^(?:\/([a-z]{2}))?\/guide(?:\/([a-z0-9-]{2,80}))?$/); if (mu && (!mu[1] || LN[mu[1]])) return mu[2] ? guidePage(env, url, mu[2], mu[1] || "") : guideIndex(url, mu[1] || ""); }
     { const mg = p.match(/^(?:\/([a-z]{2}))?\/gifts(?:\/([a-z0-9-]{2,60}))?$/); if (mg && (!mg[1] || LN[mg[1]])) return mg[2] ? giftPage(env, url, mg[2], mg[1] || "") : giftIndex(url, mg[1] || ""); }
     if (p === "/car-vs" || p === "/en/car-vs") return carVsIndex(url, p.startsWith("/en"));
@@ -251,7 +254,7 @@ footer{background:var(--panel)!important;border-top:3px solid #ff7100!important}
 footer a:hover{color:#ff7100}
 </style></head><body>
 <header><div class="h1r"><a class="logo" href="/" data-logo><b>Find</b>ly</a><form class="hs" action="/" method="get" role="search"><input name="q" placeholder="חפשו כל דבר: אייפון, שואב, עגלה..." aria-label="חיפוש"><button aria-label="השוואה">השוואה</button></form><a class="hcart" href="/?cart=open" aria-label="הסל שלי"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l3 12h11l2-8H6"/></svg></a><select data-lang aria-label="שפה" style="background:none;color:#fff;border:1px solid #ffffff66;border-radius:99px;padding:6px 10px"></select></div>
-<nav class="dnav" aria-label="מחלקות"><a href="/#deps" class="all">☰ כל המחלקות</a><a href="/deals">מבצעים</a><a href="/best">השוואות</a><a href="/vs">מה עדיף?</a><a href="/gifts">🎁 מתנות</a><a href="/guide">איך לבחור</a><a href="/car">אביזרים לרכב שלי</a><a href="/car-vs">רכב מול רכב</a>${CATEG.map(c => `<a href="/d/${c.slug}"${url.endsWith("/d/" + c.slug) ? ' aria-current="page"' : ""}>${esc(c.n)}</a>`).join("")}<a href="/maamarim">מדריכים</a><a href="/stores">כל החנויות</a><a href="/pro">למעצבים וקבלנים</a></nav></header>
+<nav class="dnav" aria-label="מחלקות"><a href="/#deps" class="all">☰ כל המחלקות</a><a href="/deals">מבצעים</a><a href="/best">השוואות</a><a href="/vs">מה עדיף?</a><a href="/gifts">🎁 מתנות</a><a href="/trending">🔥 הכי מחפשים</a><a href="/under">עד מחיר</a><a href="/guide">איך לבחור</a><a href="/car">אביזרים לרכב שלי</a><a href="/car-vs">רכב מול רכב</a>${CATEG.map(c => `<a href="/d/${c.slug}"${url.endsWith("/d/" + c.slug) ? ' aria-current="page"' : ""}>${esc(c.n)}</a>`).join("")}<a href="/maamarim">מדריכים</a><a href="/stores">כל החנויות</a><a href="/pro">למעצבים וקבלנים</a></nav></header>
 ${body}
 <script>{try{const m=JSON.parse(localStorage.getItem("bm-mkt")||"null");const D={IL:"com",US:"com",GB:"co.uk",CA:"ca",AU:"com.au",DE:"de",FR:"fr",IT:"it",ES:"es",NL:"nl",BE:"com.be",SE:"se",PL:"pl",TR:"com.tr",AE:"ae",SA:"sa",EG:"eg",IN:"in",JP:"co.jp",SG:"sg",BR:"com.br",MX:"com.mx"};const d=D[m];const T=${TAGS_JSON.replace(/</g, "\\u003c")};if(d&&d!=="com")for(const a of document.querySelectorAll('a[href^="https://www.amazon.com/s"]')){const u=new URL(a.href);const k=u.searchParams.get("k");a.href="https://www.amazon."+d+"/s?k="+encodeURIComponent(k)+(T[d]?"&tag="+encodeURIComponent(T[d]):"");}}catch(e){}}</script>
 ${FOOTER}
@@ -296,7 +299,7 @@ async function pingIndexNow(env) {
 }
 async function sitemap(url, env) {
   const cats = (await supShowcase(env, 500)).map(c => ["/c/" + c.id, new Date(c.created || Date.now()).toISOString().slice(0, 10)]);
-  const u = [["/", "2026-12-13"], ["/deals", new Date().toISOString().slice(0, 10)], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date]), ["/en/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/en/maamar/" + a.slug, a.date]), ["/suppliers", "2026-12-13"], ["/pro", "2026-12-14"], ["/stores", "2026-12-14"], ["/deals", new Date().toISOString().slice(0, 10)], ...CATEG.map(c => ["/d/" + c.slug, "2026-12-14"]), ["/best", "2026-12-14"], ...BEST.map(b => ["/best/" + b.slug, "2026-12-14"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/best", "2026-12-15"], ...BEST.map(b => ["/" + l + "/best/" + b.slug, "2026-12-15"])]), ["/vs", "2026-12-15"], ["/guide", "2026-12-16"], ...GUIDES.map(g => ["/guide/" + g.slug, "2026-12-16"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/guide", "2026-12-16"], ...GUIDES.map(g => ["/" + l + "/guide/" + g.slug, "2026-12-16"])]), ["/gifts", "2026-12-16"], ...GIFTS.map(g => ["/gifts/" + g.slug, "2026-12-16"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/gifts", "2026-12-16"], ...GIFTS.map(g => ["/" + l + "/gifts/" + g.slug, "2026-12-16"])]), ["/car", "2026-12-15"], ["/car-vs", "2026-12-20"], ["/en/car-vs", "2026-12-20"], ...CARVS.flatMap(v => [["/car-vs/" + v.slug, "2026-12-20"], ["/en/car-vs/" + v.slug, "2026-12-20"]]), ["/en/car", "2026-12-15"], ...CARS.makes.flatMap(mk => ["", "/en"].flatMap(b => [[b + "/car/" + mk.s, "2026-12-15"], ...mk.models.map(md => [b + "/car/" + mk.s + "/" + md.s, "2026-12-15"])])), ...VS.map(v => ["/vs/" + v.slug, "2026-12-15"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/vs", "2026-12-15"], ...VS.map(v => ["/" + l + "/vs/" + v.slug, "2026-12-15"])]), ["/about", "2026-12-14"], ["/privacy", "2026-12-14"], ["/terms", "2026-12-14"], ["/contact", "2026-12-14"], ["/accessibility", "2026-12-14"], ...cats];
+  const u = [["/", "2026-12-13"], ["/deals", new Date().toISOString().slice(0, 10)], ["/trending", new Date().toISOString().slice(0, 10)], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date]), ["/en/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/en/maamar/" + a.slug, a.date]), ["/suppliers", "2026-12-13"], ["/pro", "2026-12-14"], ["/stores", "2026-12-14"], ["/deals", new Date().toISOString().slice(0, 10)], ...CATEG.map(c => ["/d/" + c.slug, "2026-12-14"]), ["/best", "2026-12-14"], ...BEST.map(b => ["/best/" + b.slug, "2026-12-14"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/best", "2026-12-15"], ...BEST.map(b => ["/" + l + "/best/" + b.slug, "2026-12-15"])]), ["/vs", "2026-12-15"], ["/under", "2026-12-20"], ...UNDER.map(u => ["/under/" + u.slug, "2026-12-20"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/under", "2026-12-20"], ...UNDER.map(u => ["/" + l + "/under/" + u.slug, "2026-12-20"])]), ["/guide", "2026-12-16"], ...GUIDES.map(g => ["/guide/" + g.slug, "2026-12-16"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/guide", "2026-12-16"], ...GUIDES.map(g => ["/" + l + "/guide/" + g.slug, "2026-12-16"])]), ["/gifts", "2026-12-16"], ...GIFTS.map(g => ["/gifts/" + g.slug, "2026-12-16"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/gifts", "2026-12-16"], ...GIFTS.map(g => ["/" + l + "/gifts/" + g.slug, "2026-12-16"])]), ["/car", "2026-12-15"], ["/car-vs", "2026-12-20"], ["/en/car-vs", "2026-12-20"], ...CARVS.flatMap(v => [["/car-vs/" + v.slug, "2026-12-20"], ["/en/car-vs/" + v.slug, "2026-12-20"]]), ["/en/car", "2026-12-15"], ...CARS.makes.flatMap(mk => ["", "/en"].flatMap(b => [[b + "/car/" + mk.s, "2026-12-15"], ...mk.models.map(md => [b + "/car/" + mk.s + "/" + md.s, "2026-12-15"])])), ...VS.map(v => ["/vs/" + v.slug, "2026-12-15"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/vs", "2026-12-15"], ...VS.map(v => ["/" + l + "/vs/" + v.slug, "2026-12-15"])]), ["/about", "2026-12-14"], ["/privacy", "2026-12-14"], ["/terms", "2026-12-14"], ["/contact", "2026-12-14"], ["/accessibility", "2026-12-14"], ...cats];
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${u.map(([p, d]) => `<url><loc>${url.origin}${encodeURI(p)}</loc><lastmod>${d}</lastmod></url>`).join("\n")}\n</urlset>`, { headers: { "content-type": "application/xml" } });
 }
 
@@ -479,7 +482,7 @@ export class Registry {
       await s.put("l:" + id, { title: b.title, name: b.name, occasion: b.occasion, key, created: Date.now(), items: b.items.map(q => ({ q, t: 0 })) });
       return json({ id, key });
     }
-    if (["hinc", "rlinc", "ptall", "ptset", "tget", "tput", "screate", "sget", "slist", "sact", "ssearch", "madd", "mlist", "pcreate", "pget", "pupdate", "pmark", "cinc", "cget", "ctop", "uadd", "uconf", "uget", "uset", "ulist", "useen", "unl", "ustats", "ycreate", "ysync", "vinc", "vstats", "eadd", "elist", "eget", "edel", "eunread", "oadd", "cfgget", "cfgset", "uall", "dput", "dget"].includes(op)) return this.more(op, b);
+    if (["qinc", "qtop", "hinc", "rlinc", "ptall", "ptset", "tget", "tput", "screate", "sget", "slist", "sact", "ssearch", "madd", "mlist", "pcreate", "pget", "pupdate", "pmark", "cinc", "cget", "ctop", "uadd", "uconf", "uget", "uset", "ulist", "useen", "unl", "ustats", "ycreate", "ysync", "vinc", "vstats", "eadd", "elist", "eget", "edel", "eunread", "oadd", "cfgget", "cfgset", "uall", "dput", "dget"].includes(op)) return this.more(op, b);
     const L = await s.get("l:" + b.id);
     if (!L) return json({ error: "not found" }, 404);
     if (op === "get") return json({ title: L.title, name: L.name, occasion: L.occasion, items: L.items.map(i => ({ q: i.q, t: !!i.t })) });
@@ -528,6 +531,8 @@ export class Registry {
     if (op === "pget") { const P = await s.get("p:" + b.id); if (!P) return json({ error: "not found" }, 404); const { key, ...pub } = P; return json(pub); }
     if (op === "pupdate") { const P = await s.get("p:" + b.id); if (!P) return json({ error: "not found" }, 404); if (P.key !== b.key) return json({ error: "denied" }, 403); const old = new Map(P.items.map(i => [i.n + "|" + i.r, i.b])); b.proj.items.forEach(i => { if (old.get(i.n + "|" + i.r)) i.b = true; }); await s.put("p:" + b.id, { ...P, ...b.proj, key: P.key, updated: Date.now() }); return json({ ok: true }); }
     if (op === "pmark") { const P = await s.get("p:" + b.id); if (!P) return json({ error: "not found" }, 404); const it = P.items[b.i]; if (!it) return json({ error: "no item" }, 404); it.b = !!b.b; await s.put("p:" + b.id, P); return json({ ok: true }); }
+    if (op === "qinc") { const k = "q:" + b.w, m = (await s.get(k)) || {}; m[b.q] = (m[b.q] || 0) + 1; const e = Object.entries(m); if (e.length > 600) { e.sort((a, c) => c[1] - a[1]); await s.put(k, Object.fromEntries(e.slice(0, 400))); } else await s.put(k, m); return json({ ok: true }); }
+    if (op === "qtop") { const m1 = (await s.get("q:" + b.w)) || {}, m0 = (await s.get("q:" + b.pw)) || {}; const all = {}; for (const [k, v] of Object.entries(m0)) all[k] = (all[k] || 0) + v * 0.5; for (const [k, v] of Object.entries(m1)) all[k] = (all[k] || 0) + v; return json(Object.entries(all).filter(([, v]) => v >= 2).sort((a, c) => c[1] - a[1]).slice(0, 40)); }
     if (op === "vinc") {
       if (!(await s.get("fix1"))) { // ניקוי חד-פעמי: ביקורים של בדיקות אוטומטיות שנספרו בטעות
         await s.delete(["v:2026-12-14", "v:2026-12-15"]);
@@ -1452,7 +1457,7 @@ PICKA: who should choose A, one sentence
 PICKB: who should choose B, one sentence
 Q: a question shoppers ask
 ANS: its answer, 1-2 sentences   (exactly 3 Q/ANS pairs)
-Never name brands or models, never give prices, ratings or statistics.`, messages: [{ role: "user", content: `A: ${v.qa} (${v.a})\nB: ${v.qb} (${v.b})` }] }), new Promise((_, r) => setTimeout(() => r(new Error("slow")), 20000))]);
+${v.brand ? "You may name the two brands or product lines being compared, but never give prices, ratings, statistics, model numbers, release dates or exact specs, and never invent facts." : "Never name brands or models, never give prices, ratings or statistics."}`, messages: [{ role: "user", content: `A: ${v.qa} (${v.a})\nB: ${v.qb} (${v.b})` }] }), new Promise((_, r) => setTimeout(() => r(new Error("slow")), 20000))]);
     const S = (x, n) => cut(String(x || "").trim(), n);
     const o = { rows: [], faq: [] };
     for (const raw of String(t).split(/\r?\n/)) {
@@ -1663,6 +1668,76 @@ function carVsIndex(url, en) {
   const nm = c => (en ? c.mk.m : carName(c.mk, false)) + " " + c.md.n;
   const body = `<section class="hero"><div><span class="tag">${en ? "Car vs car" : "רכב מול רכב"}</span><h1>${en ? "Car accessories: model vs model" : "השוואות רכבים: אביזרים לדגם מול דגם"}</h1></div></section><main style="max-width:1000px"><div class="ls">${CARVS.map(x => `<a href="${B}/car-vs/${x.slug}">${esc(nm(x.a))} ${en ? "vs" : "או"} ${esc(nm(x.b))}</a>`).join("")}</div></main>${CAR_CSS}`;
   return html(shell(en ? "Car accessories: model vs model" : "השוואות רכבים: אביזרים לדגם מול דגם", en ? "Accessories for popular rival cars, side by side." : "אביזרים לרכבים מתחרים, זה מול זה.", url.origin + B + "/car-vs", body, carAlt(url.origin, "/car-vs"), en ? "en" : ""));
+}
+function isoWeek(d = new Date()) { const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return t.getUTCFullYear() + "-W" + String(Math.ceil(((t - y) / 864e5 + 1) / 7)).padStart(2, "0"); }
+async function trendingPage(url, env) {
+  let Q = [], T = [];
+  try { Q = await doJSON(env, "qtop", { w: isoWeek(), pw: isoWeek(new Date(Date.now() - 7 * 864e5)) }); } catch {}
+  try { T = await doJSON(env, "ctop", { m: new Date().toISOString().slice(0, 7) }); } catch {}
+  const name = d => (STORES.find(x => x.d === d || d.endsWith("." + x.d)) || {}).n || d;
+  const stores = (T || []).filter(([d, n]) => n >= 3 && !/google\./.test(d)).slice(0, 12);
+  const body = `<section class="hero"><div><span class="tag">🔥 ${new Date().toLocaleDateString("he-IL")}</span><h1>מה הכי מחפשים השבוע</h1><p>המוצרים שהכי הרבה אנשים מחפשים ומשווים ב-Findly השבוע, והחנויות שהכי הרבה עוברים אליהן. מתעדכן לבד.</p></div></section>
+<main style="max-width:1000px">${Q.length ? `<h2>החיפושים החמים</h2><ol class="tq">${Q.slice(0, 30).map(([q], i) => `<li><a href="/?q=${encodeURIComponent(q)}"><b>${i + 1}</b><span dir="auto">${esc(q)}</span><em>השוואה ←</em></a></li>`).join("")}</ol>` : `<p>עוד אין מספיק חיפושים השבוע. בינתיים אפשר לראות את <a href="/deals">מבצעי היום</a> ואת <a href="/gifts">מדריכי המתנות</a>.</p>`}
+${stores.length ? `<h2>החנויות הפופולריות החודש</h2><div class="ls">${stores.map(([d]) => `<a href="/stores">${esc(name(d))}</a>`).join("")}</div>` : ""}
+<h2>עוד דברים שאנשים אוהבים</h2><div class="ls"><a href="/deals">🔥 מבצעי היום</a><a href="/gifts">🎁 מדריכי מתנות</a><a href="/guide">איך לבחור</a><a href="/vs">מה עדיף</a><a href="/under">הכי טובים עד מחיר</a><a href="/car">אביזרים לרכב</a></div></main>
+<style>.tq{list-style:none;padding:0;display:grid;gap:8px}.tq a{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;text-decoration:none}.tq b{background:#ff7100;color:#fff;border-radius:99px;min-width:30px;height:30px;display:grid;place-items:center}.tq span{flex:1;font-weight:700}.tq em{font-style:normal;color:#ff7100;font-size:14px}.ls{display:flex;flex-wrap:wrap;gap:8px}.ls a{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:8px 14px;text-decoration:none}</style>`;
+  return html(shell("מה הכי מחפשים השבוע: המוצרים החמים " + new Date().toLocaleDateString("he-IL"), "המוצרים שהכי הרבה אנשים מחפשים ומשווים השבוע, מתעדכן לבד.", url.origin + "/trending", body));
+}
+// ===== "הכי טובים עד מחיר": מה מקבלים בכל תקציב =====
+async function underAI(env, u, lang) {
+  const key = "t:un1:" + (lang || "he") + ":" + u.slug;
+  try { const got = await doJSON(env, "tget", { keys: [key] }); if (got[key]) return JSON.parse(got[key]); } catch {}
+  if (!env.ANTHROPIC_API_KEY) return null;
+  const LNAME = lang ? (LN[lang] || "English") : "Hebrew", budget = lang ? "$" + u.usd : u.ils + " ₪";
+  try {
+    const t = await Promise.race([claude(env, { max_tokens: 2600, system: `You write an honest budget buying guide for a price-comparison site, in ${LNAME}. The shopper's budget is up to ${budget}. Answer ONLY in this exact line format, one item per line:
+NAME: the product name in ${LNAME}
+TITLE: SEO title in ${LNAME} meaning "Best <product> under ${budget} in ${YR()}: what you really get"
+INTRO: 2 sentences about what this budget usually buys
+EXPECT: a feature you can usually expect at this budget | 1 sentence why it matters   (exactly 5 EXPECT lines)
+SKIP: something usually missing or weaker at this budget, one sentence   (exactly 3)
+TIP: a money-saving tip, one sentence   (exactly 2)
+Q: a question shoppers ask
+ANS: its answer, 1-2 sentences   (exactly 3 Q/ANS pairs)
+Never name brands or models, never give specific prices other than the budget, no ratings or statistics, never invent facts. Speak in general, typical terms ("usually", "often").`, messages: [{ role: "user", content: u.q + " (" + u.he + "), budget " + budget }] }), new Promise((_, r) => setTimeout(() => r(new Error("slow")), 25000))]);
+    const S = (x, n) => cut(String(x || "").trim(), n), o = { ex: [], sk: [], tips: [], faq: [] };
+    for (const raw of String(t).split(/\r?\n/)) {
+      const m = raw.trim().replace(/^[*•\-–\d.)\s]+/, "").match(/^(NAME|TITLE|INTRO|EXPECT|SKIP|TIP|Q|ANS)\s*[:：]\s*(.+)$/i); if (!m) continue;
+      const k = m[1].toUpperCase(), v = m[2];
+      if (k === "NAME") o.name = S(v, 80); else if (k === "TITLE") o.title = S(v, 140); else if (k === "INTRO") o.intro = S(v, 400);
+      else if (k === "EXPECT" && o.ex.length < 6) { const c = v.split("|"); o.ex.push([S(c[0], 120), S(c.slice(1).join("|"), 300)]); }
+      else if (k === "SKIP" && o.sk.length < 4) o.sk.push(S(v, 300)); else if (k === "TIP" && o.tips.length < 3) o.tips.push(S(v, 300));
+      else if (k === "Q" && o.faq.length < 4) o.faq.push({ q: S(v, 160), a: "" }); else if (k === "ANS" && o.faq.length && !o.faq[o.faq.length - 1].a) o.faq[o.faq.length - 1].a = S(v, 400);
+    }
+    o.faq = o.faq.filter(f => f.q && f.a);
+    if (!o.name || !o.title || o.ex.length < 4) return null;
+    await doJSON(env, "tput", { map: { [key]: JSON.stringify(o) } }); return o;
+  } catch { return null; }
+}
+async function underPage(env, url, slug, lang) {
+  const u = UNDER.find(x => x.slug === slug); const B = lang ? "/" + lang : "";
+  if (!u) return Response.redirect(url.origin + B + "/under", 302);
+  const ai = await underAI(env, u, lang);
+  if (!ai) return html(shell(lang ? "Coming soon" : "המדריך בהכנה", "", url.origin + B + "/under/" + u.slug, `<main><h1>${lang ? "This guide is being written. Please try again in a minute." : "המדריך נכתב עכשיו. נסו שוב בעוד דקה."}</h1><p><a href="/?q=${encodeURIComponent(u.q)}">${lang ? "Compare prices now →" : "להשוואת מחירים עכשיו ←"}</a></p></main>`, "", lang), 503);
+  const E = { he: ["מה מקבלים בתקציב הזה", "מה בדרך כלל חסר", "איך לחסוך", "שאלות ותשובות", "השוואת מחירים", "כל החנויות ←", "עוד תקציבים ומוצרים", "לפי תקציב"], en: ["What you usually get at this budget", "What's usually missing", "How to save", "FAQ", "Compare prices", "All stores →", "More budget guides", "By budget"] };
+  let L = lang ? E.en : E.he;
+  if (lang && lang !== "en") { let m = {}; try { m = await translateStrings(env, lang, E.en); } catch {} L = E.en.map(x => m[x] || x); }
+  const D = !lang || lang === "ar" ? "rtl" : "ltr", budget = lang ? "$" + u.usd : u.ils + " ₪";
+  const body = `<section class="hero" dir="${D}"><div data-notr><span class="tag">${esc(L[7])}: ${esc(budget)}</span><h1>${esc(ai.title)}</h1><p>${esc(ai.intro || "")}</p></div></section>
+<main dir="${D}" data-notr style="max-width:860px"><h2>${esc(L[0])}</h2><ol class="gs">${ai.ex.map(([a, b]) => `<li><b>${esc(a)}</b><p>${esc(b)}</p></li>`).join("")}</ol>
+${ai.sk.length ? `<h2>${esc(L[1])}</h2><ul class="gm">${ai.sk.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+${ai.tips.length ? `<h2>${esc(L[2])}</h2><ul class="gt">${ai.tips.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+<h2>${esc(L[4])}: ${esc(ai.name)}</h2><div class="gb">${bestLinks(env, u.q, u.c).slice(0, 6).map(([n, l]) => `<a href="${esc(l)}" target="_blank" rel="nofollow sponsored noopener">${esc(n)}</a>`).join("")}<a class="all" href="${B}/?q=${encodeURIComponent(u.q)}">${esc(L[5])}</a></div>
+${ai.faq.length ? `<h2>${esc(L[3])}</h2><div class="fq">${ai.faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}</div>` : ""}
+<h2>${esc(L[6])}</h2><div class="sub">${UNDER.filter(x => x !== u && (x.c === u.c || x.q === u.q)).concat(UNDER.filter(x => x.c !== u.c)).slice(0, 10).map(x => `<a href="${B}/under/${x.slug}">${esc(lang ? x.q + " under $" + x.usd : x.he + " עד " + x.ils + " ₪")}</a>`).join("")}</div></main>
+<style>.gs{padding-inline-start:22px;display:grid;gap:10px}.gs li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}.gs li::marker{color:#ff7100;font-weight:800}.gs b{font-size:18px}.gs p{margin:4px 0 0}.gm li::marker{content:"⚠️ "}.gt li::marker{content:"💡 "}.gb{display:flex;flex-wrap:wrap;gap:8px}.gb a{background:#ffd814;color:#0f1111;border-radius:99px;padding:9px 16px;text-decoration:none;font-weight:700;min-height:44px;display:inline-flex;align-items:center}.gb a.all{background:var(--panel);border:1px solid var(--line);color:inherit}.fq{display:grid;gap:8px}.fq details{border-radius:12px;padding:12px 16px}.fq summary{font-weight:700;cursor:pointer}.sub{display:flex;flex-wrap:wrap;gap:10px}</style>`;
+  const ld = ai.faq.length ? `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: ai.faq.map(f => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }).replace(/</g, "\\u003c")}</script>` : "";
+  return html(shell(ai.title, ai.intro || ai.title, url.origin + B + "/under/" + u.slug, body, giftAlt(url.origin, "/under/" + u.slug) + ld, lang));
+}
+function underIndex(url, lang) {
+  const B = lang ? "/" + lang : "", he = !lang;
+  const body = `<section class="hero"><div><span class="tag">${he ? "לפי תקציב" : "By budget"}</span><h1>${he ? "הכי טובים עד מחיר: מה מקבלים בכל תקציב" : "Best under a budget: what you really get"}</h1></div></section><main style="max-width:1000px"><div class="sub" style="display:flex;flex-wrap:wrap;gap:10px">${UNDER.map(x => `<a style="background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:10px 18px;text-decoration:none" href="${B}/under/${x.slug}">${esc(he ? x.he + " עד " + x.ils + " ₪" : x.q + " under $" + x.usd)}</a>`).join("")}</div></main>`;
+  return html(shell(he ? "הכי טובים עד מחיר: מדריכי תקציב" : "Best under a budget: buying guides", he ? "מה מקבלים בכל תקציב: אוזניות, מחשבים, מוצרי חשמל ועוד." : "What each budget really buys.", url.origin + B + "/under", body, giftAlt(url.origin, "/under"), lang));
 }
 function bestIndex(url) {
   const body = `<section class="dh" style="background:var(--card);padding:56px 20px 40px;text-align:center"><div style="max-width:760px;margin:auto"><h1 style="font-size:clamp(32px,5vw,52px)">המוצרים הכי מבוקשים: השוואות ${YR()}</h1><p style="color:var(--mut)">לכל מוצר: מה לבדוק לפני שקונים, טעויות נפוצות, והשוואת מחירים בכל החנויות.</p></div></section>
