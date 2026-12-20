@@ -1334,9 +1334,17 @@ async function priceData(env, b) {
   return o;
 }
 function priceIndex(url) {
-  const body = `<section class="hero" style="min-height:240px"><div><span class="tag">eBay ב-5 מדינות</span><h1>באיזו מדינה הכי זול לקנות?</h1><p>אותו מוצר ב-eBay בארה״ב, בריטניה, גרמניה, אוסטרליה וקנדה, מומר לשקלים ולדולרים לפי השער היומי.</p></div></section>
-<main style="max-width:1000px"><div class="sub">${BEST.map(b => `<a href="/price/${b.slug}">${esc(b.n)}</a>`).join("")}</div></main>`;
-  return html(shell("באיזו מדינה הכי זול לקנות? השוואת מחירים בין מדינות", "השוואת מחיר של אותו מוצר ב-eBay בחמש מדינות, בשקלים ובדולרים לפי שער יומי.", url.origin + "/price", body));
+  const IC = { baby: "👶", home: "🛋️", sport: "🏋️", tools: "🔧", electronics: "📺", phones: "📱", computers: "💻", gaming: "🎮", appliances: "🔌", kitchen: "🍳", beauty: "💇", health: "❤️", toys: "🧸", pets: "🐾", garden: "🌱", office: "🪑", travel: "🧳", car: "🚗", industrial: "🏭", restaurant: "🍽️", jewelry: "💍", crafts: "🎨", farm: "🚜" };
+  const G = {}; for (const b of BEST) (G[b.c] = G[b.c] || []).push(b);
+  const secs = Object.entries(G).map(([c, L]) => `<section class="pg" id="pc-${c}"><h2><span>${IC[c] || "🛍️"}</span>${esc(BCATS[c] || c)} <small>${L.length}</small></h2><div class="pgr">${L.map(b => `<a href="/price/${b.slug}" data-n="${esc(b.n)}"><b>${esc(b.n)}</b><em>השוואה ב-5 מדינות ←</em></a>`).join("")}</div></section>`).join("");
+  const body = `<section class="hero" style="min-height:240px"><div><span class="tag">🇺🇸 🇬🇧 🇩🇪 🇦🇺 🇨🇦 · מחירים מ-eBay</span><h1>באיזו מדינה הכי זול לקנות?</h1><p>בוחרים מוצר ורואים כמה הוא עולה ב-eBay בחמש מדינות, מומר לשקלים לפי השער של היום.</p></div></section>
+<main style="max-width:1100px"><input id="pf" type="search" placeholder="🔎 חיפוש מוצר, למשל: איירפרייר" aria-label="חיפוש מוצר"><nav class="pjump">${Object.keys(G).map(c => `<a href="#pc-${c}">${IC[c] || "🛍️"} ${esc(BCATS[c] || c)}</a>`).join("")}</nav>${secs}<style>
+#pf{width:100%;box-sizing:border-box;padding:14px 18px;font-size:17px;border:2px solid var(--acc);border-radius:14px;margin:6px 0 14px;background:var(--card);color:inherit}
+.pjump{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px;scrollbar-width:thin}.pjump a{flex:none;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:7px 14px;text-decoration:none;font-size:14px;white-space:nowrap}.pjump a:hover{border-color:var(--acc);color:var(--acc)}
+.pg{margin:26px 0;scroll-margin-top:90px}.pg h2{display:flex;align-items:center;gap:10px;font-size:22px;margin:0 0 12px}.pg h2 span{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#fff4e5;font-size:22px}.pg h2 small{font-size:14px;color:var(--mut);font-weight:400}
+.pgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.pgr a{display:grid;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none;transition:.15s}.pgr a:hover{border-color:var(--acc);box-shadow:0 4px 14px #0001;transform:translateY(-2px)}.pgr b{font-size:16px;line-height:1.35}.pgr em{font-style:normal;font-size:13px;color:var(--acc);font-weight:700}
+</style><script>document.getElementById("pf").addEventListener("input",e=>{const q=e.target.value.trim();document.querySelectorAll(".pgr a").forEach(a=>a.hidden=q&&!a.dataset.n.includes(q));document.querySelectorAll(".pg").forEach(s=>s.hidden=!s.querySelector(".pgr a:not([hidden])"))})</script></main>`;
+  return html(shell("באיזו מדינה הכי זול לקנות? השוואת מחירים בין מדינות", "השוואת מחיר של אותו מוצר ב-eBay בחמש מדינות, בשקלים לפי שער יומי.", url.origin + "/price", body));
 }
 async function priceCountry(url, env, slug) {
   const b = BEST.find(x => x.slug === slug);
