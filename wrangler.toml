@@ -26,6 +26,7 @@ new_sqlite_classes = ["Registry"]
 [vars]
 CANONICAL_HOST = "fin-dly.com"
 AMAZON_TAG = "bayitmale-20"
+SKIMLINKS_ID = "315115X1803970"
 
 [triggers]
 crons = ["17 * * * *"]
