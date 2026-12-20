@@ -11,6 +11,7 @@ import CARS from "../content/cars.json";
 import GIFTS from "../content/gifts.json";
 import GUIDES from "../content/guides.json";
 import UNDER from "../content/under.json";
+import SEASON from "../content/season.json";
 
 const MODEL = "claude-haiku-5-5";
 const LIMIT = 20, WINDOW = 10 * 60e3;
@@ -93,11 +94,15 @@ export default {
     if (p === "/pro") return proPage(url, req);
     if (p === "/stores") return storesPage(url);
     if (p === "/deals") return dealsPage(url, env);
+    { const m = p.match(/^\/deals\/([a-z0-9-]{2,30})$/); if (m) return storeDeals(url, env, m[1]); }
+    if (p === "/price") return priceIndex(url);
+    { const m = p.match(/^\/price\/([a-z0-9-]{2,80})$/); if (m) return priceCountry(url, env, m[1]); }
     if (p === "/trending") return trendingPage(url, env);
     if (p === "/best") return bestIndex(url);
     { const mb = p.match(/^\/([a-z]{2})\/best$/); if (mb && LN[mb[1]]) return bestIndexL(env, url, mb[1]); }
     { const mn = p.match(/^(?:\/([a-z]{2}))?\/under(?:\/([a-z0-9-]{2,80}))?$/); if (mn && (!mn[1] || LN[mn[1]])) return mn[2] ? underPage(env, url, mn[2], mn[1] || "") : underIndex(url, mn[1] || ""); }
     { const mu = p.match(/^(?:\/([a-z]{2}))?\/guide(?:\/([a-z0-9-]{2,80}))?$/); if (mu && (!mu[1] || LN[mu[1]])) return mu[2] ? guidePage(env, url, mu[2], mu[1] || "") : guideIndex(url, mu[1] || ""); }
+    { const ms = p.match(/^(?:\/([a-z]{2}))?\/season(?:\/([a-z0-9-]{2,60}))?$/); if (ms && (!ms[1] || LN[ms[1]])) return ms[2] ? giftPage(env, url, ms[2], ms[1] || "", SEASON, "/season", "📅") : giftIndex(url, ms[1] || "", SEASON, "/season", "📅", ["מדריכי עונה: מה לקנות לפני כל עונה", "Seasonal shopping guides", "חזרה לבית ספר, קיץ, חורף, חגים ומבצעים גדולים. רשימות מוכנות עם השוואת מחירים.", "Back to school, summer, winter, holidays and big sales, with prices compared across stores."]); }
     { const mg = p.match(/^(?:\/([a-z]{2}))?\/gifts(?:\/([a-z0-9-]{2,60}))?$/); if (mg && (!mg[1] || LN[mg[1]])) return mg[2] ? giftPage(env, url, mg[2], mg[1] || "") : giftIndex(url, mg[1] || ""); }
     if (p === "/car-vs" || p === "/en/car-vs") return carVsIndex(url, p.startsWith("/en"));
     { const mcv = p.match(/^(\/en)?\/car-vs\/([a-z0-9-]{3,90})$/); if (mcv) return carVsPage(env, url, mcv[2], !!mcv[1]); }
@@ -254,7 +259,7 @@ footer{background:var(--panel)!important;border-top:3px solid #ff7100!important}
 footer a:hover{color:#ff7100}
 </style></head><body>
 <header><div class="h1r"><a class="logo" href="/" data-logo><b>Find</b>ly</a><form class="hs" action="/" method="get" role="search"><input name="q" placeholder="חפשו כל דבר: אייפון, שואב, עגלה..." aria-label="חיפוש"><button aria-label="השוואה">השוואה</button></form><a class="hcart" href="/?cart=open" aria-label="הסל שלי"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l3 12h11l2-8H6"/></svg></a><select data-lang aria-label="שפה" style="background:none;color:#fff;border:1px solid #ffffff66;border-radius:99px;padding:6px 10px"></select></div>
-<nav class="dnav" aria-label="מחלקות"><a href="/#deps" class="all">☰ כל המחלקות</a><a href="/deals">מבצעים</a><a href="/best">השוואות</a><a href="/vs">מה עדיף?</a><a href="/gifts">🎁 מתנות</a><a href="/trending">🔥 הכי מחפשים</a><a href="/under">עד מחיר</a><a href="/guide">איך לבחור</a><a href="/car">אביזרים לרכב שלי</a><a href="/car-vs">רכב מול רכב</a>${CATEG.map(c => `<a href="/d/${c.slug}"${url.endsWith("/d/" + c.slug) ? ' aria-current="page"' : ""}>${esc(c.n)}</a>`).join("")}<a href="/maamarim">מדריכים</a><a href="/stores">כל החנויות</a><a href="/pro">למעצבים וקבלנים</a></nav></header>
+<nav class="dnav" aria-label="מחלקות"><a href="/#deps" class="all">☰ כל המחלקות</a><a href="/deals">מבצעים</a><a href="/price">🌍 איפה הכי זול</a><a href="/best">השוואות</a><a href="/vs">מה עדיף?</a><a href="/gifts">🎁 מתנות</a><a href="/trending">🔥 הכי מחפשים</a><a href="/season">📅 לפי עונה</a><a href="/under">עד מחיר</a><a href="/guide">איך לבחור</a><a href="/car">אביזרים לרכב שלי</a><a href="/car-vs">רכב מול רכב</a>${CATEG.map(c => `<a href="/d/${c.slug}"${url.endsWith("/d/" + c.slug) ? ' aria-current="page"' : ""}>${esc(c.n)}</a>`).join("")}<a href="/maamarim">מדריכים</a><a href="/stores">כל החנויות</a><a href="/pro">למעצבים וקבלנים</a></nav></header>
 ${body}
 <script>{try{const m=JSON.parse(localStorage.getItem("bm-mkt")||"null");const D={IL:"com",US:"com",GB:"co.uk",CA:"ca",AU:"com.au",DE:"de",FR:"fr",IT:"it",ES:"es",NL:"nl",BE:"com.be",SE:"se",PL:"pl",TR:"com.tr",AE:"ae",SA:"sa",EG:"eg",IN:"in",JP:"co.jp",SG:"sg",BR:"com.br",MX:"com.mx"};const d=D[m];const T=${TAGS_JSON.replace(/</g, "\\u003c")};if(d&&d!=="com")for(const a of document.querySelectorAll('a[href^="https://www.amazon.com/s"]')){const u=new URL(a.href);const k=u.searchParams.get("k");a.href="https://www.amazon."+d+"/s?k="+encodeURIComponent(k)+(T[d]?"&tag="+encodeURIComponent(T[d]):"");}}catch(e){}}</script>
 ${FOOTER}
@@ -299,7 +304,7 @@ async function pingIndexNow(env) {
 }
 async function sitemap(url, env) {
   const cats = (await supShowcase(env, 500)).map(c => ["/c/" + c.id, new Date(c.created || Date.now()).toISOString().slice(0, 10)]);
-  const u = [["/", "2026-12-13"], ["/deals", new Date().toISOString().slice(0, 10)], ["/trending", new Date().toISOString().slice(0, 10)], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date]), ["/en/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/en/maamar/" + a.slug, a.date]), ["/suppliers", "2026-12-13"], ["/pro", "2026-12-14"], ["/stores", "2026-12-14"], ["/deals", new Date().toISOString().slice(0, 10)], ...CATEG.map(c => ["/d/" + c.slug, "2026-12-14"]), ["/best", "2026-12-14"], ...BEST.map(b => ["/best/" + b.slug, "2026-12-14"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/best", "2026-12-15"], ...BEST.map(b => ["/" + l + "/best/" + b.slug, "2026-12-15"])]), ["/vs", "2026-12-15"], ["/under", "2026-12-20"], ...UNDER.map(u => ["/under/" + u.slug, "2026-12-20"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/under", "2026-12-20"], ...UNDER.map(u => ["/" + l + "/under/" + u.slug, "2026-12-20"])]), ["/guide", "2026-12-16"], ...GUIDES.map(g => ["/guide/" + g.slug, "2026-12-16"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/guide", "2026-12-16"], ...GUIDES.map(g => ["/" + l + "/guide/" + g.slug, "2026-12-16"])]), ["/gifts", "2026-12-16"], ...GIFTS.map(g => ["/gifts/" + g.slug, "2026-12-16"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/gifts", "2026-12-16"], ...GIFTS.map(g => ["/" + l + "/gifts/" + g.slug, "2026-12-16"])]), ["/car", "2026-12-15"], ["/car-vs", "2026-12-20"], ["/en/car-vs", "2026-12-20"], ...CARVS.flatMap(v => [["/car-vs/" + v.slug, "2026-12-20"], ["/en/car-vs/" + v.slug, "2026-12-20"]]), ["/en/car", "2026-12-15"], ...CARS.makes.flatMap(mk => ["", "/en"].flatMap(b => [[b + "/car/" + mk.s, "2026-12-15"], ...mk.models.map(md => [b + "/car/" + mk.s + "/" + md.s, "2026-12-15"])])), ...VS.map(v => ["/vs/" + v.slug, "2026-12-15"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/vs", "2026-12-15"], ...VS.map(v => ["/" + l + "/vs/" + v.slug, "2026-12-15"])]), ["/about", "2026-12-14"], ["/privacy", "2026-12-14"], ["/terms", "2026-12-14"], ["/contact", "2026-12-14"], ["/accessibility", "2026-12-14"], ...cats];
+  const u = [["/", "2026-12-13"], ["/deals", new Date().toISOString().slice(0, 10)], ["/deals/ebay", new Date().toISOString().slice(0, 10)], ["/price", "2026-12-20"], ...BEST.map(b => ["/price/" + b.slug, "2026-12-20"]), ["/trending", new Date().toISOString().slice(0, 10)], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date]), ["/en/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/en/maamar/" + a.slug, a.date]), ["/suppliers", "2026-12-13"], ["/pro", "2026-12-14"], ["/stores", "2026-12-14"], ["/deals", new Date().toISOString().slice(0, 10)], ...CATEG.map(c => ["/d/" + c.slug, "2026-12-14"]), ["/best", "2026-12-14"], ...BEST.map(b => ["/best/" + b.slug, "2026-12-14"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/best", "2026-12-15"], ...BEST.map(b => ["/" + l + "/best/" + b.slug, "2026-12-15"])]), ["/vs", "2026-12-15"], ["/season", "2026-12-20"], ...SEASON.map(g => ["/season/" + g.slug, "2026-12-20"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/season", "2026-12-20"], ...SEASON.map(g => ["/" + l + "/season/" + g.slug, "2026-12-20"])]), ["/under", "2026-12-20"], ...UNDER.map(u => ["/under/" + u.slug, "2026-12-20"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/under", "2026-12-20"], ...UNDER.map(u => ["/" + l + "/under/" + u.slug, "2026-12-20"])]), ["/guide", "2026-12-16"], ...GUIDES.map(g => ["/guide/" + g.slug, "2026-12-16"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/guide", "2026-12-16"], ...GUIDES.map(g => ["/" + l + "/guide/" + g.slug, "2026-12-16"])]), ["/gifts", "2026-12-16"], ...GIFTS.map(g => ["/gifts/" + g.slug, "2026-12-16"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/gifts", "2026-12-16"], ...GIFTS.map(g => ["/" + l + "/gifts/" + g.slug, "2026-12-16"])]), ["/car", "2026-12-15"], ["/car-vs", "2026-12-20"], ["/en/car-vs", "2026-12-20"], ...CARVS.flatMap(v => [["/car-vs/" + v.slug, "2026-12-20"], ["/en/car-vs/" + v.slug, "2026-12-20"]]), ["/en/car", "2026-12-15"], ...CARS.makes.flatMap(mk => ["", "/en"].flatMap(b => [[b + "/car/" + mk.s, "2026-12-15"], ...mk.models.map(md => [b + "/car/" + mk.s + "/" + md.s, "2026-12-15"])])), ...VS.map(v => ["/vs/" + v.slug, "2026-12-15"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/vs", "2026-12-15"], ...VS.map(v => ["/" + l + "/vs/" + v.slug, "2026-12-15"])]), ["/about", "2026-12-14"], ["/privacy", "2026-12-14"], ["/terms", "2026-12-14"], ["/contact", "2026-12-14"], ["/accessibility", "2026-12-14"], ...cats];
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${u.map(([p, d]) => `<url><loc>${url.origin}${encodeURI(p)}</loc><lastmod>${d}</lastmod></url>`).join("\n")}\n</urlset>`, { headers: { "content-type": "application/xml" } });
 }
 
@@ -1251,7 +1256,9 @@ async function runNewsletter(env) {
   if (!subs.length) return;
   const D = liveDeals().slice(0, 6), B = BEST.filter(b => b.tr).slice(0, 6), A = ARTICLES.slice(-3).reverse();
   const S = SITE(env);
-  const inner = `<h1 style="font-size:24px;margin:0 0 8px">מה חדש השבוע ב-Findly</h1>
+  let H = []; try { H = (await doJSON(env, "dget", {})).slice(0, 8); } catch {}
+  const hot = H.length ? `<h2 style="font-size:19px;margin:22px 0 8px">🔥 הנחות חמות עכשיו</h2><table role="presentation" style="width:100%;border-collapse:collapse">${H.map(d => `<tr><td style="padding:6px 0;width:76px;vertical-align:top">${d.img ? `<img src="${esc(d.img)}" alt="" width="68" style="border-radius:8px;background:#fff">` : ""}</td><td style="padding:6px 8px;vertical-align:top"><a href="${esc(d.url)}" style="color:#c7511f;font-weight:700">${esc(d.title)}</a><br><b>${esc(d.price)}</b> <s style="color:#888">${esc(d.was)}</s> <span style="color:#fff;background:#c7511f;border-radius:99px;padding:1px 7px;font-size:12px">-${d.pct}%</span></td></tr>`).join("")}</table><p style="font-size:12px;color:#888">המחיר והמלאי נכונים לזמן השליחה ונקבעים בחנות.</p><p><a href="${S}/deals" style="color:#0a5cff">לכל מבצעי היום ←</a></p>` : "";
+  const inner = `<h1 style="font-size:24px;margin:0 0 8px">מה חדש השבוע ב-Findly</h1>${hot}
 ${D.length ? `<h2 style="font-size:19px;margin:22px 0 8px">מבצעים שבדקנו</h2>${D.map(d => `<p style="margin:0 0 10px"><a href="${esc(d.url)}" style="color:#c7511f;font-weight:700">${esc(d.title || d.n || "")}</a><br><span style="color:#666;font-size:14px">${esc(d.store || "")}${d.until ? " · עד " + esc(d.until) : ""}</span></p>`).join("")}` : ""}
 <h2 style="font-size:19px;margin:22px 0 8px">המוצרים שכולם מחפשים</h2>${B.map(b => `<p style="margin:0 0 8px">• <a href="${S}/best/${b.slug}" style="color:#0a5cff">${esc(b.n)}</a> <span style="color:#666;font-size:14px">– מה לבדוק ואיפה הכי זול</span></p>`).join("")}
 ${A.length ? `<h2 style="font-size:19px;margin:22px 0 8px">מדריכי קנייה</h2>${A.map(a => `<p style="margin:0 0 8px">• <a href="${S}/maamar/${a.slug}" style="color:#0a5cff">${esc(a.title)}</a></p>`).join("")}` : ""}
@@ -1272,6 +1279,76 @@ async function dealsPage(url, env) {
 <main style="max-width:1000px">${hot}${L.length ? `<div class="grid" style="padding:0">${L.map(d => `<a href="${esc(d.url)}" target="_blank" rel="nofollow sponsored noopener"><div class="t"><span class="tag">${esc(CN[d.country] || d.country || "")}</span><b>${esc(d.title)}</b><p>${esc(d.store)}${d.until ? " · עד " + esc(d.until) : ""}</p>${d.note ? `<p>${esc(d.note)}</p>` : ""}</div></a>`).join("")}</div>` : `<p class="lead">המבצעים של השבוע בדרך. הסוכן של Findly בודק מבצעים אמיתיים ומעדכן כאן.</p>`}
 <p style="color:var(--mut);font-size:14px;margin-top:24px">תנאי המבצע, המחיר והמלאי נקבעים בחנות. בדקו לפני קנייה.</p></main>`;
   return html(shell("מבצעי היום " + new Date().toLocaleDateString("he-IL") + ": הנחות חמות שמתעדכנות כל שעה", "מבצעי היום: מוצרים חדשים בהנחה של 25% עד 85% ממוכרים עם דירוג גבוה, ומבצעים מחנויות בכל העולם. מתעדכן כל שעה.", url.origin + "/deals", body));
+}
+
+
+// ===== מבצעים לפי חנות: רק מנתונים אמיתיים שנאספו (היום רק eBay) =====
+const dslug = x => String(x || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+async function storeDeals(url, env, st) {
+  let H = []; try { H = await doJSON(env, "dget", {}); } catch {}
+  const L = H.filter(d => dslug(d.store) === st);
+  const name = L[0]?.store || (st === "ebay" ? "eBay" : "");
+  if (!name) return new Response("Not found", { status: 404 });
+  const day = new Date().toLocaleDateString("he-IL");
+  const body = `<section class="hero" style="min-height:260px"><div><span class="tag">מתעדכן כל שעה · ${day}</span><h1>מבצעים ב${esc(name)} היום</h1><p>מוצרים חדשים ב${esc(name)} בהנחה של 25% ומעלה, ממוכרים עם דירוג גבוה. המחיר והמלאי נבדקים מחדש כל שעה.</p></div></section>
+<main style="max-width:1000px">${L.length ? `<div class="hgr">${L.map(d => `<a href="${esc(d.url)}" target="_blank" rel="nofollow sponsored noopener"><span class="pc">-${d.pct}%</span>${d.img ? `<img src="${esc(d.img)}" alt="" loading="lazy">` : ""}<b data-tra="en">${esc(d.title)}</b><span class="pp" data-notr>${esc(d.price)} <s>${esc(d.was)}</s></span></a>`).join("")}</div>` : `<p class="lead">אין כרגע מבצעים חדשים ב${esc(name)}. הבדיקה הבאה בעוד פחות משעה. בינתיים: <a href="/deals">כל מבצעי היום</a>.</p>`}
+<p style="color:var(--mut);font-size:14px;margin-top:24px">תנאי המבצע, המחיר והמלאי נקבעים בחנות. בדקו לפני קנייה. <a href="/deals">לכל המבצעים ←</a></p></main>
+<style>.hgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}.hgr a{position:relative;display:grid;gap:6px;align-content:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-decoration:none}.hgr img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:10px}.hgr b{font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.hgr .pp{font-weight:800;color:var(--acc)}.hgr s{color:var(--mut);font-weight:400;font-size:13px}.hgr .pc{position:absolute;top:8px;inset-inline-start:8px;background:var(--acc);color:#fff;font-weight:800;font-size:13px;border-radius:99px;padding:2px 9px}</style>`;
+  return html(shell(`מבצעים ב${name} היום ${day}: הנחות של 25% ומעלה`, `מבצעי ${name} של היום: מוצרים חדשים בהנחה של 25% עד 85% ממוכרים עם דירוג גבוה. מתעדכן כל שעה.`, url.origin + "/deals/" + st, body));
+}
+
+// ===== מחיר לפי מדינה: אותו מוצר ב-eBay בכמה מדינות, בשקלים ובדולרים לפי שער יומי =====
+const PMK = [["EBAY_US", "ארה״ב", "US", "USD"], ["EBAY_GB", "בריטניה", "GB", "GBP"], ["EBAY_DE", "גרמניה", "DE", "EUR"], ["EBAY_AU", "אוסטרליה", "AU", "AUD"], ["EBAY_CA", "קנדה", "CA", "CAD"]];
+async function fxRates(env) {
+  const key = "fx:" + new Date().toISOString().slice(0, 10);
+  try { const g = await doJSON(env, "tget", { keys: [key] }); if (g[key]) return JSON.parse(g[key]); } catch {}
+  const r = await fetch("https://api.frankfurter.app/latest?from=USD&to=ILS,GBP,EUR,AUD,CAD", { signal: AbortSignal.timeout(6000) });
+  if (!r.ok) throw new Error("fx");
+  const j = await r.json(); const R = { USD: 1, ...j.rates };
+  if (!(R.ILS > 0)) throw new Error("fx");
+  await doJSON(env, "tput", { map: { [key]: JSON.stringify(R) } }).catch(() => {});
+  return R;
+}
+async function priceData(env, b) {
+  const key = "pc1:" + b.slug + ":" + new Date().toISOString().slice(0, 13).replace(/T(\d\d)/, (_, h) => "T" + String(h - h % 6).padStart(2, "0"));
+  try { const g = await doJSON(env, "tget", { keys: [key] }); if (g[key]) return JSON.parse(g[key]); } catch {}
+  if (!env.EBAY_CLIENT_ID) return null;
+  const tok = await ebayToken(env), R = await fxRates(env);
+  const camp = String(env.EBAY_CAMPID || "").replace(/[^0-9]/g, "");
+  const rows = await Promise.all(PMK.map(async ([mk, he, cc, cur]) => {
+    try {
+      const r = await fetch("https://api.ebay.com/buy/browse/v1/item_summary/search?limit=30&sort=price&filter=" + encodeURIComponent(`conditions:{NEW},buyingOptions:{FIXED_PRICE},itemLocationCountry:${cc},price:[10..],priceCurrency:${cur}`) + "&q=" + encodeURIComponent(b.q), { headers: { authorization: "Bearer " + tok, "X-EBAY-C-MARKETPLACE-ID": mk, "X-EBAY-C-ENDUSERCTX": camp ? "affiliateCampaignId=" + camp : "" }, signal: AbortSignal.timeout(8000) });
+      if (!r.ok) return null;
+      const j = await r.json();
+      const xs = (j.itemSummaries || []).filter(x => x.price?.currency === cur && parseFloat(x.price.value) > 0 && (!x.seller?.feedbackPercentage || parseFloat(x.seller.feedbackPercentage) >= 97));
+      if (xs.length < 3) return null;
+      const v = xs.map(x => parseFloat(x.price.value)).sort((a, c) => a - c), med = v[Math.floor(v.length / 2)];
+      const best = xs.find(x => parseFloat(x.price.value) >= med * 0.5) || xs[0];
+      const pr = parseFloat(best.price.value), url = okUrl(best.itemAffiliateWebUrl || best.itemWebUrl);
+      if (!url) return null;
+      return { mk, he, cur, price: pr, usd: pr / R[cur], ils: pr / R[cur] * R.ILS, n: xs.length, title: cut(best.title, 120), url };
+    } catch { return null; }
+  }));
+  const o = { at: Date.now(), rows: rows.filter(Boolean).sort((a, c) => a.usd - c.usd), ils: R.ILS };
+  await doJSON(env, "tput", { map: { [key]: JSON.stringify(o) } }).catch(() => {});
+  return o;
+}
+function priceIndex(url) {
+  const body = `<section class="hero" style="min-height:240px"><div><span class="tag">eBay ב-5 מדינות</span><h1>באיזו מדינה הכי זול לקנות?</h1><p>אותו מוצר ב-eBay בארה״ב, בריטניה, גרמניה, אוסטרליה וקנדה, מומר לשקלים ולדולרים לפי השער היומי.</p></div></section>
+<main style="max-width:1000px"><div class="sub">${BEST.map(b => `<a href="/price/${b.slug}">${esc(b.n)}</a>`).join("")}</div></main>`;
+  return html(shell("באיזו מדינה הכי זול לקנות? השוואת מחירים בין מדינות", "השוואת מחיר של אותו מוצר ב-eBay בחמש מדינות, בשקלים ובדולרים לפי שער יומי.", url.origin + "/price", body));
+}
+async function priceCountry(url, env, slug) {
+  const b = BEST.find(x => x.slug === slug);
+  if (!b) return new Response("Not found", { status: 404 });
+  let d = null; try { d = await priceData(env, b); } catch {}
+  const R = d?.rows || [], f = (n, c) => n.toLocaleString("he-IL", { maximumFractionDigits: 0 }) + " " + c;
+  const tbl = R.length ? `<table class="pct"><thead><tr><th>מדינה</th><th>מחיר מקומי</th><th>בשקלים</th><th>בדולרים</th><th></th></tr></thead><tbody>${R.map((r, i) => `<tr${i ? "" : ' class="win"'}><td>${esc(r.he)}${i ? "" : " 🏆"}</td><td data-notr>${f(r.price, r.cur)}</td><td data-notr><b>${f(r.ils, "₪")}</b></td><td data-notr>$${r.usd.toFixed(0)}</td><td><a href="${esc(r.url)}" target="_blank" rel="nofollow sponsored noopener">לצפייה ←</a></td></tr>`).join("")}</tbody></table>
+<p style="color:var(--mut);font-size:14px">המחיר הוא של הצעה מייצגת מבין ${R.map(r => r.n).reduce((a, c) => a + c, 0)} מוצרים חדשים שנמצאו, לפני משלוח, מכס ומע״מ. השער: דולר = ${d.ils.toFixed(2)} ₪. עודכן ${new Date(d.at).toLocaleString("he-IL")}. הדגם המדויק יכול להיות שונה בין המדינות, כדאי לבדוק לפני קנייה.</p>` : `<p class="lead">לא הצלחנו להביא מחירים כרגע. נסו שוב מאוחר יותר, או <a href="/?q=${encodeURIComponent(b.n)}">השוו מחירים בחנויות</a>.</p>`;
+  const body = `<section class="hero" style="min-height:240px"><div><span class="tag">השוואה בין מדינות</span><h1>${esc(b.n)}: באיזו מדינה הכי זול?</h1><p>${esc(b.d || "")}</p></div></section>
+<main style="max-width:1000px">${tbl}<p><a href="/best/${b.slug}">מה לבדוק לפני שקונים ${esc(b.n)} ←</a> · <a href="/price">עוד מוצרים</a></p></main>
+<style>.pct{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;margin:10px 0}.pct th,.pct td{padding:12px;border-bottom:1px solid var(--line);text-align:start}.pct .win{background:#fff4e5}.pct a{color:var(--acc);font-weight:700}</style>`;
+  return html(shell(`${b.n}: באיזו מדינה הכי זול לקנות?`, `מחיר ${b.n} ב-eBay בארה״ב, בריטניה, גרמניה, אוסטרליה וקנדה, בשקלים לפי השער היומי.`, url.origin + "/price/" + b.slug, body));
 }
 
 // ===== זיהוי מוצר מתמונה (וברקוד) =====
@@ -1565,25 +1642,25 @@ async function giftText(env, g, lang) {
   return { title: m[g.en] || g.en, items: g.items.map(i => m[i.en] || i.en) };
 }
 function giftAlt(origin, path) { return `<link rel="alternate" hreflang="he" href="${origin}${path}">` + Object.keys(LN).map(l => `<link rel="alternate" hreflang="${l}" href="${origin}/${l}${path}">`).join("") + `<link rel="alternate" hreflang="x-default" href="${origin}/en${path}">`; }
-async function giftPage(env, url, slug, lang) {
-  const g = GIFTS.find(x => x.slug === slug); const B = lang ? "/" + lang : "";
-  if (!g) return Response.redirect(url.origin + B + "/gifts", 302);
+async function giftPage(env, url, slug, lang, DATA = GIFTS, BASE = "/gifts", TAG = "🎁") {
+  const g = DATA.find(x => x.slug === slug); const B = lang ? "/" + lang : "";
+  if (!g) return Response.redirect(url.origin + B + BASE, 302);
   const T = await giftText(env, g, lang), Y = YR(), he = !lang;
   const L = he ? { cmp: "כל החנויות ←", note: "המחיר, המשלוח והזמינות נקבעים בחנות. בדקו מועדי משלוח לפני החג.", more: "עוד מדריכי מתנות", sub: "10 רעיונות למתנה, והשוואת מחירים בכל החנויות." } : { cmp: "All stores →", note: "Price, shipping and availability are set by each store. Check delivery dates before the holiday.", more: "More gift guides", sub: "10 gift ideas, with prices compared across stores." };
   if (lang && lang !== "en") { let m = {}; try { m = await translateStrings(env, lang, Object.values(L)); } catch {} for (const k in L) L[k] = m[L[k]] || L[k]; }
   const D = !lang || lang === "ar" ? "rtl" : "ltr";
-  const body = `<section class="hero" dir="${D}"><div data-notr><span class="tag">🎁 ${Y}</span><h1>${esc(T.title)} ${Y}</h1><p>${esc(L.sub)}</p></div></section>
+  const body = `<section class="hero" dir="${D}"><div data-notr><span class="tag">${TAG} ${Y}</span><h1>${esc(T.title)} ${Y}</h1><p>${esc(L.sub)}</p></div></section>
 <main dir="${D}" data-notr style="max-width:900px"><ol class="gl">${g.items.map((i, n) => `<li><div class="gh"><b>${n + 1}. ${esc(T.items[n])}</b></div><div class="bt">${bestLinks(env, i.q, "home").filter(x => /^(Amazon|eBay|AliExpress|Etsy|Walmart)$/.test(x[0])).map(([s, u]) => `<a href="${esc(u)}" target="_blank" rel="nofollow sponsored noopener">${esc(s)}</a>`).join("")}<a class="all" href="${B || ""}/?q=${encodeURIComponent(i.q)}">${esc(L.cmp)}</a></div></li>`).join("")}</ol>
 <p style="color:var(--mut);font-size:15px">${esc(L.note)}</p>
-<h2>${esc(L.more)}</h2><div class="sub">${GIFTS.filter(x => x !== g).map(x => `<a href="${B}/gifts/${x.slug}">${esc(he ? x.he : x.en)}</a>`).join("")}</div></main>
+<h2>${esc(L.more)}</h2><div class="sub">${DATA.filter(x => x !== g).map(x => `<a href="${B}${BASE}/${x.slug}">${esc(he ? x.he : x.en)}</a>`).join("")}</div></main>
 <style>.gl{list-style:none;padding:0;display:grid;gap:12px}.gl li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.gh b{font-size:18px}.gl .bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.gl .bt a{background:#ffd814;color:#0f1111;border-radius:99px;padding:8px 14px;text-decoration:none;font-weight:700;min-height:44px;display:inline-flex;align-items:center}.gl .bt a.all{background:var(--panel);border:1px solid var(--line);color:inherit}.gl .bt a:hover{filter:brightness(.95)}</style>`;
   const ld = `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "ItemList", name: T.title, itemListElement: T.items.map((n, k) => ({ "@type": "ListItem", position: k + 1, name: n })) }).replace(/</g, "\\u003c")}</script>`;
-  return html(shell(`${T.title} ${Y}`, `${T.title}: ${T.items.slice(0, 4).join(", ")}…`, url.origin + B + "/gifts/" + g.slug, body, giftAlt(url.origin, "/gifts/" + g.slug) + ld, lang));
+  return html(shell(`${T.title} ${Y}`, `${T.title}: ${T.items.slice(0, 4).join(", ")}…`, url.origin + B + BASE + "/" + g.slug, body, giftAlt(url.origin, BASE + "/" + g.slug) + ld, lang));
 }
-function giftIndex(url, lang) {
+function giftIndex(url, lang, DATA = GIFTS, BASE = "/gifts", TAG = "🎁", TI = null) {
   const B = lang ? "/" + lang : "", he = !lang;
-  const body = `<section class="hero"><div><span class="tag">🎁 ${YR()}</span><h1>${he ? "מדריכי מתנות" : "Gift guides"}</h1><p>${he ? "רעיונות למתנה לכל אחד ולכל חג, עם השוואת מחירים בכל החנויות." : "Gift ideas for everyone and every holiday, with prices compared across stores."}</p></div></section><main style="max-width:1000px"><div class="sub">${GIFTS.map(x => `<a href="${B}/gifts/${x.slug}">${esc(he ? x.he : x.en)}</a>`).join("")}</div></main>`;
-  return html(shell(he ? "מדריכי מתנות " + YR() : "Gift guides " + YR(), he ? "רעיונות למתנה לכל אחד ולכל חג." : "Gift ideas for everyone, with prices compared across stores.", url.origin + B + "/gifts", body, giftAlt(url.origin, "/gifts"), lang));
+  const body = `<section class="hero"><div><span class="tag">${TAG} ${YR()}</span><h1>${TI ? (he ? TI[0] : TI[1]) : (he ? "מדריכי מתנות" : "Gift guides")}</h1><p>${TI ? (he ? TI[2] : TI[3]) : (he ? "רעיונות למתנה לכל אחד ולכל חג, עם השוואת מחירים בכל החנויות." : "Gift ideas for everyone and every holiday, with prices compared across stores.")}</p></div></section><main style="max-width:1000px"><div class="sub">${DATA.map(x => `<a href="${B}${BASE}/${x.slug}">${esc(he ? x.he : x.en)}</a>`).join("")}</div></main>`;
+  return html(shell(TI ? (he ? TI[0] : TI[1]) + " " + YR() : he ? "מדריכי מתנות " + YR() : "Gift guides " + YR(), TI ? (he ? TI[2] : TI[3]) : he ? "רעיונות למתנה לכל אחד ולכל חג." : "Gift ideas for everyone, with prices compared across stores.", url.origin + B + BASE, body, giftAlt(url.origin, BASE), lang));
 }
 // ===== מדריכי "איך לבחור": עצות לפני קנייה, בכל השפות =====
 async function guideAI(env, g, lang) {
