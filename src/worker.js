@@ -1288,6 +1288,7 @@ ${A.length ? `<h2 style="font-size:19px;margin:22px 0 8px">מדריכי קניי
 const liveDeals = () => DEALS.filter(x => !x.until || x.until >= new Date().toISOString().slice(0, 10));
 const QCAT = q => (BEST.find(b => b.q === q) || {}).c || "";
 function dealCard(d, fx, S) {
+  if (!d.p && /^\$[\d.]+$/.test(d.price || "")) d = { ...d, p: parseFloat(d.price.slice(1)), cur: "USD" };
   const usd = d.p && fx && fx[d.cur] ? d.p / fx[d.cur] : null;
   let il = "";
   if (usd && fx.ILS) {
