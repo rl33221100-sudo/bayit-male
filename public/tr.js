@@ -39,14 +39,14 @@
       s.innerHTML = LANGS.map(l => '<option value="' + l[0] + '"' + (l[0] === L ? ' selected' : '') + '>' + l[1] + '</option>').join('');
       s.addEventListener('change', e => { set('bm-lang', e.target.value); location.reload(); });
     }
-    if (L === 'he') return;
-    for (const e of document.querySelectorAll('[data-logo]')) e.innerHTML = '<b>Find</b>ly';
+    const HE = L === 'he';
+    if (!HE) for (const e of document.querySelectorAll('[data-logo]')) e.innerHTML = '<b>Find</b>ly';
     const C = get('bm-tr-' + L) || {};
     const HEB = /[֐-׿]/;
     const done = new WeakMap();
     const nodes = new Set(), attrs = new Set();
     const any = n => { const e = n.parentElement && n.parentElement.closest('[data-tra]'); return e && e.getAttribute('data-tra') !== L; };
-    const want = (t, n) => t && t.trim() && (HEB.test(t) || (n && any(n)));
+    const want = (t, n) => t && t.trim() && (HE ? !!(n && any(n)) : (HEB.test(t) || (n && any(n))));
     const skip = e => !e || e.closest('script,style,textarea,[data-notr],select[data-lang]');
     function scan(r) {
       if (r.nodeType === 3) { if (!skip(r.parentElement) && want(r.nodeValue, r) && done.get(r) !== r.nodeValue) nodes.add(r); return; }
@@ -54,7 +54,7 @@
       const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT);
       let n; while ((n = w.nextNode())) if (!skip(n.parentElement) && want(n.nodeValue, n) && done.get(n) !== n.nodeValue) nodes.add(n);
       for (const e of [r, ...r.querySelectorAll('[placeholder],[aria-label],[title],[alt]')])
-        for (const a of ['placeholder', 'aria-label', 'title', 'alt']) { const v = e.getAttribute && e.getAttribute(a); if (v && HEB.test(v)) attrs.add([e, a]); }
+        for (const a of ['placeholder', 'aria-label', 'title', 'alt']) { const v = !HE && e.getAttribute && e.getAttribute(a); if (v && HEB.test(v)) attrs.add([e, a]); }
     }
     function apply() {
       for (const n of [...nodes]) { const raw = n.nodeValue, k = raw.trim(); if (C[k] != null) { const v = raw.replace(k, C[k]); n.nodeValue = v; done.set(n, v); nodes.delete(n); } }
@@ -64,7 +64,7 @@
     let busy = false, timer;
     async function flush() {
       apply();
-      const need = [...new Set([...[...nodes].map(n => n.nodeValue.trim()), ...[...attrs].map(x => x[0].getAttribute(x[1]).trim()), ...(HEB.test(document.title) ? [document.title.trim()] : [])])].filter(k => C[k] == null).slice(0, 150);
+      const need = [...new Set([...[...nodes].map(n => n.nodeValue.trim()), ...[...attrs].map(x => x[0].getAttribute(x[1]).trim()), ...(!HE && HEB.test(document.title) ? [document.title.trim()] : [])])].filter(k => C[k] == null).slice(0, 150);
       if (!need.length || busy) { root.classList.remove('trw'); return; }
       busy = true;
       try {

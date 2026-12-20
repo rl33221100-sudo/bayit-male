@@ -648,7 +648,7 @@ async function translate(req, env) {
   if (l.length > 80) return json({ error: "rate" }, 429);
   let b; try { b = await req.json(); } catch { return json({ error: "bad json" }, 400); }
   const lang = String(b.lang || "");
-  if (!LN[lang]) return json({ error: "lang" }, 400);
+  if (!LN[lang] && lang !== "he") return json({ error: "lang" }, 400);
   return json({ map: await translateStrings(env, lang, Array.isArray(b.items) ? b.items : []) });
 }
 async function translateStrings(env, lang, list) {
@@ -663,7 +663,7 @@ async function translateStrings(env, lang, list) {
     for (let i = 0; i < miss.length; i += 60) {
       const part = miss.slice(i, i + 60);
       try {
-        const t = await claude(env, { max_tokens: 6000, system: `Translate each string in the JSON array into ${LN[lang]}. These are UI texts and product texts of an online shopping site. The brand "בית מלא" must become "Findly". Keep numbers, symbols, URLs, emoji and brand names. Keep it short and natural. Reply with a JSON array of the same length and order, nothing else.`, messages: [{ role: "user", content: JSON.stringify(part.map(k => items[k])) }] });
+        const t = await claude(env, { max_tokens: 6000, system: `Translate each string in the JSON array into ${LN[lang] || "Hebrew"}. These are UI texts and product texts of an online shopping site. The brand "בית מלא" must become "Findly". Keep numbers, symbols, URLs, emoji and brand names. Keep it short and natural. Reply with a JSON array of the same length and order, nothing else.`, messages: [{ role: "user", content: JSON.stringify(part.map(k => items[k])) }] });
         const arr = JSON.parse(t.slice(t.indexOf("["), t.lastIndexOf("]") + 1));
         if (Array.isArray(arr) && arr.length === part.length) {
           const put = {};
@@ -1257,6 +1257,7 @@ async function runNewsletter(env) {
   const D = liveDeals().slice(0, 6), B = BEST.filter(b => b.tr).slice(0, 6), A = ARTICLES.slice(-3).reverse();
   const S = SITE(env);
   let H = []; try { H = (await doJSON(env, "dget", {})).slice(0, 8); } catch {}
+  try { const M = await translateStrings(env, "he", H.map(d => d.title)); H = H.map(d => ({ ...d, title: M[d.title] || d.title })); } catch {}
   const hot = H.length ? `<h2 style="font-size:19px;margin:22px 0 8px">🔥 הנחות חמות עכשיו</h2><table role="presentation" style="width:100%;border-collapse:collapse">${H.map(d => `<tr><td style="padding:6px 0;width:76px;vertical-align:top">${d.img ? `<img src="${esc(d.img)}" alt="" width="68" style="border-radius:8px;background:#fff">` : ""}</td><td style="padding:6px 8px;vertical-align:top"><a href="${esc(d.url)}" style="color:#c7511f;font-weight:700">${esc(d.title)}</a><br><b>${esc(d.price)}</b> <s style="color:#888">${esc(d.was)}</s> <span style="color:#fff;background:#c7511f;border-radius:99px;padding:1px 7px;font-size:12px">-${d.pct}%</span></td></tr>`).join("")}</table><p style="font-size:12px;color:#888">המחיר והמלאי נכונים לזמן השליחה ונקבעים בחנות.</p><p><a href="${S}/deals" style="color:#0a5cff">לכל מבצעי היום ←</a></p>` : "";
   const inner = `<h1 style="font-size:24px;margin:0 0 8px">מה חדש השבוע ב-Findly</h1>${hot}
 ${D.length ? `<h2 style="font-size:19px;margin:22px 0 8px">מבצעים שבדקנו</h2>${D.map(d => `<p style="margin:0 0 10px"><a href="${esc(d.url)}" style="color:#c7511f;font-weight:700">${esc(d.title || d.n || "")}</a>${d.until ? `<br><span style="color:#666;font-size:14px">עד ${esc(d.until)}</span>` : ""}</p>`).join("")}` : ""}
