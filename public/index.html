@@ -1419,6 +1419,8 @@ M.onchange=()=>{const c=CARS[M.value];D.disabled=!c;D.innerHTML='<option value="
 F.onsubmit=e=>{e.preventDefault();const c=CARS[M.value];if(!c)return M.focus();location.href='/car/'+c[2]+(D.value?'/'+D.value:'');};}catch(_){}})();
 </script>
 <style id="light">
+.carw,.carw h2{color:var(--ink)!important}.carw p{color:var(--mut)!important}#hotS .sh2,#hotS h2{color:var(--ink)!important}
+
 /* ===== דף תוצאות קליל ===== */
 #find .cr{border:1px solid var(--line);border-radius:16px;box-shadow:none;padding:16px}
 #find .cr .n p{color:var(--mut);margin:6px 0}
