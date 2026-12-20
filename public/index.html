@@ -1322,6 +1322,7 @@ const CURM={US:'USD',GB:'GBP',DE:'EUR',FR:'EUR',IT:'EUR',ES:'EUR',NL:'EUR',AT:'E
 let almItem=null;
 const openAlert=(n,q)=>{almItem={n,q};$('#almN').textContent=n;$('#almO').textContent='';const f=$('#almF');f.email.value=store.get('fl-email','');f.max.placeholder='למשל 199 '+(CURM[mkt]||'USD');$('#alm').classList.add('on');setTimeout(()=>f.email.focus(),50);};
 document.addEventListener('click',e=>{const b=e.target.closest('.alb');if(b)openAlert(b.dataset.n,b.dataset.q);});
+{const u=new URLSearchParams(location.search),an=u.get('alert');if(an){const n=an.slice(0,120);setTimeout(()=>{openAlert(n,n);const p=parseFloat(u.get('p'));if(p>0)$('#almF').max.value=Math.floor(p);},400);}}
 $('#alm').addEventListener('click',e=>{if(e.target.closest('.cx')||e.target.classList.contains('bk'))$('#alm').classList.remove('on');});
 $('#almF').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;const o=$('#almO');
   if(!AI_ON){o.textContent='ההתראות עובדות באתר החי.';return;}

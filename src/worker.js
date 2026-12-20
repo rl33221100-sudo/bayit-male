@@ -33,7 +33,8 @@ export default {
     const t = new Date(event.scheduledTime);
     ctx.waitUntil((async () => {
       try { await runDeals(env); } catch {}
-      if (t.getUTCHours() === 6) { try { await runAlerts(env); } catch {} if (t.getUTCDay() === 0) { try { await runNewsletter(env); } catch {} try { await pingIndexNow(env); } catch {} } }
+      if (t.getUTCHours() % 6 === 0) { try { await runAlerts(env); } catch {} }
+      if (t.getUTCHours() === 6) { if (t.getUTCDay() === 0) { try { await runNewsletter(env); } catch {} try { await pingIndexNow(env); } catch {} } }
     })());
   },
   async fetch(req, env, ctx) {
@@ -94,7 +95,7 @@ export default {
     if (p === "/pro") return proPage(url, req);
     if (p === "/stores") return storesPage(url);
     if (p === "/deals") return dealsPage(url, env);
-    if (/^\/deals\/[a-z0-9-]{2,30}$/.test(p)) return Response.redirect(url.origin + "/deals", 301);
+    { const m = p.match(/^\/deals\/([a-z0-9-]{2,30})$/); if (m) { if (m[1] === "50-plus" || BCATS[m[1]]) return dealsPage(url, env, m[1]); return Response.redirect(url.origin + "/deals", 301); } }
     if (p === "/price") return priceIndex(url);
     { const m = p.match(/^\/price\/([a-z0-9-]{2,80})$/); if (m) return priceCountry(url, env, m[1]); }
     if (p === "/trending") return trendingPage(url, env);
@@ -304,7 +305,7 @@ async function pingIndexNow(env) {
 }
 async function sitemap(url, env) {
   const cats = (await supShowcase(env, 500)).map(c => ["/c/" + c.id, new Date(c.created || Date.now()).toISOString().slice(0, 10)]);
-  const u = [["/", "2026-12-13"], ["/deals", new Date().toISOString().slice(0, 10)], ["/price", "2026-12-20"], ...BEST.map(b => ["/price/" + b.slug, "2026-12-20"]), ["/trending", new Date().toISOString().slice(0, 10)], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date]), ["/en/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/en/maamar/" + a.slug, a.date]), ["/suppliers", "2026-12-13"], ["/pro", "2026-12-14"], ["/stores", "2026-12-14"], ["/deals", new Date().toISOString().slice(0, 10)], ...CATEG.map(c => ["/d/" + c.slug, "2026-12-14"]), ["/best", "2026-12-14"], ...BEST.map(b => ["/best/" + b.slug, "2026-12-14"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/best", "2026-12-15"], ...BEST.map(b => ["/" + l + "/best/" + b.slug, "2026-12-15"])]), ["/vs", "2026-12-15"], ["/season", "2026-12-20"], ...SEASON.map(g => ["/season/" + g.slug, "2026-12-20"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/season", "2026-12-20"], ...SEASON.map(g => ["/" + l + "/season/" + g.slug, "2026-12-20"])]), ["/under", "2026-12-20"], ...UNDER.map(u => ["/under/" + u.slug, "2026-12-20"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/under", "2026-12-20"], ...UNDER.map(u => ["/" + l + "/under/" + u.slug, "2026-12-20"])]), ["/guide", "2026-12-16"], ...GUIDES.map(g => ["/guide/" + g.slug, "2026-12-16"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/guide", "2026-12-16"], ...GUIDES.map(g => ["/" + l + "/guide/" + g.slug, "2026-12-16"])]), ["/gifts", "2026-12-16"], ...GIFTS.map(g => ["/gifts/" + g.slug, "2026-12-16"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/gifts", "2026-12-16"], ...GIFTS.map(g => ["/" + l + "/gifts/" + g.slug, "2026-12-16"])]), ["/car", "2026-12-15"], ["/car-vs", "2026-12-20"], ["/en/car-vs", "2026-12-20"], ...CARVS.flatMap(v => [["/car-vs/" + v.slug, "2026-12-20"], ["/en/car-vs/" + v.slug, "2026-12-20"]]), ["/en/car", "2026-12-15"], ...CARS.makes.flatMap(mk => ["", "/en"].flatMap(b => [[b + "/car/" + mk.s, "2026-12-15"], ...mk.models.map(md => [b + "/car/" + mk.s + "/" + md.s, "2026-12-15"])])), ...VS.map(v => ["/vs/" + v.slug, "2026-12-15"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/vs", "2026-12-15"], ...VS.map(v => ["/" + l + "/vs/" + v.slug, "2026-12-15"])]), ["/about", "2026-12-14"], ["/privacy", "2026-12-14"], ["/terms", "2026-12-14"], ["/contact", "2026-12-14"], ["/accessibility", "2026-12-14"], ...cats];
+  const u = [["/", "2026-12-13"], ["/deals", new Date().toISOString().slice(0, 10)], ["/deals/50-plus", new Date().toISOString().slice(0, 10)], ...Object.keys(BCATS).map(c => ["/deals/" + c, new Date().toISOString().slice(0, 10)]), ["/price", "2026-12-20"], ...BEST.map(b => ["/price/" + b.slug, "2026-12-20"]), ["/trending", new Date().toISOString().slice(0, 10)], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date]), ["/en/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/en/maamar/" + a.slug, a.date]), ["/suppliers", "2026-12-13"], ["/pro", "2026-12-14"], ["/stores", "2026-12-14"], ["/deals", new Date().toISOString().slice(0, 10)], ...CATEG.map(c => ["/d/" + c.slug, "2026-12-14"]), ["/best", "2026-12-14"], ...BEST.map(b => ["/best/" + b.slug, "2026-12-14"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/best", "2026-12-15"], ...BEST.map(b => ["/" + l + "/best/" + b.slug, "2026-12-15"])]), ["/vs", "2026-12-15"], ["/season", "2026-12-20"], ...SEASON.map(g => ["/season/" + g.slug, "2026-12-20"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/season", "2026-12-20"], ...SEASON.map(g => ["/" + l + "/season/" + g.slug, "2026-12-20"])]), ["/under", "2026-12-20"], ...UNDER.map(u => ["/under/" + u.slug, "2026-12-20"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/under", "2026-12-20"], ...UNDER.map(u => ["/" + l + "/under/" + u.slug, "2026-12-20"])]), ["/guide", "2026-12-16"], ...GUIDES.map(g => ["/guide/" + g.slug, "2026-12-16"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/guide", "2026-12-16"], ...GUIDES.map(g => ["/" + l + "/guide/" + g.slug, "2026-12-16"])]), ["/gifts", "2026-12-16"], ...GIFTS.map(g => ["/gifts/" + g.slug, "2026-12-16"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/gifts", "2026-12-16"], ...GIFTS.map(g => ["/" + l + "/gifts/" + g.slug, "2026-12-16"])]), ["/car", "2026-12-15"], ["/car-vs", "2026-12-20"], ["/en/car-vs", "2026-12-20"], ...CARVS.flatMap(v => [["/car-vs/" + v.slug, "2026-12-20"], ["/en/car-vs/" + v.slug, "2026-12-20"]]), ["/en/car", "2026-12-15"], ...CARS.makes.flatMap(mk => ["", "/en"].flatMap(b => [[b + "/car/" + mk.s, "2026-12-15"], ...mk.models.map(md => [b + "/car/" + mk.s + "/" + md.s, "2026-12-15"])])), ...VS.map(v => ["/vs/" + v.slug, "2026-12-15"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/vs", "2026-12-15"], ...VS.map(v => ["/" + l + "/vs/" + v.slug, "2026-12-15"])]), ["/about", "2026-12-14"], ["/privacy", "2026-12-14"], ["/terms", "2026-12-14"], ["/contact", "2026-12-14"], ["/accessibility", "2026-12-14"], ...cats];
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${u.map(([p, d]) => `<url><loc>${url.origin}${encodeURI(p)}</loc><lastmod>${d}</lastmod></url>`).join("\n")}\n</urlset>`, { headers: { "content-type": "application/xml" } });
 }
 
@@ -1219,13 +1220,26 @@ async function runDeals(env) {
         const fb = parseFloat(x.seller?.feedbackPercentage);
         if (!(pct >= 25 && pct <= 85 && price > 5 && was > price && (!fb || fb >= 97))) continue;
         const url = okUrl(x.itemAffiliateWebUrl || x.itemWebUrl); if (!url) continue;
-        found.push({ id: "e" + cut(x.itemId, 60).replace(/[^\w|-]/g, ""), title: cut(x.title, 140), store: "eBay", url, img: okUrl(x.image?.imageUrl || x.thumbnailImages?.[0]?.imageUrl), price: x.price.currency === "USD" ? "$" + price.toFixed(2) : price.toFixed(2) + " " + cut(x.price.currency, 3), was: x.price.currency === "USD" ? "$" + was.toFixed(2) : was.toFixed(2), pct: Math.round(pct), q, at: Date.now() });
+        found.push({ id: "e" + cut(x.itemId, 60).replace(/[^\w|-]/g, ""), title: cut(x.title, 140), store: "eBay", url, img: okUrl(x.image?.imageUrl || x.thumbnailImages?.[0]?.imageUrl), price: x.price.currency === "USD" ? "$" + price.toFixed(2) : price.toFixed(2) + " " + cut(x.price.currency, 3), was: x.price.currency === "USD" ? "$" + was.toFixed(2) : was.toFixed(2), pct: Math.round(pct), p: price, cur: cut(x.price.currency, 3), q, at: Date.now() });
       }
     } catch {}
   }
   found.sort((a, b) => b.pct - a.pct);
   const seenQ = {}; const pick = found.filter(d => (seenQ[d.q] = (seenQ[d.q] || 0) + 1) <= 2).slice(0, 12);
-  if (pick.length) await doJSON(env, "dput", { list: pick });
+  if (pick.length) {
+    try {
+      const day = new Date().toISOString().slice(0, 10), keys = pick.map(d => "ph:" + d.id);
+      const got = await doJSON(env, "tget", { keys }), put = {};
+      pick.forEach((d, i) => {
+        let h = []; try { h = JSON.parse(got[keys[i]] || "[]"); } catch {}
+        if (h.length && h[h.length - 1][0] === day) h[h.length - 1][1] = Math.min(h[h.length - 1][1], d.p); else h.push([day, d.p]);
+        h = h.slice(-60); put[keys[i]] = JSON.stringify(h);
+        d.h = h.slice(-30).map(x => x[1]); d.lo = Math.min(...h.map(x => x[1])); d.since = h[0][0];
+      });
+      await doJSON(env, "tput", { map: put });
+    } catch {}
+    await doJSON(env, "dput", { list: pick });
+  }
 }
 
 // ===== משימות מתוזמנות: התראות מחיר (כל יום) וניוזלטר (כל שבוע) =====
@@ -1272,14 +1286,40 @@ ${A.length ? `<h2 style="font-size:19px;margin:22px 0 8px">מדריכי קניי
 
 // ===== מבצעים (הסוכן השבועי מעדכן את content/deals.json) =====
 const liveDeals = () => DEALS.filter(x => !x.until || x.until >= new Date().toISOString().slice(0, 10));
-async function dealsPage(url, env) {
-  const L = liveDeals();
+const QCAT = q => (BEST.find(b => b.q === q) || {}).c || "";
+function dealCard(d, fx, S) {
+  const usd = d.p && fx && fx[d.cur] ? d.p / fx[d.cur] : null;
+  let il = "";
+  if (usd && fx.ILS) {
+    const base = usd * fx.ILS, tax = usd > 75, est = tax ? base * 1.18 : base;
+    il = `<span class="il">≈ ${Math.round(est).toLocaleString("he-IL")} ₪ בישראל${tax ? " כולל מע״מ 18%" : " · פטור ממע״מ"}${usd > 500 ? " + ייתכן מכס" : ""}, לפני משלוח</span>`;
+  }
+  let hist = "";
+  if (d.h && d.h.length >= 3) {
+    const mx = Math.max(...d.h), mn = Math.min(...d.h), W = 120, Hh = 28, pts = d.h.map((v, i) => `${(i / (d.h.length - 1) * W).toFixed(1)},${(Hh - 2 - (mx === mn ? 0.5 : (v - mn) / (mx - mn)) * (Hh - 4)).toFixed(1)}`).join(" ");
+    hist = `<span class="hs"><svg viewBox="0 0 ${W} ${Hh}" width="${W}" height="${Hh}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2"/></svg>${d.p <= d.lo ? "הכי זול מאז " : "הכי זול שראינו: " + esc(d.cur === "USD" ? "$" + d.lo.toFixed(2) : d.lo.toFixed(2)) + " · מעקב מ-"}${esc(new Date(d.since).toLocaleDateString("he-IL"))}</span>`;
+  }
+  const c = QCAT(d.q), share = encodeURIComponent(`🔥 -${d.pct}% ${d.title}\n${S}/deals${c ? "/" + c : ""}`);
+  return `<div class="dc"><a class="dm" href="${esc(d.url)}" target="_blank" rel="nofollow sponsored noopener"><span class="pc">-${d.pct}%</span>${d.img ? `<img src="${esc(d.img)}" alt="" loading="lazy">` : ""}<b data-tra="en">${esc(d.title)}</b><span class="pp" data-notr>${esc(d.price)} <s>${esc(d.was)}</s></span>${il}${hist}</a><div class="da"><a href="https://wa.me/?text=${share}" target="_blank" rel="noopener">💬 וואטסאפ</a><a href="/?alert=${encodeURIComponent(d.title)}${d.p ? "&p=" + Math.floor(d.p) : ""}">🔔 התראה</a></div></div>`;
+}
+const DEAL_CSS = `<style>.hgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}.dc{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}.dm{position:relative;display:grid;gap:6px;align-content:start;padding:12px;text-decoration:none;flex:1}.dm img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:10px}.dm b{font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.pp{font-weight:800;color:var(--acc)}.pp s{color:var(--mut);font-weight:400;font-size:13px}.pc{position:absolute;top:8px;inset-inline-start:8px;background:var(--acc);color:#fff;font-weight:800;font-size:13px;border-radius:99px;padding:2px 9px}.il{font-size:12.5px;color:var(--mut)}.hs{display:grid;gap:2px;font-size:12px;color:#0a7d33}.hs svg{color:#0a7d33}.da{display:flex;border-top:1px solid var(--line)}.da a{flex:1;text-align:center;padding:9px 4px;font-size:13px;font-weight:700;text-decoration:none}.da a+a{border-inline-start:1px solid var(--line)}.da a:hover{background:#fff4e5;color:var(--acc)}.dcat{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin:4px 0 16px}.dcat a{flex:none;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:7px 14px;text-decoration:none;font-size:14px;white-space:nowrap}.dcat a[aria-current]{background:var(--acc);color:#fff;border-color:var(--acc)}</style>`;
+async function dealsPage(url, env, sub = "") {
+  const L = sub ? [] : liveDeals();
   let H = []; try { H = await doJSON(env, "dget", {}); } catch {}
-  const hot = H.length ? `<h2>🔥 הנחות חמות עכשיו <small style="font-size:15px;color:var(--mut);font-weight:400">מתעדכן כל שעה</small></h2><div class="hgr">${H.map(d => `<a href="${esc(d.url)}" target="_blank" rel="nofollow sponsored noopener"><span class="pc">-${d.pct}%</span>${d.img ? `<img src="${esc(d.img)}" alt="" loading="lazy">` : ""}<b data-tra="en">${esc(d.title)}</b><span class="pp" data-notr>${esc(d.price)} <s>${esc(d.was)}</s></span></a>`).join("")}</div><style>.hgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}.hgr a{position:relative;display:grid;gap:6px;align-content:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-decoration:none}.hgr img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:10px}.hgr b{font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.hgr .pp{font-weight:800;color:var(--acc)}.hgr s{color:var(--mut);font-weight:400;font-size:13px}.hgr .pc{position:absolute;top:8px;inset-inline-start:8px;background:var(--acc);color:#fff;font-weight:800;font-size:13px;border-radius:99px;padding:2px 9px}.hgr small{color:var(--mut)}</style>` : "";
-  const body = `<section class="hero" style="min-height:300px"><div><span class="tag">מתעדכן כל שעה · ${new Date().toLocaleDateString("he-IL")}</span><h1>מבצעי היום: הנחות חמות מכל העולם</h1><p>מבצעים אמיתיים שבדקנו, מחנויות בכל המדינות: אלקטרוניקה, בית, אופנה, מזון ועוד. לכל מבצע יש קישור לדף המקורי ותאריך סיום.</p></div></section>
-<main style="max-width:1000px">${hot}${L.length ? `<div class="grid" style="padding:0">${L.map(d => `<a href="${esc(d.url)}" target="_blank" rel="nofollow sponsored noopener"><div class="t"><span class="tag">${esc(CN[d.country] || d.country || "")}</span><b>${esc(d.title)}</b>${d.until ? `<p>עד ${esc(d.until)}</p>` : ""}${d.note ? `<p>${esc(d.note)}</p>` : ""}</div></a>`).join("")}</div>` : `<p class="lead">המבצעים של השבוע בדרך. הסוכן של Findly בודק מבצעים אמיתיים ומעדכן כאן.</p>`}
-<p style="color:var(--mut);font-size:14px;margin-top:24px">תנאי המבצע, המחיר והמלאי נקבעים בחנות. בדקו לפני קנייה.</p></main>`;
-  return html(shell("מבצעי היום " + new Date().toLocaleDateString("he-IL") + ": הנחות חמות שמתעדכנות כל שעה", "מבצעי היום: מוצרים חדשים בהנחה של 25% עד 85% ממוכרים עם דירוג גבוה, ומבצעים מחנויות בכל העולם. מתעדכן כל שעה.", url.origin + "/deals", body));
+  let fx = null; try { fx = await fxRates(env); } catch {}
+  const S = url.origin, cnt = {}; H.forEach(d => { const c = QCAT(d.q); if (c) cnt[c] = (cnt[c] || 0) + 1; });
+  const n50 = H.filter(d => d.pct >= 50).length;
+  const F = sub === "50-plus" ? H.filter(d => d.pct >= 50) : sub ? H.filter(d => QCAT(d.q) === sub) : H;
+  const name = sub === "50-plus" ? "הנחות של 50% ומעלה" : sub ? "מבצעים ב" + BCATS[sub] : "";
+  const nav = `<nav class="dcat"><a href="/deals"${sub ? "" : ' aria-current="page"'}>הכול (${H.length})</a>${n50 ? `<a href="/deals/50-plus"${sub === "50-plus" ? ' aria-current="page"' : ""}>🔥 50%+ (${n50})</a>` : ""}${Object.keys(BCATS).filter(c => cnt[c] || c === sub).map(c => `<a href="/deals/${c}"${sub === c ? ' aria-current="page"' : ""}>${esc(BCATS[c])} (${cnt[c] || 0})</a>`).join("")}</nav>`;
+  const hot = F.length ? `<h2>🔥 ${sub ? esc(name) : "הנחות חמות עכשיו"} <small style="font-size:15px;color:var(--mut);font-weight:400">מתעדכן כל שעה</small></h2><div class="hgr">${F.map(d => dealCard(d, fx, S)).join("")}</div>${DEAL_CSS}` : `<p class="lead">אין כרגע מבצעים ${sub ? "בקטגוריה הזו" : "חדשים"}. הבדיקה הבאה בעוד פחות משעה. <a href="/deals">לכל המבצעים</a></p>`;
+  const day = new Date().toLocaleDateString("he-IL");
+  const h1 = sub ? `${name} היום` : "מבצעי היום: הנחות חמות מכל העולם";
+  const body = `<section class="hero" style="min-height:280px"><div><span class="tag">מתעדכן כל שעה · ${day}</span><h1>${esc(h1)}</h1><p>מוצרים חדשים בהנחה אמיתית, עם מחיר משוער בשקלים כולל מע״מ, מעקב מחיר והתראה כשהמחיר יורד.</p></div></section>
+<main style="max-width:1100px">${nav}${hot}${L.length ? `<div class="grid" style="padding:0;margin-top:24px">${L.map(d => `<a href="${esc(d.url)}" target="_blank" rel="nofollow sponsored noopener"><div class="t"><span class="tag">${esc(CN[d.country] || d.country || "")}</span><b>${esc(d.title)}</b>${d.until ? `<p>עד ${esc(d.until)}</p>` : ""}${d.note ? `<p>${esc(d.note)}</p>` : ""}</div></a>`).join("")}</div>` : ""}
+<p style="color:var(--mut);font-size:14px;margin-top:24px">המחיר בשקלים משוער: לפי השער היומי, עם מע״מ 18% על הזמנה מעל 75$ (ומעל 500$ ייתכן גם מכס), לפני משלוח. תנאי המבצע, המחיר והמלאי נקבעים בחנות.</p></main>`;
+  const t = sub ? `${name} היום ${day}: מחירים בשקלים כולל מע״מ` : "מבצעי היום " + day + ": הנחות חמות שמתעדכנות כל שעה";
+  return html(shell(t, `${sub ? name : "מבצעי היום"}: מוצרים חדשים בהנחה של 25% עד 85%, עם מחיר משוער בשקלים כולל מע״מ ומעקב מחיר. מתעדכן כל שעה.`, url.origin + "/deals" + (sub ? "/" + sub : ""), body));
 }
 
 
