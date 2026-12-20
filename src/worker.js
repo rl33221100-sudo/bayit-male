@@ -744,6 +744,25 @@ async function admin(req, env, act) {
   if (act === "act" && b.act === "campaign") return json(await adminCampaign(env, b));
   if (act === "act" && b.act === "cfg") { const f = cut(b.fwd, 200).trim().toLowerCase(); if (f && !okEmail(f)) return json({ error: "email" }, 400); return json(await doJSON(env, "cfgset", { cfg: { fwd: f } })); }
   if (act === "list" && b.what === "stats") { const [v, u] = await Promise.all([doJSON(env, "vstats", {}), doJSON(env, "ustats", {})]); return json({ ...v, subs: u, mail: mailOn(env) }); }
+  if (act === "list" && b.what === "post") {
+    let H = []; try { H = await doJSON(env, "dget", {}); } catch {}
+    let fx = null; try { fx = await fxRates(env); } catch {}
+    H = H.slice().sort((x, y) => y.pct - x.pct).slice(0, 8);
+    let M = {}; try { M = await translateStrings(env, "he", H.map(d => d.title)); } catch {}
+    const S = SITE(env), day = new Date().toLocaleDateString("he-IL");
+    const one = d => {
+      const p = d.p || (/^\$[\d.]+$/.test(d.price || "") ? parseFloat(d.price.slice(1)) : 0), cur = d.cur || "USD";
+      const usd = p && fx && fx[cur] ? p / fx[cur] : 0, ils = usd && fx.ILS ? Math.round(usd * fx.ILS * (usd > 75 ? 1.18 : 1)) : 0;
+      const c = QCAT(d.q);
+      return { t: cut(M[d.title] || d.title, 90), pct: d.pct, ils, price: d.price, was: d.was, img: d.img || "", link: S + "/deals" + (c ? "/" + c : "") };
+    };
+    const L = H.map(one);
+    const list = L.map((x, i) => `${i + 1}. ${x.t}\n   ${x.ils ? "≈ " + x.ils + " ₪ " : ""}(${x.price} במקום ${x.was}) 🔻${x.pct}%`).join("\n\n");
+    const fb = `🔥 מבצעי היום ב-Findly · ${day}\n\nמוצרים חדשים בהנחה אמיתית, עם מחיר משוער בשקלים כולל מע״מ:\n\n${list}\n\n👈 כל המבצעים, מתעדכן כל שעה: ${S}/deals\n\n(המחיר והמלאי נקבעים בחנות ועשויים להשתנות. הקישורים הם קישורי שותפים.)`;
+    const tg = fb;
+    const pins = L.map(x => ({ title: `${x.t} – הנחה של ${x.pct}%`, desc: `${x.t}: ${x.ils ? "בערך " + x.ils + " ₪ כולל מע״מ, " : ""}במקום ${x.was}. מבצעים חדשים כל שעה ב-Findly.`, link: x.link, img: x.img }));
+    return json({ fb, tg, pins, n: L.length });
+  }
   if (act === "list" && b.what === "partners") {
     const m = new Date().toISOString().slice(0, 7), pm = new Date(Date.now() - 31 * 864e5).toISOString().slice(0, 7);
     const [top, prev, stt] = await Promise.all([doJSON(env, "ctop", { m }), doJSON(env, "ctop", { m: pm }), doJSON(env, "ptall", {})]);
