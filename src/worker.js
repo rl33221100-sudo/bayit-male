@@ -125,7 +125,7 @@ export default {
     if (p === "/api/proj/create" && req.method === "POST") return projWrite(req, env, "pcreate");
     if (p === "/privacy" || p === "/terms" || p === "/about" || p === "/contact" || p === "/accessibility") return legalPage(p.slice(1), url);
     if (p === "/api/contact" && req.method === "POST") return contact(req, env);
-    if (p === "/admin") { const a = await env.ASSETS.fetch(req); const h = new Headers(a.headers); h.set("Content-Security-Policy", "frame-ancestors 'self' https://shisha1.neocities.org https://klinish.neocities.org"); h.set("X-Robots-Tag", "noindex, nofollow"); h.set("Cache-Control", "no-store"); return new Response(a.body, { status: a.status, headers: h }); }
+    if (p === "/admin") { const a = await env.ASSETS.fetch(req); const h = new Headers(a.headers); h.set("Cache-Control", "no-store"); h.set("Content-Security-Policy", "frame-ancestors 'self' https://shisha1.neocities.org https://klinish.neocities.org"); h.set("X-Robots-Tag", "noindex, nofollow"); h.set("Cache-Control", "no-store"); return new Response(a.body, { status: a.status, headers: h }); }
     if (p === "/api/reg/create" && req.method === "POST") return regCreate(req, env);
     let m;
     if (p === "/api/sync" && req.method === "POST") return syncApi(req, env, "");
