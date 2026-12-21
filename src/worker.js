@@ -569,7 +569,7 @@ export class Registry {
     if (op === "oadd") { const k = "o:" + String(9e15 - Date.now()).padStart(16, "0") + ":" + b.m.id; await s.put(k, b.m); await s.put("oi:" + b.m.id, k); return json({ ok: true }); }
     if (op === "cfgget") return json((await s.get("cfg")) || {});
     if (op === "cfgset") { const c = (await s.get("cfg")) || {}; Object.assign(c, b.cfg); await s.put("cfg", c); return json(c); }
-    if (op === "uall") { const out = []; for (const [, u] of await s.list({ prefix: "u:", limit: 5000 })) out.push({ email: u.email, confirmed: !!u.confirmed, news: !!u.news, alerts: (u.alerts || []).map(a => a.n || a.q), created: u.created }); return json(out.sort((a, c) => (c.created || 0) - (a.created || 0))); }
+    if (op === "uall") { const out = []; for (const [, u] of await s.list({ prefix: "u:", limit: 5000 })) out.push({ email: u.email, confirmed: !!u.confirmed, confAt: u.confAt || 0, news: !!u.news, lang: u.lang || "", alerts: (u.alerts || []).map(a => ({ n: a.n || a.q, max: a.max || 0, cur: a.cur || "", last: a.last || 0, created: a.created || 0 })), created: u.created }); return json(out.sort((a, c) => (c.created || 0) - (a.created || 0))); }
     if (op === "dput") { const now = Date.now(); const cur = ((await s.get("dl")) || []).filter(d => now - d.at < 36 * 3600e3); const ids = new Set(b.list.map(d => d.id)); const out = [...b.list, ...cur.filter(d => !ids.has(d.id))].slice(0, 60); await s.put("dl", out); return json({ n: out.length }); }
     if (op === "dget") { const now = Date.now(); return json(((await s.get("dl")) || []).filter(d => now - d.at < 36 * 3600e3)); }
     if (op === "uadd") {
