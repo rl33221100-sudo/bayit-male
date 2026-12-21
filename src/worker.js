@@ -1390,6 +1390,7 @@ const SOCIAL_SEED = [
   { id: "s5", kind: "group", where: "קבוצה: Promote Your Business – Free Advertising (100K, אנגלית)", url: "https://www.facebook.com/groups/2280860722389764/", text: "🔎 Findly – compare prices across countries before you buy…", at: Date.parse("2026-12-21T14:20:00Z"), status: "פורסם", likes: 0, comments: 0 },
   { id: "s6", kind: "group", where: "קבוצה: Promociona tus negocios GRATIS (28K, ספרדית)", url: "https://www.facebook.com/groups/360279750678119/", text: "🔎 Findly: compara precios entre países antes de comprar…", at: Date.parse("2026-12-21T14:28:00Z"), status: "פורסם", likes: 0, comments: 0 },
   { id: "s7", kind: "group", where: "קבוצה: Kostenlose Werbung für alle (61K, גרמנית)", url: "https://www.facebook.com/groups/573145359536013/", text: "🔎 Findly: Preise zwischen Ländern vergleichen, bevor du kaufst…", at: Date.parse("2026-12-21T14:42:00Z"), status: "פורסם", likes: 0, comments: 0 },
+  { id: "s8", kind: "group", where: "קבוצה: PUBLICITE GRATUITE SUR FACEBOOK (91K, צרפתית)", url: "https://www.facebook.com/groups/421006814734634/", text: "🔎 Findly : comparez les prix entre pays avant d'acheter…", at: Date.parse("2026-12-21T14:49:00Z"), status: "פורסם", likes: 0, comments: 0 },
   { id: "s4", kind: "group", where: "קבוצה: מבצעי Findly (שלנו)", url: "https://www.facebook.com/groups/2585853135255325", text: "הקבוצה נפתחה, עם תיאור ותמונת נושא", at: Date.parse("2026-12-21T11:53:00Z"), status: "נוצרה", likes: 0, comments: 0 }
 ];
 // ===== מבצעים לפי חנות: רק מנתונים אמיתיים שנאספו (היום רק eBay) =====
