@@ -655,7 +655,7 @@ async function translate(req, env) {
 }
 async function translateStrings(env, lang, list) {
   const items = [...new Set(list.map(x => cut(x, 400).trim()).filter(Boolean))].slice(0, 300);
-  const keys = await Promise.all(items.map(t => sha(t).then(h => "t:" + lang + ":" + h)));
+  const keys = await Promise.all(items.map(t => sha(t).then(h => (lang === "he" ? "t2:" : "t:") + lang + ":" + h)));
   const map = {}, miss = [];
   for (let i = 0; i < items.length; i += 128) {
     const got = await doJSON(env, "tget", { keys: keys.slice(i, i + 128) });
@@ -665,11 +665,11 @@ async function translateStrings(env, lang, list) {
     for (let i = 0; i < miss.length; i += 60) {
       const part = miss.slice(i, i + 60);
       try {
-        const t = await claude(env, { max_tokens: 6000, system: `Translate each string in the JSON array into ${LN[lang] || "Hebrew"}. These are UI texts and product texts of an online shopping site. The brand "בית מלא" must become "Findly". Keep numbers, symbols, URLs, emoji and brand names. Keep it short and natural. Reply with a JSON array of the same length and order, nothing else.`, messages: [{ role: "user", content: JSON.stringify(part.map(k => items[k])) }] });
+        const t = await claude(env, { max_tokens: 6000, system: `Translate each string in the JSON array into ${LN[lang] || "Hebrew"}. These are UI texts and product texts of an online shopping site. Only where the text literally contains "בית מלא", write "Findly" instead. Never add the word "Findly" anywhere else. Keep every product brand and model name exactly as written in the source (for example "BalanceFrom", "LG", "Heyday"); never replace or invent a brand. Keep numbers, symbols, URLs and emoji. Keep it short and natural. Reply with a JSON array of the same length and order, nothing else.`, messages: [{ role: "user", content: JSON.stringify(part.map(k => items[k])) }] });
         const arr = JSON.parse(t.slice(t.indexOf("["), t.lastIndexOf("]") + 1));
         if (Array.isArray(arr) && arr.length === part.length) {
           const put = {};
-          part.forEach((k, j) => { const v = cut(arr[j], 800); map[items[k]] = v; put[keys[k]] = v; });
+          part.forEach((k, j) => { const src = items[k]; let v = cut(arr[j], 800); if (/findly/i.test(v) && !/findly|בית מלא/i.test(src)) v = src; map[src] = v; put[keys[k]] = v; });
           await doJSON(env, "tput", { map: put });
         }
       } catch (e) {}
