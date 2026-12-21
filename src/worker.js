@@ -745,6 +745,39 @@ async function admin(req, env, act) {
   if (act === "act" && b.act === "campaign") return json(await adminCampaign(env, b));
   if (act === "act" && b.act === "cfg") { const f = cut(b.fwd, 200).trim().toLowerCase(); if (f && !okEmail(f)) return json({ error: "email" }, 400); return json(await doJSON(env, "cfgset", { cfg: { fwd: f } })); }
   if (act === "list" && b.what === "stats") { const [v, u] = await Promise.all([doJSON(env, "vstats", {}), doJSON(env, "ustats", {})]); return json({ ...v, subs: u, mail: mailOn(env) }); }
+  if (act === "list" && b.what === "social") {
+    let log = []; try { const g = await doJSON(env, "tget", { keys: ["social:log"] }); log = JSON.parse(g["social:log"] || "null") || SOCIAL_SEED; } catch { log = SOCIAL_SEED; }
+    let fb = null;
+    const tok = String(env.FB_PAGE_TOKEN || "").trim(), pid = String(env.FB_PAGE_ID || "1510753868794283").replace(/\D/g, "");
+    if (tok) {
+      try {
+        const f = "id,message,created_time,permalink_url,is_published,shares,reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0)";
+        const [r1, r2] = await Promise.all([
+          fetch(`https://graph.facebook.com/v21.0/${pid}/posts?fields=${f}&limit=50&access_token=${encodeURIComponent(tok)}`, { signal: AbortSignal.timeout(8000) }).then(r => r.json()),
+          fetch(`https://graph.facebook.com/v21.0/${pid}/scheduled_posts?fields=id,message,scheduled_publish_time&limit=50&access_token=${encodeURIComponent(tok)}`, { signal: AbortSignal.timeout(8000) }).then(r => r.json()).catch(() => ({}))
+        ]);
+        if (r1.error) fb = { error: cut(r1.error.message || "fb", 200) };
+        else {
+          const posts = (r1.data || []).map(x => ({ id: x.id, text: cut(x.message || "", 300), at: Date.parse(x.created_time) || 0, url: x.permalink_url || "", likes: x.reactions?.summary?.total_count || 0, comments: x.comments?.summary?.total_count || 0, shares: x.shares?.count || 0 }));
+          let views = {};
+          try {
+            const ids = posts.slice(0, 25).map(x => x.id);
+            await Promise.all(ids.map(async id => { const r = await fetch(`https://graph.facebook.com/v21.0/${id}/insights?metric=post_impressions_unique,post_clicks&access_token=${encodeURIComponent(tok)}`, { signal: AbortSignal.timeout(6000) }).then(r => r.json()); const m = {}; for (const d of r.data || []) m[d.name] = d.values?.[0]?.value || 0; views[id] = m; }));
+          } catch {}
+          fb = { posts: posts.map(x => ({ ...x, reach: views[x.id]?.post_impressions_unique || 0, clicks: views[x.id]?.post_clicks || 0 })), scheduled: (r2.data || []).map(x => ({ text: cut(x.message || "", 300), at: (x.scheduled_publish_time || 0) * 1000 })) };
+        }
+      } catch (e) { fb = { error: "fb" }; }
+    }
+    return json({ log, fb, connected: !!tok });
+  }
+  if (act === "act" && (b.act === "slogadd" || b.act === "slogdel" || b.act === "slogset")) {
+    let log = []; try { const g = await doJSON(env, "tget", { keys: ["social:log"] }); log = JSON.parse(g["social:log"] || "null") || SOCIAL_SEED; } catch { log = SOCIAL_SEED.slice(); }
+    if (b.act === "slogadd") log.unshift({ id: rid(8), where: cut(b.where, 120), kind: cut(b.kind, 20) || "group", url: okUrl(b.url) || "", text: cut(b.text, 500), at: Number(b.at) || Date.now(), status: cut(b.status, 40) || "פורסם", likes: Math.max(0, parseInt(b.likes) || 0), comments: Math.max(0, parseInt(b.comments) || 0) });
+    if (b.act === "slogdel") log = log.filter(x => x.id !== b.id);
+    if (b.act === "slogset") log = log.map(x => x.id === b.id ? { ...x, status: cut(b.status ?? x.status, 40), likes: Math.max(0, parseInt(b.likes ?? x.likes) || 0), comments: Math.max(0, parseInt(b.comments ?? x.comments) || 0), url: b.url ? (okUrl(b.url) || x.url) : x.url } : x);
+    await doJSON(env, "tput", { map: { "social:log": JSON.stringify(log.slice(0, 500)) } });
+    return json({ ok: true });
+  }
   if (act === "list" && b.what === "post") {
     let H = []; try { H = await doJSON(env, "dget", {}); } catch {}
     let fx = null; try { fx = await fxRates(env); } catch {}
@@ -1348,6 +1381,14 @@ async function dealsPage(url, env, sub = "") {
 }
 
 
+
+// יומן פרסומים ברשתות (קבוצות פייסבוק לא נותנות נתונים דרך API, אז נרשמים כאן)
+const SOCIAL_SEED = [
+  { id: "s1", kind: "page", where: "עמוד פייסבוק Findly", url: "https://www.facebook.com/profile.php?id=61597967276481", text: "👋 ברוכים הבאים ל-Findly! מבצעים אמיתיים מכל העולם…", at: Date.parse("2026-12-21T10:16:00Z"), status: "פורסם", likes: 0, comments: 0 },
+  { id: "s2", kind: "page", where: "עמוד פייסבוק Findly (מתוזמן)", url: "", text: "7 פוסטים מתוזמנים 21–27.12: מדינות, התראת מחיר, אלקטרוניקה, מדריכים, מתנות, חורף, 50%+", at: Date.parse("2026-12-21T11:45:00Z"), status: "מתוזמן", likes: 0, comments: 0 },
+  { id: "s3", kind: "group", where: "קבוצה: הקניון החברתי (44K)", url: "https://www.facebook.com/groups/buybystore/", text: "🔎 Findly – אתר ישראלי להשוואת מחירים מכל העולם…", at: Date.parse("2026-12-21T12:00:00Z"), status: "ממתין לאישור מנהלים", likes: 0, comments: 0 },
+  { id: "s4", kind: "group", where: "קבוצה: מבצעי Findly (שלנו)", url: "https://www.facebook.com/groups/2585853135255325", text: "הקבוצה נפתחה, עם תיאור ותמונת נושא", at: Date.parse("2026-12-21T11:53:00Z"), status: "נוצרה", likes: 0, comments: 0 }
+];
 // ===== מבצעים לפי חנות: רק מנתונים אמיתיים שנאספו (היום רק eBay) =====
 const dslug = x => String(x || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 async function storeDeals(url, env, st) {
