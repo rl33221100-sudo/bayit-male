@@ -1,5 +1,6 @@
 // בית מלא – Cloudflare Worker
 // מגיש את האתר, מאמרי SEO, מפת אתר לגוגל ועוזר קנייה שמחובר ל-Claude.
+import POD from "../content/pod.json";
 import ARTICLES from "../content/articles.json";
 import IMAGES from "../content/images.json";
 import STORES from "../content/stores.json";
@@ -33,6 +34,7 @@ export default {
     const t = new Date(event.scheduledTime);
     ctx.waitUntil((async () => {
       try { await runDeals(env); } catch {}
+      if (env.PRINTIFY_TOKEN) { try { await podSync(env, 3); } catch {} }
       if (t.getUTCHours() % 6 === 0) { try { await runAlerts(env); } catch {} }
       if (t.getUTCHours() === 6) { if (t.getUTCDay() === 0) { try { await runNewsletter(env); } catch {} try { await pingIndexNow(env); } catch {} } else { try { await pingIndexNow(env, ["/deals", "/deals/50-plus", ...Object.keys(BCATS).map(c => "/deals/" + c), "/trending", "/price"]); } catch {} } }
     })());
@@ -771,6 +773,8 @@ async function admin(req, env, act) {
     let queue = []; try { const q = await doJSON(env, "tget", { keys: ["social:queue"] }); queue = JSON.parse(q["social:queue"] || "[]"); } catch {}
     return json({ log, fb, connected: !!tok, queue });
   }
+  if (act === "act" && b.act === "podsync") return json(await podSync(env, Math.min(6, parseInt(b.max) || 3)));
+  if (act === "list" && b.what === "pod") { const st = await podState(env); return json({ token: !!env.PRINTIFY_TOKEN, shop: st.shopName || "", done: st.done || {}, err: st.err || [], designs: POD.map(d => ({ s: d.s, t: d.t, k: d.k })), cat: Object.fromEntries(Object.entries(st.cat || {}).map(([k, v]) => [k, v.none ? "—" : v.bpn + " · " + v.ppn + " · " + v.vs.length + " וריאנטים"])) }); }
   if (act === "act" && (b.act === "sqadd" || b.act === "sqset" || b.act === "sqdel")) {
     let q = []; try { const g = await doJSON(env, "tget", { keys: ["social:queue"] }); q = JSON.parse(g["social:queue"] || "[]"); } catch {}
     if (b.act === "sqadd") { q = q.filter(x => !(x.url === b.url && x.status === "approved")); q.unshift({ id: rid(8), url: okUrl(b.url) || "", where: cut(b.where, 160), lang: cut(b.lang, 20), text: cut(b.text, 1500), mode: cut(b.mode, 20) || "post", status: "approved", at: Date.now() }); }
@@ -1392,6 +1396,83 @@ async function dealsPage(url, env, sub = "") {
 
 
 // יומן פרסומים ברשתות (קבוצות פייסבוק לא נותנות נתונים דרך API, אז נרשמים כאן)
+
+// ===== Printify: יצירת מוצרים אוטומטית מהעיצובים ב-/pod =====
+const PF = "https://api.printify.com/v1";
+async function pf(env, path, method = "GET", body) {
+  const r = await fetch(PF + path, { method, headers: { Authorization: "Bearer " + env.PRINTIFY_TOKEN, "Content-Type": "application/json", "User-Agent": "Findly/1.0" }, body: body ? JSON.stringify(body) : undefined });
+  const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch {}
+  if (!r.ok) throw new Error(method + " " + path + " → " + r.status + " " + t.slice(0, 200));
+  return j;
+}
+// סוגי מוצרים: חיפוש לפי שם בקטלוג, צבעים בהירים בלבד (הדיו כהה)
+const POD_TYPES = {
+  tee: { find: [/unisex heavy cotton tee/i, /unisex jersey short sleeve tee/i], price: 2499, big: 300, scale: 0.85, y: 0.45, for: "adult", label: "T-Shirt" },
+  hoodie: { find: [/unisex heavy blend.*hooded sweatshirt/i], price: 4499, big: 300, scale: 0.75, y: 0.42, for: "adult", label: "Hoodie" },
+  mug: { find: [/^ceramic mug.*11oz/i, /^ceramic mug/i, /accent coffee mug/i], price: 1699, big: 0, scale: 0.45, y: 0.5, for: "adult", label: "Mug" },
+  bodysuit: { find: [/infant fine jersey bodysuit/i, /baby short sleeve bodysuit/i, /bodysuit/i], price: 2199, big: 0, scale: 0.7, y: 0.45, for: "baby", label: "Baby Bodysuit" },
+  kidtee: { find: [/kids heavy cotton.*tee/i, /youth.*short sleeve tee/i], price: 2199, big: 0, scale: 0.8, y: 0.45, for: "baby", label: "Kids T-Shirt" }
+};
+const LIGHT = /^(white|natural|sport grey|ash|light blue|light pink|heather grey|athletic heather|pink|baby blue|cream|soft cream|oatmeal)/i;
+async function podState(env) { try { const g = await doJSON(env, "tget", { keys: ["pod:state"] }); return JSON.parse(g["pod:state"] || "null") || {}; } catch { return {}; } }
+async function podSave(env, st) { await doJSON(env, "tput", { map: { "pod:state": JSON.stringify(st) } }); }
+async function podCatalog(env, st, type) {
+  st.cat = st.cat || {};
+  if (st.cat[type]) return st.cat[type];
+  if (!st.bps) { const l = await pf(env, "/catalog/blueprints.json"); st.bps = (l || []).map(b => [b.id, b.title]); }
+  const T = POD_TYPES[type]; let bp = null;
+  for (const re of T.find) { const m = st.bps.find(b => re.test(b[1])); if (m) { bp = m; break; } }
+  if (!bp) { st.cat[type] = { none: true }; return st.cat[type]; }
+  const pps = await pf(env, `/catalog/blueprints/${bp[0]}/print_providers.json`);
+  let best = null;
+  for (const pp of (pps || []).slice(0, 4)) {
+    const v = await pf(env, `/catalog/blueprints/${bp[0]}/print_providers/${pp.id}/variants.json`);
+    const vs = (v.variants || []).filter(x => !x.options?.color || LIGHT.test(x.options.color));
+    if (vs.length && (!best || vs.length > best.vs.length)) best = { pp: pp.id, ppn: pp.title, vs };
+  }
+  if (!best) { st.cat[type] = { none: true }; return st.cat[type]; }
+  const vs = best.vs.slice(0, 100).map(x => ({ id: x.id, t: x.title, big: /2xl|3xl|4xl|5xl/i.test(x.options?.size || x.title || "") }));
+  st.cat[type] = { bp: bp[0], bpn: bp[1], pp: best.pp, ppn: best.ppn, vs };
+  return st.cat[type];
+}
+async function podSync(env, max = 3) {
+  if (!env.PRINTIFY_TOKEN) return { error: "חסר PRINTIFY_TOKEN ב-Cloudflare" };
+  const st = await podState(env); st.done = st.done || {}; st.img = st.img || {}; st.err = st.err || [];
+  const log = [];
+  try {
+    if (!st.shop) { const sh = await pf(env, "/shops.json"); const s0 = (sh || []).find(x => /shopify/i.test(x.sales_channel || "")) || (sh || [])[0]; if (!s0) return { error: "לא נמצאה חנות מחוברת ב-Printify" }; st.shop = s0.id; st.shopName = s0.title; }
+    let n = 0;
+    for (const d of POD) {
+      const types = d.k.includes("baby") ? ["bodysuit", "kidtee"] : ["tee", "hoodie", "mug"];
+      for (const ty of types) {
+        const key = d.s + ":" + ty;
+        if (st.done[key]) continue;
+        if (n >= max) { await podSave(env, st); return { ok: true, more: true, log, done: Object.keys(st.done).length }; }
+        n++;
+        try {
+          const c = await podCatalog(env, st, ty);
+          if (c.none) { st.done[key] = "skip"; log.push(key + ": אין מוצר מתאים בקטלוג"); continue; }
+          if (!st.img[d.s]) { const up = await pf(env, "/uploads/images.json", "POST", { file_name: d.s + ".png", url: `https://fin-dly.com/pod/${d.s}.png` }); st.img[d.s] = up.id; }
+          const T = POD_TYPES[ty];
+          const body = {
+            title: `${d.t} – ${T.label}`,
+            description: `<p>${d.d}</p><p>Original design by Findly. Printed on demand and shipped to you.</p>`,
+            blueprint_id: c.bp, print_provider_id: c.pp,
+            variants: c.vs.map(v => ({ id: v.id, price: T.price + (v.big ? T.big : 0), is_enabled: true })),
+            print_areas: [{ variant_ids: c.vs.map(v => v.id), placeholders: [{ position: "front", images: [{ id: st.img[d.s], x: 0.5, y: T.y, scale: T.scale, angle: 0 }] }] }],
+            tags: [...d.tags, "findly"]
+          };
+          const pr = await pf(env, `/shops/${st.shop}/products.json`, "POST", body);
+          try { await pf(env, `/shops/${st.shop}/products/${pr.id}/publish.json`, "POST", { title: true, description: true, images: true, variants: true, tags: true, keyFeatures: true, shipping_template: true }); } catch (e) { log.push(key + ": נוצר, פרסום נכשל " + e.message); }
+          st.done[key] = pr.id; log.push(key + ": ✓");
+        } catch (e) { st.err.unshift({ key, at: Date.now(), e: String(e.message || e).slice(0, 300) }); st.err = st.err.slice(0, 30); log.push(key + ": ✗ " + String(e.message || e).slice(0, 160)); if (/→ 4(01|03)/.test(String(e.message))) break; }
+      }
+    }
+  } catch (e) { log.push("✗ " + String(e.message || e).slice(0, 200)); }
+  await podSave(env, st);
+  return { ok: true, more: false, log, done: Object.keys(st.done).length };
+}
+
 const SOCIAL_SEED = [
   { id: "s1", kind: "page", where: "עמוד פייסבוק Findly", url: "https://www.facebook.com/profile.php?id=61597967276481", text: "👋 ברוכים הבאים ל-Findly! מבצעים אמיתיים מכל העולם…", at: Date.parse("2026-12-21T10:16:00Z"), status: "פורסם", likes: 0, comments: 0 },
   { id: "s2", kind: "page", where: "עמוד פייסבוק Findly (מתוזמן)", url: "", text: "7 פוסטים מתוזמנים 21–27.12: מדינות, התראת מחיר, אלקטרוניקה, מדריכים, מתנות, חורף, 50%+", at: Date.parse("2026-12-21T11:45:00Z"), status: "מתוזמן", likes: 0, comments: 0 },
