@@ -34,7 +34,7 @@ export default {
     ctx.waitUntil((async () => {
       try { await runDeals(env); } catch {}
       if (t.getUTCHours() % 6 === 0) { try { await runAlerts(env); } catch {} }
-      if (t.getUTCHours() === 6) { if (t.getUTCDay() === 0) { try { await runNewsletter(env); } catch {} try { await pingIndexNow(env); } catch {} } }
+      if (t.getUTCHours() === 6) { if (t.getUTCDay() === 0) { try { await runNewsletter(env); } catch {} try { await pingIndexNow(env); } catch {} } else { try { await pingIndexNow(env, ["/deals", "/deals/50-plus", ...Object.keys(BCATS).map(c => "/deals/" + c), "/trending", "/price"]); } catch {} } }
     })());
   },
   async fetch(req, env, ctx) {
@@ -297,8 +297,9 @@ async function list(url, lang = "", env = null) {
 
 // ===== IndexNow: מודיע ל-Bing, Yandex ועוד על כל הדפים, כל שבוע, אוטומטית =====
 const INDEXNOW_KEY = "f1nd1y5aa76f63c33f58bcf4eee4b7b4";
-async function pingIndexNow(env) {
+async function pingIndexNow(env, only) {
   const host = SITE(env).slice(8);
+  if (only) return fetch("https://api.indexnow.org/indexnow", { method: "POST", headers: { "content-type": "application/json; charset=utf-8" }, body: JSON.stringify({ host, key: INDEXNOW_KEY, keyLocation: SITE(env) + "/" + INDEXNOW_KEY + ".txt", urlList: only.map(p => SITE(env) + p) }) });
   const xml = await (await sitemap(new URL(SITE(env) + "/sitemap.xml"), env)).text();
   const urlList = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]).slice(0, 9000);
   await fetch("https://api.indexnow.org/indexnow", { method: "POST", headers: { "content-type": "application/json; charset=utf-8" }, body: JSON.stringify({ host, key: INDEXNOW_KEY, keyLocation: SITE(env) + "/" + INDEXNOW_KEY + ".txt", urlList }) });
@@ -1339,7 +1340,8 @@ async function dealsPage(url, env, sub = "") {
 <main style="max-width:1100px">${nav}${hot}${L.length ? `<div class="grid" style="padding:0;margin-top:24px">${L.map(d => `<a href="${esc(d.url)}" target="_blank" rel="nofollow sponsored noopener"><div class="t"><span class="tag">${esc(CN[d.country] || d.country || "")}</span><b>${esc(d.title)}</b>${d.until ? `<p>עד ${esc(d.until)}</p>` : ""}${d.note ? `<p>${esc(d.note)}</p>` : ""}</div></a>`).join("")}</div>` : ""}
 <p style="color:var(--mut);font-size:14px;margin-top:24px">המחיר בשקלים משוער: לפי השער היומי, עם מע״מ 18% על הזמנה מעל 75$ (ומעל 500$ ייתכן גם מכס), לפני משלוח. תנאי המבצע, המחיר והמלאי נקבעים בחנות.</p></main>`;
   const t = sub ? `${name} היום ${day}: מחירים בשקלים כולל מע״מ` : "מבצעי היום " + day + ": הנחות חמות שמתעדכנות כל שעה";
-  return html(shell(t, `${sub ? name : "מבצעי היום"}: מוצרים חדשים בהנחה של 25% עד 85%, עם מחיר משוער בשקלים כולל מע״מ ומעקב מחיר. מתעדכן כל שעה.`, url.origin + "/deals" + (sub ? "/" + sub : ""), body));
+  const ld = { "@context": "https://schema.org", "@type": "ItemList", name: t, itemListElement: F.slice(0, 30).map((d, i) => { const pr = d.p || (/^\$[\d.]+$/.test(d.price || "") ? parseFloat(d.price.slice(1)) : 0); return { "@type": "ListItem", position: i + 1, item: { "@type": "Product", name: d.title, ...(d.img ? { image: d.img } : {}), ...(pr ? { offers: { "@type": "Offer", price: pr.toFixed(2), priceCurrency: d.cur || "USD", availability: "https://schema.org/InStock", url: d.url } } : {}) } }; }) };
+  return html(shell(t, `${sub ? name : "מבצעי היום"}: מוצרים חדשים בהנחה של 25% עד 85%, עם מחיר משוער בשקלים כולל מע״מ ומעקב מחיר. מתעדכן כל שעה.`, url.origin + "/deals" + (sub ? "/" + sub : ""), body, F.length ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>` : ""));
 }
 
 
