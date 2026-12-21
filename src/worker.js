@@ -1387,6 +1387,7 @@ const SOCIAL_SEED = [
   { id: "s1", kind: "page", where: "עמוד פייסבוק Findly", url: "https://www.facebook.com/profile.php?id=61597967276481", text: "👋 ברוכים הבאים ל-Findly! מבצעים אמיתיים מכל העולם…", at: Date.parse("2026-12-21T10:16:00Z"), status: "פורסם", likes: 0, comments: 0 },
   { id: "s2", kind: "page", where: "עמוד פייסבוק Findly (מתוזמן)", url: "", text: "7 פוסטים מתוזמנים 21–27.12: מדינות, התראת מחיר, אלקטרוניקה, מדריכים, מתנות, חורף, 50%+", at: Date.parse("2026-12-21T11:45:00Z"), status: "מתוזמן", likes: 0, comments: 0 },
   { id: "s3", kind: "group", where: "קבוצה: הקניון החברתי (44K)", url: "https://www.facebook.com/groups/buybystore/", text: "🔎 Findly – אתר ישראלי להשוואת מחירים מכל העולם…", at: Date.parse("2026-12-21T12:00:00Z"), status: "ממתין לאישור מנהלים", likes: 0, comments: 0 },
+  { id: "s5", kind: "group", where: "קבוצה: Promote Your Business – Free Advertising (100K, אנגלית)", url: "https://www.facebook.com/groups/2280860722389764/", text: "🔎 Findly – compare prices across countries before you buy…", at: Date.parse("2026-12-21T14:20:00Z"), status: "פורסם", likes: 0, comments: 0 },
   { id: "s4", kind: "group", where: "קבוצה: מבצעי Findly (שלנו)", url: "https://www.facebook.com/groups/2585853135255325", text: "הקבוצה נפתחה, עם תיאור ותמונת נושא", at: Date.parse("2026-12-21T11:53:00Z"), status: "נוצרה", likes: 0, comments: 0 }
 ];
 // ===== מבצעים לפי חנות: רק מנתונים אמיתיים שנאספו (היום רק eBay) =====
