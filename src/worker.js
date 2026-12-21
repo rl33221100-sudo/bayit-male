@@ -1105,14 +1105,14 @@ async function clicks(url, env) {
 const mailOn = env => /^re_[A-Za-z0-9_]{8,}$/.test(env.RESEND_API_KEY || "");
 const okEmail = e => /^[^\s@<>"'(),;:]{1,64}@[a-z0-9-]{1,63}(\.[a-z0-9-]{1,63})*\.[a-z]{2,}$/i.test(e) && e.length < 200;
 const SITE = env => "https://" + (String(env.CANONICAL_HOST || "fin-dly.com").replace(/[^a-z0-9.-]/gi, "") || "fin-dly.com");
-async function sendMail(env, to, subject, inner, offUrl) {
+async function sendMail(env, to, subject, inner, offUrl, bcc) {
   if (!mailOn(env)) return false;
   const from = /^[^<>]{1,60}<[^@\s]+@[^>\s]+>$|^[^@\s]+@[^@\s]+$/.test(env.MAIL_FROM || "") ? env.MAIL_FROM : "Findly <hello@" + SITE(env).slice(8) + ">";
   const body = `<!DOCTYPE html><html dir="rtl" lang="he"><body style="margin:0;background:#f2f3f5;font-family:Arial,Helvetica,sans-serif;color:#111"><div style="max-width:600px;margin:0 auto;background:#fff">
 <div style="background:#131921;padding:18px 22px"><a href="${SITE(env)}" style="color:#fff;font-size:24px;font-weight:800;text-decoration:none">Find<span style="color:#febd69">ly</span></a></div>
 <div style="padding:22px;font-size:16px;line-height:1.6">${inner}</div>
 <div style="padding:16px 22px;background:#f7f7f8;color:#666;font-size:12px;line-height:1.6">קיבלתם את המייל כי נרשמתם ב-Findly. ${offUrl ? `<a href="${offUrl}" style="color:#666">להסרה מכל המיילים בלחיצה אחת</a>.` : ""} Findly לא מוכר מוצרים. המחיר הקובע הוא המחיר בחנות.</div></div></body></html>`;
-  const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: "Bearer " + env.RESEND_API_KEY, "content-type": "application/json" }, body: JSON.stringify({ from, to: [to], subject, html: body, headers: offUrl ? { "List-Unsubscribe": `<${offUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } : undefined }) });
+  const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: "Bearer " + env.RESEND_API_KEY, "content-type": "application/json" }, body: JSON.stringify({ from, to: [to], ...(bcc && bcc.length ? { bcc } : {}), reply_to: "contact@" + SITE(env).slice(8), subject, html: body, headers: offUrl ? { "List-Unsubscribe": `<${offUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } : undefined }) });
   return r.ok;
 }
 const subLinks = (env, id, t) => ({ ok: `${SITE(env)}/sub/ok?i=${id}&t=${t}`, me: `${SITE(env)}/sub/me?i=${id}&t=${t}`, off: `${SITE(env)}/sub/off?i=${id}&t=${t}` });
@@ -1183,7 +1183,8 @@ async function inboundEmail(message, env) {
     const addr = a => a ? (a.name ? a.name + " <" + a.address + ">" : a.address) : "";
     await doJSON(env, "eadd", { m: { id: rid(10), from: cut(addr(e.from) || message.from, 200), to: cut(message.to, 200), subject: cut(e.subject || "(ללא נושא)", 300), date: Date.now(), text: cut(e.text || "", 20000), html: cut(e.html || "", 60000), att: (e.attachments || []).slice(0, 10).map(a => cut(a.filename || "קובץ", 120)), read: false } });
   } catch {}
-  if (fwd) { try { await message.forward(fwd); } catch {} }
+  const fw = [...new Set([fwd, env.FORWARD_TO].map(x => String(x || "").trim().toLowerCase()).filter(okEmail))];
+  for (const f of fw) { try { await message.forward(f); } catch {} }
 }
 async function adminSend(env, b) {
   const to = cut(b.to, 200).trim().toLowerCase();
@@ -1197,7 +1198,9 @@ async function adminSend(env, b) {
   const pd = cut(b.partner, 80).toLowerCase();
   if (Object.entries(stt).some(([d, v]) => v && v.st === "no" && (d === pd || tod === d || tod.endsWith("." + d)))) return { error: "blocked" };
   if (pd && stt[pd] && stt[pd].st === "sent") return { error: "already" };
-  const ok = await sendMail(env, to, subject, `<div style="font-size:16px;line-height:1.7">${inner}</div>`, null).catch(() => false);
+  let cfg = {}; try { cfg = await doJSON(env, "cfgget", {}); } catch {}
+  const bcc = [...new Set([cfg.fwd, env.FORWARD_TO].map(x => String(x || "").trim().toLowerCase()).filter(x => okEmail(x) && x !== to))];
+  const ok = await sendMail(env, to, subject, `<div style="font-size:16px;line-height:1.7">${inner}</div>`, null, bcc).catch(() => false);
   if (ok && pd && /^[a-z0-9.-]+$/.test(pd)) await doJSON(env, "ptset", { d: pd, v: { st: "sent", at: Date.now(), to } });
   if (!ok) return { error: "send" };
   await doJSON(env, "oadd", { m: { id: rid(10), from: "contact@" + SITE(env).slice(8), to, subject, text, date: Date.now(), read: true } });
