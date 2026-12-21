@@ -130,6 +130,23 @@ const V={
   else{h+='<div class="row" style="gap:10px;flex-wrap:wrap;margin:10px 0">'+card(n((fb.posts||[]).length),'פוסטים בעמוד')+card(n(sum.r),'אנשים שראו')+card(n(sum.l),'לייקים')+card(n(sum.c),'תגובות')+card(n(sum.s),'שיתופים')+card(n(sum.k),'קליקים')+'</div>';
    h+='<h2>פוסטים בעמוד Findly</h2><table><tr><th>פוסט</th><th>פורסם</th><th>ראו</th><th>👍</th><th>💬</th><th>↗️</th><th>קליקים</th></tr>'+(fb.posts||[]).map(p=>'<tr><td dir="auto">'+(p.url?'<a href="'+e(p.url)+'" target="_blank" rel="noopener">':'')+e(p.text.slice(0,90)||'(ללא טקסט)')+(p.url?'</a>':'')+'</td><td>'+dt(p.at)+'</td><td>'+n(p.reach)+'</td><td>'+n(p.likes)+'</td><td>'+n(p.comments)+'</td><td>'+n(p.shares)+'</td><td>'+n(p.clicks)+'</td></tr>').join('')+'</table>';
    if((fb.scheduled||[]).length)h+='<h2>מתוזמנים</h2><table><tr><th>פוסט</th><th>יתפרסם</th></tr>'+fb.scheduled.map(p=>'<tr><td dir="auto">'+e(p.text.slice(0,90))+'</td><td>'+dt(p.at)+'</td></tr>').join('')+'</table>';}
+  const GP=[
+   ['🇮🇱','מבצעי Findly (הקבוצה שלנו)','—','עברית','שלנו, בלי מגבלות','✅ פעיל','פוסט אחד ביום, להזמין חברים','https://www.facebook.com/groups/2585853135255325'],
+   ['🇮🇱','הקניון החברתי | BuyByStore','44K','עברית','מותר לפרסם עסק בבעלותך','⏳ פוסט ממתין לאישור מנהלים','פוסט היכרות, ואז פעם בשבוע','https://www.facebook.com/groups/buybystore/'],
+   ['🇮🇱','הכל מהכל – מבצעים באינטרנט','16K','עברית','מותר, אבל דורשים להוסיף 10 חברים','⏸️ הצטרפנו, מחכה להחלטה שלך','אם תסכים להזמין 10 חברים, מבצע אחד בשבוע','https://www.facebook.com/groups/KniyutOnline/'],
+   ['🇮🇱','עלי אקספרס ישראל','30K','עברית','רק מוצרי AliExpress','⏸️ הצטרפנו','מבצעי AliExpress אחרי שיאשרו את חשבון השותפים','https://www.facebook.com/groups/1756517394537393/'],
+   ['🇮🇱','מכורים לקניות בזול','101K','עברית','אוסר כל פרסום, מותר להמליץ בתגובות','💬 רק תגובות','לענות עם קישור כשמישהו שואל איפה הכי זול',''],
+   ['🇮🇱','Buy2buy – דילים באליאקספרס','25K','עברית','אוסר קידום עצמי','❌ לא מתאים','—',''],
+   ['🇮🇱','עלי באלי מותגים','19K','עברית','קבוצת חיקויים של מותגים','❌ לא מתאים','—',''],
+   ['🇮🇱','ליז קופוני / אליאקספרס המומלצים / מעצבים את הבית','74K/12K/29K','עברית','עוד לא נבדק','🔍 לבדוק','לבדוק חוקים',''],
+   ['🌍','Amazing Deals & Discount Community','463K','English','מנוהלת ע״י עמוד מוצרי מבוגרים','❌ לא מתאים','—',''],
+   ['🇺🇸','Daily Deals and Steals','232K','English','אוסר קישורים ופרסום','❌ לא מתאים','—',''],
+   ['🇺🇸','Amazon Deals & Promo Codes Hub','84K','English','רק אמזון','⏸️ אחר כך','כשיהיו באתר מבצעי אמזון',''],
+   ['🇺🇸','Sales, Steals & Incredible Deals / USA Buy and Sell','311K/24K','English','עוד לא נבדק','🔍 לבדוק','לבדוק חוקים',''],
+   ['🇬🇧','Advertise your business UK only / UK Small Business – FREE to Post','72K/40K','English','רק עסקים בבריטניה','❌ לא מתאים','—',''],
+   ['🇬🇧','UK’s latest bargains / Bargain Lovers and Deals UK','107K/160K','English','עוד לא נבדק; המבצעים שלנו מארה״ב','⏸️ אחר כך','כשיהיו מבצעים מבריטניה','']
+  ];
+  h+='<h2>תוכנית פרסום בקבוצות</h2><div class="note">כל קבוצה נבדקה לפי החוקים שלה. מפרסמים רק איפה שמותר, לכל היותר פעם בשבוע בכל קבוצה.</div><table><tr><th></th><th>קבוצה</th><th>חברים</th><th>שפה</th><th>חוקים</th><th>מצב</th><th>מה הלאה</th></tr>'+GP.map(g=>'<tr><td>'+g[0]+'</td><td>'+(g[7]?'<a href="'+g[7]+'" target="_blank" rel="noopener">'+e(g[1])+'</a>':e(g[1]))+'</td><td>'+g[2]+'</td><td>'+g[3]+'</td><td>'+e(g[4])+'</td><td>'+g[5]+'</td><td>'+e(g[6])+'</td></tr>').join('')+'</table>';
   h+='<h2>יומן פרסומים (כולל קבוצות)</h2><div class="note">פייסבוק לא נותן נתונים על פוסטים בקבוצות, אז הם נרשמים כאן. אפשר לעדכן ידנית סטטוס, לייקים ותגובות.</div><table><tr><th>איפה</th><th>פוסט</th><th>מתי</th><th>סטטוס</th><th>👍</th><th>💬</th><th></th></tr>'+(j.log||[]).map(x=>'<tr data-id="'+e(x.id)+'"><td>'+(x.url?'<a href="'+e(x.url)+'" target="_blank" rel="noopener">'+e(x.where)+'</a>':e(x.where))+'</td><td dir="auto">'+e((x.text||'').slice(0,80))+'</td><td>'+dt(x.at)+'</td><td><input data-f="status" value="'+e(x.status||'')+'" style="width:130px"></td><td><input data-f="likes" type="number" min="0" value="'+(x.likes||0)+'" style="width:60px"></td><td><input data-f="comments" type="number" min="0" value="'+(x.comments||0)+'" style="width:60px"></td><td class="row"><button class="btn2" data-a="save">שמירה</button><button class="btn2" data-a="del">מחיקה</button></td></tr>').join('')+'</table>';
   h+='<h2>הוספת פרסום ליומן</h2><div class="c"><input id="sw" placeholder="איפה (למשל: קבוצה X)" style="width:100%;margin-bottom:6px"><input id="su" placeholder="קישור לפוסט" dir="ltr" style="width:100%;margin-bottom:6px"><textarea id="st" rows="3" placeholder="הטקסט" style="width:100%;margin-bottom:6px"></textarea><button class="btn" id="sadd">הוספה</button></div>';
   m.innerHTML=h;
