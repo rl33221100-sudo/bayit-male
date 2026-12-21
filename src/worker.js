@@ -578,7 +578,7 @@ export class Registry {
       if (b.alert) { u.alerts = u.alerts.filter(a => a.q !== b.alert.q); u.alerts.unshift({ id: rid(6), ...b.alert, created: Date.now() }); u.alerts = u.alerts.slice(0, 30); }
       await s.put("u:" + id, u); return json({ id, t: u.t, confirmed: u.confirmed });
     }
-    if (op === "uconf") { const u = await s.get("u:" + b.id); if (!u || u.t !== b.t) return json({ error: "bad" }); u.confirmed = true; u.confAt = Date.now(); await s.put("u:" + b.id, u); return json({ ok: true, email: u.email }); }
+    if (op === "uconf") { const u = await s.get("u:" + b.id); if (!u || u.t !== b.t) return json({ error: "bad" }); const was = !!u.confirmed; if (!was) { u.confirmed = true; u.confAt = Date.now(); await s.put("u:" + b.id, u); } return json({ ok: true, email: u.email, was }); }
     if (op === "uget") { const u = await s.get("u:" + b.id); if (!u || u.t !== b.t) return json({ error: "bad" }); return json({ email: u.email, news: u.news, alerts: u.alerts.map(a => ({ id: a.id, q: a.q, n: a.n, max: a.max, cur: a.cur })) }); }
     if (op === "uset") {
       const u = await s.get("u:" + b.id); if (!u || u.t !== b.t) return json({ error: "bad" });
@@ -1139,7 +1139,7 @@ async function subPage(url, env, kind) {
     const r = await doJSON(env, "uconf", { id, t });
     if (r.error) return page("הקישור לא תקין או שפג תוקפו", `<p><a href="/">לדף הבית</a></p>`);
     const L = subLinks(env, id, t);
-    await sendMail(env, r.email, "ברוכים הבאים ל-Findly", `<h1 style="font-size:22px;margin:0 0 12px">נרשמתם בהצלחה</h1><p>מעכשיו נשלח לכם רק מה שביקשתם. אפשר לנהל את ההתראות או להסיר את עצמכם בכל רגע.</p><p><a href="${L.me}">ניהול ההתראות שלי</a></p>`, L.off).catch(() => {});
+    if (!r.was) await sendMail(env, r.email, "ברוכים הבאים ל-Findly", `<h1 style="font-size:22px;margin:0 0 12px">נרשמתם בהצלחה</h1><p>מעכשיו נשלח לכם רק מה שביקשתם. אפשר לנהל את ההתראות או להסיר את עצמכם בכל רגע.</p><p><a href="${L.me}">ניהול ההתראות שלי</a></p>`, L.off).catch(() => {});
     return page("המייל אושר, תודה!", `<p class="lead">מעכשיו תקבלו רק מה שביקשתם.</p><p><a href="/sub/me?i=${id}&t=${t}">לניהול ההתראות שלי</a> · <a href="/">לדף הבית</a></p>`);
   }
   if (kind === "off") {
