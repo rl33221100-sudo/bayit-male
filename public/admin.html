@@ -132,7 +132,7 @@ const V={
    if((fb.scheduled||[]).length)h+='<h2>מתוזמנים</h2><table><tr><th>פוסט</th><th>יתפרסם</th></tr>'+fb.scheduled.map(p=>'<tr><td dir="auto">'+e(p.text.slice(0,90))+'</td><td>'+dt(p.at)+'</td></tr>').join('')+'</table>';}
   const GP=[
    ['🇮🇱','מבצעי Findly (הקבוצה שלנו)','—','עברית','שלנו, בלי מגבלות','✅ פעיל','פוסט אחד ביום, להזמין חברים','https://www.facebook.com/groups/2585853135255325'],
-   ['🇮🇱','הקניון החברתי | BuyByStore','44K','עברית','מותר לפרסם עסק בבעלותך','⏳ פוסט ממתין לאישור מנהלים','פוסט היכרות, ואז פעם בשבוע','https://www.facebook.com/groups/buybystore/'],
+   ['🇮🇱','הקניון החברתי | BuyByStore','44K','עברית','מותר לפרסם עסק בבעלותך','⏳ פוסט ממתין לאישור מנהלים','פוסט היכרות, ואז פעם בשבוע','https://www.facebook.com/groups/buybystore/','2026-12-21'],
    ['🇮🇱','הכל מהכל – מבצעים באינטרנט','16K','עברית','מותר, אבל דורשים להוסיף 10 חברים','⏸️ הצטרפנו, מחכה להחלטה שלך','אם תסכים להזמין 10 חברים, מבצע אחד בשבוע','https://www.facebook.com/groups/KniyutOnline/'],
    ['🇮🇱','עלי אקספרס ישראל','30K','עברית','רק מוצרי AliExpress','⏸️ הצטרפנו','מבצעי AliExpress אחרי שיאשרו את חשבון השותפים','https://www.facebook.com/groups/1756517394537393/'],
    ['🇮🇱','מכורים לקניות בזול','101K','עברית','אוסר כל פרסום, מותר להמליץ בתגובות','💬 רק תגובות','לענות עם קישור כשמישהו שואל איפה הכי זול',''],
@@ -140,8 +140,8 @@ const V={
    ['🇮🇱','עלי באלי מותגים','19K','עברית','קבוצת חיקויים של מותגים','❌ לא מתאים','—',''],
    ['🇮🇱','ליז קופוני – צרכנות, מבצעים והטבות','74K','עברית','אוסר פרסום בלי אישור, אבל המנהלת מזמינה הצעות לשיתוף פעולה','🤝 לפנות למנהלת','מייל הצעה לשיתוף פעולה דרך לשונית "שליחת מייל"','https://www.facebook.com/groups/205780436727678/'],
    ['🇮🇱','אליאקספרס המומלצים / עלי אקספרס מעצבים את הבית','12K/29K','עברית','עוד לא נבדק','🔍 לבדוק','לבדוק חוקים',''],
-   ['🌍','Promote Your Business – Free Advertising','100K','English','מותר לקדם עסק, באנגלית, בלי הצפה','✅ פורסם 21.12','פוסט נוסף בעוד שבוע','https://www.facebook.com/groups/2280860722389764/'],
-   ['🇪🇸','Promociona tus negocios GRATIS !!!','28K','Español','לוח פרסום עסקים, בלי איסור','✅ פורסם 21.12 (עם תמונה באנגלית)','פוסט נוסף בעוד שבוע','https://www.facebook.com/groups/360279750678119/'],
+   ['🌍','Promote Your Business – Free Advertising','100K','English','מותר לקדם עסק, באנגלית, בלי הצפה','✅ פורסם 21.12','פוסט נוסף בעוד שבוע','https://www.facebook.com/groups/2280860722389764/','2026-12-21'],
+   ['🇪🇸','Promociona tus negocios GRATIS !!!','28K','Español','לוח פרסום עסקים, בלי איסור','✅ פורסם 21.12 (עם תמונה באנגלית)','פוסט נוסף בעוד שבוע','https://www.facebook.com/groups/360279750678119/','2026-12-21'],
    ['🇪🇸','PROMOCIONA TU PAGINA EMPRENDEDOR','74K','Español','למרות השם, אוסר קידום עצמי','❌ לא מתאים','—',''],
    ['🌍','Amazing Deals & Discount Community','463K','English','מנוהלת ע״י עמוד מוצרי מבוגרים','❌ לא מתאים','—',''],
    ['🇺🇸','Daily Deals and Steals','232K','English','אוסר קישורים ופרסום','❌ לא מתאים','—',''],
@@ -150,6 +150,21 @@ const V={
    ['🇬🇧','Advertise your business UK only / UK Small Business – FREE to Post','72K/40K','English','רק עסקים בבריטניה','❌ לא מתאים','—',''],
    ['🇬🇧','UK’s latest bargains / Bargain Lovers and Deals UK','107K/160K','English','עוד לא נבדק; המבצעים שלנו מארה״ב','⏸️ אחר כך','כשיהיו מבצעים מבריטניה','']
   ];
+  // ===== לוח תזמון =====
+  const PAGEP=[['2026-12-21','20:30','מחירים לפי מדינה'],['2026-12-22','20:30','התראת מחיר'],['2026-12-23','20:30','אלקטרוניקה'],['2026-12-24','20:30','מדריכים'],['2026-12-25','10:00','מתנות'],['2026-12-26','21:00','חורף'],['2026-12-27','20:30','50%+ הנחה']];
+  const TODO=[['2026-12-22','בדיקת קבוצות בגרמנית 🇩🇪 והצטרפות למתאימות'],['2026-12-23','בדיקת קבוצות בצרפתית 🇫🇷'],['2026-12-24','בדיקת קבוצות בפורטוגזית 🇧🇷 וקבוצות אליאקספרס בעברית'],['2026-12-27','הכנת 7 פוסטים לשבוע הבא בעמוד (לאישורך)'],['2026-12-28','בדיקת קבוצות בארה״ב (Sales, Steals / USA Buy and Sell)'],['2026-12-29','בדיקת קבוצות באיטלקית 🇮🇹 וברוסית']];
+  const ymd=d=>d.toISOString().slice(0,10);
+  const ev={};const add=(d,o)=>(ev[d]=ev[d]||[]).push(o);
+  (j.log||[]).forEach(x=>{if(!x.at)return;const d=ymd(new Date(x.at));add(d,{c:'#1e7d3a',t:'✅ '+x.where.replace(/^קבוצה: /,'')+(x.status&&x.status!=='פורסם'?' ('+x.status+')':''),u:x.url,l:x.likes,m:x.comments});});
+  PAGEP.forEach(p=>add(p[0],{c:'#1877f2',t:'📘 עמוד '+p[1]+': '+p[2]}));
+  TODO.forEach(p=>add(p[0],{c:'#8a6d00',t:'🔍 '+p[1]}));
+  GP.filter(g=>g[8]).forEach(g=>{for(let w=1;w<=4;w++){const d=new Date(g[8]+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+7*w);add(ymd(d),{c:'#f68b1e',t:'🗓️ פוסט שבועי: '+g[1]+' ('+g[3]+')',u:g[7]});}});
+  const today=ymd(new Date());const st=new Date(today+'T12:00:00Z');st.setUTCDate(st.getUTCDate()-st.getUTCDay());
+  const DN=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
+  const all=Object.values(ev).flat();const done=all.filter(x=>x.c==='#1e7d3a').length,plan=all.filter(x=>x.c==='#f68b1e'||x.c==='#1877f2').length;
+  let cal='<h2>לוח תזמון</h2><div class="note">ירוק = פורסם · כחול = פוסט מתוזמן בעמוד · כתום = פוסט שבועי מתוכנן בקבוצה · צהוב = בדיקת קבוצות חדשות. בכל קבוצה מפרסמים לכל היותר פעם בשבוע.</div><div class="row" style="gap:10px;flex-wrap:wrap;margin:8px 0">'+card(done,'פורסמו')+card(plan,'מתוכננים ב-4 השבועות')+card(GP.filter(g=>g[8]).length,'קבוצות פעילות')+'</div><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;font-size:12px">'+DN.map(x=>'<b style="text-align:center">'+x+'</b>').join('');
+  for(let i=0;i<35;i++){const d=new Date(st);d.setUTCDate(st.getUTCDate()+i);const k=ymd(d);const L=ev[k]||[];cal+='<div style="border:1px solid #ddd;border-radius:6px;padding:4px;min-height:70px;'+(k===today?'outline:2px solid #f68b1e;':'')+(k<today?'opacity:.75;':'')+'"><div style="font-weight:700">'+d.getUTCDate()+'.'+(d.getUTCMonth()+1)+'</div>'+L.map(x=>'<div style="border-right:3px solid '+x.c+';padding:1px 4px;margin:2px 0;line-height:1.3" dir="auto">'+(x.u?'<a href="'+e(x.u)+'" target="_blank" rel="noopener" style="color:inherit">'+e(x.t)+'</a>':e(x.t))+(x.l||x.m?' · 👍'+(x.l||0)+' 💬'+(x.m||0):'')+'</div>').join('')+'</div>';}
+  h+=cal+'</div>';
   h+='<h2>תוכנית פרסום בקבוצות</h2><div class="note">כל קבוצה נבדקה לפי החוקים שלה. מפרסמים רק איפה שמותר, לכל היותר פעם בשבוע בכל קבוצה.</div><table><tr><th></th><th>קבוצה</th><th>חברים</th><th>שפה</th><th>חוקים</th><th>מצב</th><th>מה הלאה</th></tr>'+GP.map(g=>'<tr><td>'+g[0]+'</td><td>'+(g[7]?'<a href="'+g[7]+'" target="_blank" rel="noopener">'+e(g[1])+'</a>':e(g[1]))+'</td><td>'+g[2]+'</td><td>'+g[3]+'</td><td>'+e(g[4])+'</td><td>'+g[5]+'</td><td>'+e(g[6])+'</td></tr>').join('')+'</table>';
   h+='<h2>יומן פרסומים (כולל קבוצות)</h2><div class="note">פייסבוק לא נותן נתונים על פוסטים בקבוצות, אז הם נרשמים כאן. אפשר לעדכן ידנית סטטוס, לייקים ותגובות.</div><table><tr><th>איפה</th><th>פוסט</th><th>מתי</th><th>סטטוס</th><th>👍</th><th>💬</th><th></th></tr>'+(j.log||[]).map(x=>'<tr data-id="'+e(x.id)+'"><td>'+(x.url?'<a href="'+e(x.url)+'" target="_blank" rel="noopener">'+e(x.where)+'</a>':e(x.where))+'</td><td dir="auto">'+e((x.text||'').slice(0,80))+'</td><td>'+dt(x.at)+'</td><td><input data-f="status" value="'+e(x.status||'')+'" style="width:130px"></td><td><input data-f="likes" type="number" min="0" value="'+(x.likes||0)+'" style="width:60px"></td><td><input data-f="comments" type="number" min="0" value="'+(x.comments||0)+'" style="width:60px"></td><td class="row"><button class="btn2" data-a="save">שמירה</button><button class="btn2" data-a="del">מחיקה</button></td></tr>').join('')+'</table>';
   h+='<h2>הוספת פרסום ליומן</h2><div class="c"><input id="sw" placeholder="איפה (למשל: קבוצה X)" style="width:100%;margin-bottom:6px"><input id="su" placeholder="קישור לפוסט" dir="ltr" style="width:100%;margin-bottom:6px"><textarea id="st" rows="3" placeholder="הטקסט" style="width:100%;margin-bottom:6px"></textarea><button class="btn" id="sadd">הוספה</button></div>';
