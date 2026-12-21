@@ -177,9 +177,9 @@ async function home(req, env, url, reg = null) {
        .replace("/*STORES*/[]", JSON.stringify(STORES).replace(/</g, "\\u003c"))
        .replace("/*SUP*/[]", JSON.stringify(await supShowcase(env)).replace(/</g, "\\u003c"))
        .replace("/*GEO*/''", JSON.stringify(String(req.cf?.country || "").slice(0, 2)))
-       .replace("</head>", `${SKIM}<script type="application/ld+json">${JSON.stringify([{ "@context": "https://schema.org", "@type": "WebSite", name: "Findly", alternateName: "בית מלא", url: url.origin + "/", potentialAction: { "@type": "SearchAction", target: url.origin + "/?q={search_term_string}", "query-input": "required name=search_term_string" } }, { "@context": "https://schema.org", "@type": "Organization", name: "Findly", url: url.origin + "/" }])}</script>
+       .replace("</head>", `${SKIM}<script type="application/ld+json">${JSON.stringify([{ "@context": "https://schema.org", "@type": "WebSite", name: "Findly", url: url.origin + "/", potentialAction: { "@type": "SearchAction", target: url.origin + "/?q={search_term_string}", "query-input": "required name=search_term_string" } }, { "@context": "https://schema.org", "@type": "Organization", name: "Findly", url: url.origin + "/" }])}</script>
 ${Object.keys(LN).concat("he").map(l => `<link rel="alternate" hreflang="${l}" href="${url.origin}/?lang=${l}">`).join("")}<link rel="alternate" hreflang="x-default" href="${url.origin}/">
-<link rel="canonical" href="${url.origin}/">\n<meta name="description" content="המלצות קנייה בעברית למוצרי תינוקות, עיצוב הבית, ספורט וכלי עבודה לשיפוץ, עם מדריכי קנייה ועוזר אישי.">\n<meta property="og:title" content="בית מלא – כל מה שהבית צריך">\n<meta property="og:image" content="${esc(IMAGES.home.src)}">\n</head>`);
+<link rel="canonical" href="${url.origin}/">\n<meta property="og:image" content="${url.origin}/brand/findly-cover.png">\n<meta property="og:image:width" content="1640">\n<meta property="og:image:height" content="624">\n</head>`);
   if (reg) h = h.replace("</head>", '<meta name="robots" content="noindex">\n</head>');
   return html(h);
 }
