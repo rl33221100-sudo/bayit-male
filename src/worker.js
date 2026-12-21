@@ -768,7 +768,16 @@ async function admin(req, env, act) {
         }
       } catch (e) { fb = { error: "fb" }; }
     }
-    return json({ log, fb, connected: !!tok });
+    let queue = []; try { const q = await doJSON(env, "tget", { keys: ["social:queue"] }); queue = JSON.parse(q["social:queue"] || "[]"); } catch {}
+    return json({ log, fb, connected: !!tok, queue });
+  }
+  if (act === "act" && (b.act === "sqadd" || b.act === "sqset" || b.act === "sqdel")) {
+    let q = []; try { const g = await doJSON(env, "tget", { keys: ["social:queue"] }); q = JSON.parse(g["social:queue"] || "[]"); } catch {}
+    if (b.act === "sqadd") { q = q.filter(x => !(x.url === b.url && x.status === "approved")); q.unshift({ id: rid(8), url: okUrl(b.url) || "", where: cut(b.where, 160), lang: cut(b.lang, 20), text: cut(b.text, 1500), mode: cut(b.mode, 20) || "post", status: "approved", at: Date.now() }); }
+    if (b.act === "sqset") q = q.map(x => x.id === b.id ? { ...x, status: cut(b.status, 20) || x.status, note: cut(b.note ?? x.note ?? "", 300), postUrl: b.postUrl ? (okUrl(b.postUrl) || x.postUrl) : x.postUrl, doneAt: b.status === "done" ? Date.now() : x.doneAt } : x);
+    if (b.act === "sqdel") q = q.filter(x => x.id !== b.id);
+    await doJSON(env, "tput", { map: { "social:queue": JSON.stringify(q.slice(0, 300)) } });
+    return json({ ok: true });
   }
   if (act === "act" && (b.act === "slogadd" || b.act === "slogdel" || b.act === "slogset")) {
     let log = []; try { const g = await doJSON(env, "tget", { keys: ["social:log"] }); log = JSON.parse(g["social:log"] || "null") || SOCIAL_SEED; } catch { log = SOCIAL_SEED.slice(); }
