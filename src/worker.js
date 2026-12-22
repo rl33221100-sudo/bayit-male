@@ -100,6 +100,7 @@ export default {
     if (p === "/deals") return dealsPage(url, env);
     { const m = p.match(/^\/deals\/([a-z0-9-]{2,30})$/); if (m) { if (m[1] === "50-plus" || BCATS[m[1]]) return dealsPage(url, env, m[1]); return Response.redirect(url.origin + "/deals", 301); } }
     if (p === "/shop") return shopPage(url, env);
+    { const ms2 = p.match(/^\/shop\/([a-z0-9-]{3,90})$/); if (ms2 && ms2[1] !== "go") return shopItem(url, env, ms2[1]); }
     { const mg = p.match(/^\/shop\/go\/((?:aop:)?[a-z0-9-]{2,60}:[a-z]{2,12})$/); if (mg) { const st = await podState(env); const x = (st.ext || {})[mg[1]]; try { await doJSON(env, "cinc", { m: "shopclk", d: mg[1] }); } catch {} return x && x.u ? Response.redirect(x.u, 302) : Response.redirect(url.origin + "/shop", 302); } }
     if (p === "/price") return priceIndex(url);
     { const m = p.match(/^\/price\/([a-z0-9-]{2,80})$/); if (m) return priceCountry(url, env, m[1]); }
@@ -311,7 +312,9 @@ async function pingIndexNow(env, only) {
 }
 async function sitemap(url, env) {
   const cats = (await supShowcase(env, 500)).map(c => ["/c/" + c.id, new Date(c.created || Date.now()).toISOString().slice(0, 10)]);
+  let shopU = []; try { const st = await podState(env); shopU = Object.entries(st.ext || {}).filter(([k, v]) => v.u).map(([k]) => ["/shop/" + pslug(k), new Date().toISOString().slice(0, 10)]); } catch {}
   const u = [["/", "2026-12-13"], ["/deals", new Date().toISOString().slice(0, 10)], ["/shop", new Date().toISOString().slice(0, 10)], ["/deals/50-plus", new Date().toISOString().slice(0, 10)], ...Object.keys(BCATS).map(c => ["/deals/" + c, new Date().toISOString().slice(0, 10)]), ["/price", "2026-12-20"], ...BEST.map(b => ["/price/" + b.slug, "2026-12-20"]), ["/trending", new Date().toISOString().slice(0, 10)], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date]), ["/en/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/en/maamar/" + a.slug, a.date]), ["/suppliers", "2026-12-13"], ["/pro", "2026-12-14"], ["/stores", "2026-12-14"], ["/deals", new Date().toISOString().slice(0, 10)], ...CATEG.map(c => ["/d/" + c.slug, "2026-12-14"]), ["/best", "2026-12-14"], ...BEST.map(b => ["/best/" + b.slug, "2026-12-14"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/best", "2026-12-15"], ...BEST.map(b => ["/" + l + "/best/" + b.slug, "2026-12-15"])]), ["/vs", "2026-12-15"], ["/season", "2026-12-20"], ...SEASON.map(g => ["/season/" + g.slug, "2026-12-20"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/season", "2026-12-20"], ...SEASON.map(g => ["/" + l + "/season/" + g.slug, "2026-12-20"])]), ["/under", "2026-12-20"], ...UNDER.map(u => ["/under/" + u.slug, "2026-12-20"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/under", "2026-12-20"], ...UNDER.map(u => ["/" + l + "/under/" + u.slug, "2026-12-20"])]), ["/guide", "2026-12-16"], ...GUIDES.map(g => ["/guide/" + g.slug, "2026-12-16"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/guide", "2026-12-16"], ...GUIDES.map(g => ["/" + l + "/guide/" + g.slug, "2026-12-16"])]), ["/gifts", "2026-12-16"], ...GIFTS.map(g => ["/gifts/" + g.slug, "2026-12-16"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/gifts", "2026-12-16"], ...GIFTS.map(g => ["/" + l + "/gifts/" + g.slug, "2026-12-16"])]), ["/car", "2026-12-15"], ["/car-vs", "2026-12-20"], ["/en/car-vs", "2026-12-20"], ...CARVS.flatMap(v => [["/car-vs/" + v.slug, "2026-12-20"], ["/en/car-vs/" + v.slug, "2026-12-20"]]), ["/en/car", "2026-12-15"], ...CARS.makes.flatMap(mk => ["", "/en"].flatMap(b => [[b + "/car/" + mk.s, "2026-12-15"], ...mk.models.map(md => [b + "/car/" + mk.s + "/" + md.s, "2026-12-15"])])), ...VS.map(v => ["/vs/" + v.slug, "2026-12-15"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/vs", "2026-12-15"], ...VS.map(v => ["/" + l + "/vs/" + v.slug, "2026-12-15"])]), ["/about", "2026-12-14"], ["/privacy", "2026-12-14"], ["/terms", "2026-12-14"], ["/contact", "2026-12-14"], ["/accessibility", "2026-12-14"], ...cats];
+  u.push(...shopU);
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${u.map(([p, d]) => `<url><loc>${url.origin}${encodeURI(p)}</loc><lastmod>${d}</lastmod></url>`).join("\n")}\n</urlset>`, { headers: { "content-type": "application/xml" } });
 }
 
@@ -1536,6 +1539,20 @@ async function podInfo(env, st, max = 4) {
     } catch {}
   }
 }
+
+const pslug = k => k.replace(/^aop:/, "").replace(/:/g, "-");
+async function shopItem(url, env, sl) {
+  const st = await podState(env); const E = st.ext || {};
+  const k = Object.keys(E).find(x => pslug(x) === sl && E[x].u);
+  if (!k) return new Response("Not found", { status: 404 });
+  const v = E[k]; const isA = k.startsWith("aop:"); const ds = k.replace(/^aop:/, "").split(":")[0];
+  const d = (isA ? AOP : POD).find(x => x.s === ds) || {};
+  const sib = Object.entries(E).filter(([x, y]) => x !== k && y.u && x.replace(/^aop:/, "").split(":")[0] === ds).slice(0, 8);
+  const price = v.p ? (v.p / 100).toFixed(2) : "";
+  const ld = { "@context": "https://schema.org", "@type": "Product", name: v.t, image: v.img, description: d.d || v.t, brand: { "@type": "Brand", name: "Findly" }, offers: price ? { "@type": "Offer", price, priceCurrency: "ILS", availability: "https://schema.org/InStock", url: url.origin + "/shop/go/" + k } : undefined };
+  const body = `<p><a href="/shop">→ Findly Fashion</a> · <a href="/">חזרה לחנות Findly</a></p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;align-items:start"><img src="${esc(v.img)}" alt="${esc(v.t)}" style="width:100%;border-radius:12px;background:#f3f3f3"><div><h1 style="margin-top:0">${esc(v.t)}</h1><p>${esc(d.d || "")}</p>${price ? `<p style="font-size:24px;font-weight:700">${price} ₪</p>` : ""}<p><a href="/shop/go/${esc(k)}" rel="nofollow" style="display:inline-block;background:#febd69;color:#111;padding:12px 22px;border-radius:24px;font-weight:700;text-decoration:none">לרכישה בחנות ←</a></p><p class="note">מודפס במיוחד לפי הזמנה ונשלח אליכם. ${(d.tags || []).map(t => "#" + esc(t.replace(/\s+/g, ""))).join(" ")}</p></div></div>${sib.length ? `<h2>באותו עיצוב</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px">${sib.map(([x, y]) => `<a href="/shop/${pslug(x)}" style="text-decoration:none;color:inherit"><img src="${esc(y.img)}" alt="${esc(y.t)}" loading="lazy" style="width:100%;border-radius:8px;background:#f3f3f3"><div style="font-size:13px">${esc(y.t)}</div></a>`).join("")}</div>` : ""}`;
+  return html(shell(`${v.t} | Findly Fashion`, `${v.t}: ${d.d || ""} ${price ? price + " ₪." : ""}`.slice(0, 160), url.origin + "/shop/" + sl, body, `<meta property="og:image" content="${esc(v.img)}"><script type="application/ld+json">${JSON.stringify(ld)}</script>`));
+}
 async function shopPage(url, env) {
   const st = await podState(env); const E = st.ext || {};
   try { await doJSON(env, "cinc", { m: "shopview", d: new Date().toISOString().slice(0, 10) }); } catch {}
@@ -1543,13 +1560,13 @@ async function shopPage(url, env) {
     const items = Object.entries(E).filter(([k, v]) => k.startsWith(d.s + ":") && v.u);
     if (!items.length) return "";
     const main = items[0][1];
-    return `<div class="pc"><img src="${esc(main.img || "/pod/" + d.s + ".png")}" alt="${esc(d.t)}" loading="lazy"><h3>${esc(d.t)}</h3><p>${esc(d.d)}</p><div class="pb">${items.map(([k, v]) => `<a href="/shop/go/${esc(k)}" rel="nofollow">${esc(v.t.split(" – ").pop())}${v.p ? " · " + (v.p / 100).toFixed(2) + " ₪" : ""}</a>`).join("")}</div></div>`;
+    return `<div class="pc"><a href="/shop/${pslug(items[0][0])}"><img src="${esc(main.img || "/pod/" + d.s + ".png")}" alt="${esc(d.t)}" loading="lazy"></a><h3>${esc(d.t)}</h3><p>${esc(d.d)}</p><div class="pb">${items.map(([k, v]) => `<a href="/shop/go/${esc(k)}" rel="nofollow">${esc(v.t.split(" – ").pop())}${v.p ? " · " + (v.p / 100).toFixed(2) + " ₪" : ""}</a>`).join("")}</div></div>`;
   }).join("");
   const aop = AOP.map(d => {
     const items = Object.entries(E).filter(([k, v]) => k.startsWith("aop:" + d.s + ":") && v.u);
     if (!items.length) return "";
     const main = items[0][1];
-    return `<div class="pc"><img src="${esc(main.img)}" alt="${esc(d.t)}" loading="lazy"><h3>${esc(d.t)}</h3><p>${esc(d.d)}</p><div class="pb">${items.map(([k, v]) => `<a href="/shop/go/${esc(k)}" rel="nofollow">${esc(v.t.split(" – ").pop())}${v.p ? " · " + (v.p / 100).toFixed(2) + " ₪" : ""}</a>`).join("")}</div></div>`;
+    return `<div class="pc"><a href="/shop/${pslug(items[0][0])}"><img src="${esc(main.img)}" alt="${esc(d.t)}" loading="lazy"></a><h3>${esc(d.t)}</h3><p>${esc(d.d)}</p><div class="pb">${items.map(([k, v]) => `<a href="/shop/go/${esc(k)}" rel="nofollow">${esc(v.t.split(" – ").pop())}${v.p ? " · " + (v.p / 100).toFixed(2) + " ₪" : ""}</a>`).join("")}</div></div>`;
   }).join("");
   const css = `<style>.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:16px 0}.pc{background:#fff;border:1px solid #e3e6e6;border-radius:12px;padding:10px;text-align:center}.pc img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#f3f3f3}.pc h3{margin:8px 0 4px;font-size:17px}.pc p{font-size:13px;color:#555;margin:0 0 8px}.pb{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.pb a{background:#febd69;color:#111;padding:6px 10px;border-radius:20px;font-size:13px;text-decoration:none;font-weight:700}</style>`;
   const body = `${css}<p><a href="/" style="font-weight:700">→ חזרה לחנות Findly הרגילה</a> · <a href="/deals">מבצעים</a></p><h1>👗 Findly Fashion</h1><p>שמלות ערב, חצאיות, קימונו, חלוקי כלה, ועוד חולצות וספלים, בעיצובים מקוריים. כל פריט מודפס במיוחד לפי הזמנה ונשלח אליכם ישירות.</p>${aop ? `<h2>👗 שמלות, חצאיות, חלוקי כלה ועוד לאירועים</h2><div class="pg">${aop}</div>` : ""}${cards ? `<h2>👕 חולצות, ספלים ובגדי תינוקות</h2><div class="pg">${cards}</div>` : "<p>המוצרים עולים ממש עכשיו. חזרו בעוד כמה שעות.</p>"}`;
