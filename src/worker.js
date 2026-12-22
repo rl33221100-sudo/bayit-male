@@ -1479,7 +1479,7 @@ async function podSync(env, max = 3) {
           };
           const pr = await pf(env, `/shops/${st.shop}/products.json`, "POST", body);
           try { await podFx(env); const vs = (pr.variants || []).filter(v => v.is_enabled && v.cost).map(v => ({ id: v.id, price: podPrice(v.cost), is_enabled: true })); if (vs.length) await pf(env, `/shops/${st.shop}/products/${pr.id}.json`, "PUT", { variants: vs }); } catch (e) { log.push(key + ": תמחור " + e.message); }
-          try { await pf(env, `/shops/${st.shop}/products/${pr.id}/publish.json`, "POST", { title: true, description: true, images: true, variants: true, tags: true, keyFeatures: true, shipping_template: true }); } catch (e) { log.push(key + ": נוצר, פרסום נכשל " + e.message); }
+          try { await pf(env, `/shops/${st.shop}/products/${pr.id}/publish.json`, "POST", { title: true, description: true, images: true, variants: true, tags: true, keyFeatures: true, shipping_template: true }); } catch (e) { log.push(key + ": נוצר, פרסום נכשל " + e.message); st.err.unshift({ key: key + " publish", at: Date.now(), e: String(e.message).slice(0, 300) }); }
           st.done[key] = pr.id; log.push(key + ": ✓");
         } catch (e) { st.err.unshift({ key, at: Date.now(), e: String(e.message || e).slice(0, 300) }); st.err = st.err.slice(0, 30); log.push(key + ": ✗ " + String(e.message || e).slice(0, 160)); if (/→ 4(01|03)/.test(String(e.message))) break; }
       }
@@ -1508,7 +1508,7 @@ async function podReprice(env, st, id) {
 }
 // פרטי מוצר מ-Printify: תמונת הדמיה וקישור למוצר בחנות
 async function podInfo(env, st, max = 4) {
-  st.ext = st.ext || {}; let n = 0;
+  st.ext = st.ext || {}; st.err = st.err || []; let n = 0;
   for (const [k, id] of Object.entries(st.done || {})) {
     if (id === "skip" || (st.ext[k] && st.ext[k].u)) continue;
     if (n++ >= max) break;
@@ -1519,6 +1519,7 @@ async function podInfo(env, st, max = 4) {
       if (u && !/^https?:/.test(u) && st.domain) u = `https://${st.domain}/products/${u}`;
       const pr0 = Math.min(...(pr.variants || []).filter(v => v.is_enabled).map(v => v.price));
       st.ext[k] = { u, img: img?.src || "", t: pr.title, p: isFinite(pr0) ? pr0 : 0 };
+      if (!u) { const tries = (st.pubTry = st.pubTry || {})[k] || 0; if (tries < 4) { st.pubTry[k] = tries + 1; try { await pf(env, `/shops/${st.shop}/products/${id}/publish.json`, "POST", { title: true, description: true, images: true, variants: true, tags: true, keyFeatures: true, shipping_template: true }); } catch (e) { st.err.unshift({ key: k + " publish", at: Date.now(), e: String(e.message).slice(0, 300) }); } } else st.ext[k].stuck = { locked: pr.is_locked, visible: pr.visible }; }
     } catch {}
   }
 }
