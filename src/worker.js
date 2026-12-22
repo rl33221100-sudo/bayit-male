@@ -1418,7 +1418,7 @@ async function podState(env) { try { const g = await doJSON(env, "tget", { keys:
 async function podSave(env, st) { await doJSON(env, "tput", { map: { "pod:state": JSON.stringify(st) } }); }
 async function podCatalog(env, st, type) {
   st.cat = st.cat || {};
-  if (st.cat[type]) return st.cat[type];
+  if (st.cat[type] && (st.cat[type].none || st.cat[type].pos)) return st.cat[type];
   if (!st.bps) { const l = await pf(env, "/catalog/blueprints.json"); st.bps = (l || []).map(b => [b.id, b.title]); }
   const T = POD_TYPES[type]; let bp = null;
   for (const re of T.find) { const m = st.bps.find(b => re.test(b[1])); if (m) { bp = m; break; } }
@@ -1431,8 +1431,10 @@ async function podCatalog(env, st, type) {
     if (vs.length && (!best || vs.length > best.vs.length)) best = { pp: pp.id, ppn: pp.title, vs };
   }
   if (!best) { st.cat[type] = { none: true }; return st.cat[type]; }
-  const vs = best.vs.slice(0, 100).map(x => ({ id: x.id, t: x.title, big: /2xl|3xl|4xl|5xl/i.test(x.options?.size || x.title || "") }));
-  st.cat[type] = { bp: bp[0], bpn: bp[1], pp: best.pp, ppn: best.ppn, vs };
+  const ph = (best.vs[0].placeholders || []).map(p => p.position);
+  const pos = ph.includes("front") ? "front" : (ph.find(p => /front/i.test(p)) || ph[0] || "front");
+  const vs = best.vs.filter(x => !x.placeholders || x.placeholders.some(p => p.position === pos)).slice(0, 100).map(x => ({ id: x.id, t: x.title, big: /2xl|3xl|4xl|5xl/i.test(x.options?.size || x.title || "") }));
+  st.cat[type] = { bp: bp[0], bpn: bp[1], pp: best.pp, ppn: best.ppn, vs, pos, phs: ph };
   return st.cat[type];
 }
 async function podSync(env, max = 3) {
@@ -1459,7 +1461,7 @@ async function podSync(env, max = 3) {
             description: `<p>${d.d}</p><p>Original design by Findly. Printed on demand and shipped to you.</p>`,
             blueprint_id: c.bp, print_provider_id: c.pp,
             variants: c.vs.map(v => ({ id: v.id, price: T.price + (v.big ? T.big : 0), is_enabled: true })),
-            print_areas: [{ variant_ids: c.vs.map(v => v.id), placeholders: [{ position: "front", images: [{ id: st.img[d.s], x: 0.5, y: T.y, scale: T.scale, angle: 0 }] }] }],
+            print_areas: [{ variant_ids: c.vs.map(v => v.id), placeholders: [{ position: c.pos || "front", images: [{ id: st.img[d.s], x: 0.5, y: T.y, scale: T.scale, angle: 0 }] }] }],
             tags: [...d.tags, "findly"]
           };
           const pr = await pf(env, `/shops/${st.shop}/products.json`, "POST", body);
