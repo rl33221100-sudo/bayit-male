@@ -1433,7 +1433,7 @@ async function podCatalog(env, st, type) {
   if (!bp) { st.cat[type] = { none: true }; return st.cat[type]; }
   const pps = await pf(env, `/catalog/blueprints/${bp[0]}/print_providers.json`);
   let best = null;
-  for (const pp of (pps || []).slice(0, 4)) {
+  for (const pp of (pps || []).filter(x => !/printify choice/i.test(x.title || "")).slice(0, 4)) {
     const v = await pf(env, `/catalog/blueprints/${bp[0]}/print_providers/${pp.id}/variants.json`);
     const vs = (v.variants || []).filter(x => !x.options?.color || LIGHT.test(x.options.color));
     if (vs.length && (!best || vs.length > best.vs.length)) best = { pp: pp.id, ppn: pp.title, vs };
