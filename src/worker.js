@@ -775,6 +775,7 @@ async function admin(req, env, act) {
     let queue = []; try { const q = await doJSON(env, "tget", { keys: ["social:queue"] }); queue = JSON.parse(q["social:queue"] || "[]"); } catch {}
     return json({ log, fb, connected: !!tok, queue });
   }
+  if (act === "act" && b.act === "podreset") { const st = await podState(env); let n = 0; for (const [k, id] of Object.entries(st.done || {})) { if (id && id !== "skip") { try { await pf(env, `/shops/${st.shop}/products/${id}.json`, "DELETE"); n++; } catch {} } } await podSave(env, { shop: st.shop, shopName: st.shopName, bps: st.bps }); return json({ ok: true, deleted: n }); }
   if (act === "act" && b.act === "podsync") return json(await podSync(env, Math.min(6, parseInt(b.max) || 3)));
   if (act === "list" && b.what === "pod") { const st = await podState(env);
     const clk = {}; for (const k of Object.keys(st.done || {})) { try { const r = await doJSON(env, "cget", { months: ["shopclk"], d: k }); if (r.shopclk) clk[k] = r.shopclk; } catch {} }
@@ -1412,18 +1413,18 @@ async function pf(env, path, method = "GET", body) {
 }
 // סוגי מוצרים: חיפוש לפי שם בקטלוג, צבעים בהירים בלבד (הדיו כהה)
 const POD_TYPES = {
-  tee: { find: [/unisex heavy cotton tee/i, /unisex jersey short sleeve tee/i], price: 2499, big: 300, scale: 0.85, y: 0.45, for: "adult", label: "T-Shirt" },
-  hoodie: { find: [/^unisex heavy blend™? hooded sweatshirt$/i, /^unisex heavy blend(?!.*zip).*hooded sweatshirt/i], price: 4499, big: 300, scale: 0.75, y: 0.42, for: "adult", label: "Hoodie" },
-  mug: { find: [/^ceramic mug.*11oz/i, /^ceramic mug/i, /accent coffee mug/i], price: 1699, big: 0, scale: 0.45, y: 0.5, for: "adult", label: "Mug" },
-  bodysuit: { find: [/infant fine jersey bodysuit/i, /baby short sleeve bodysuit/i, /bodysuit/i], price: 2199, big: 0, scale: 0.7, y: 0.45, for: "baby", label: "Baby Bodysuit" },
-  kidtee: { find: [/kids heavy cotton.*tee/i, /youth.*short sleeve tee/i], price: 2199, big: 0, scale: 0.8, y: 0.45, for: "baby", label: "Kids T-Shirt" }
+  tee: { find: [/unisex heavy cotton tee/i, /unisex jersey short sleeve tee/i], price: 2499, big: 300, fw: 0.8, fh: 0.72, y: 0.42, for: "adult", label: "T-Shirt" },
+  hoodie: { find: [/^unisex heavy blend™? hooded sweatshirt$/i, /^unisex heavy blend(?!.*zip).*hooded sweatshirt/i], price: 4499, big: 300, fw: 0.66, fh: 0.5, y: 0.38, for: "adult", label: "Hoodie" },
+  mug: { find: [/^ceramic mug.*11oz/i, /^ceramic mug/i, /accent coffee mug/i], price: 1699, big: 0, fw: 0.42, fh: 0.88, y: 0.5, for: "adult", label: "Mug" },
+  bodysuit: { find: [/infant fine jersey bodysuit/i, /baby short sleeve bodysuit/i, /bodysuit/i], price: 2199, big: 0, fw: 0.72, fh: 0.62, y: 0.44, for: "baby", label: "Baby Bodysuit" },
+  kidtee: { find: [/kids heavy cotton.*tee/i, /youth.*short sleeve tee/i], price: 2199, big: 0, fw: 0.8, fh: 0.72, y: 0.42, for: "baby", label: "Kids T-Shirt" }
 };
 const LIGHT = /^(white|natural|sport grey|ash|light blue|light pink|heather grey|athletic heather|pink|baby blue|cream|soft cream|oatmeal)/i;
 async function podState(env) { try { const g = await doJSON(env, "tget", { keys: ["pod:state"] }); return JSON.parse(g["pod:state"] || "null") || {}; } catch { return {}; } }
 async function podSave(env, st) { await doJSON(env, "tput", { map: { "pod:state": JSON.stringify(st) } }); }
 async function podCatalog(env, st, type) {
   st.cat = st.cat || {};
-  if (st.cat[type] && (st.cat[type].none || st.cat[type].pos)) return st.cat[type];
+  if (st.cat[type] && (st.cat[type].none || st.cat[type].pw !== undefined)) return st.cat[type];
   if (!st.bps) { const l = await pf(env, "/catalog/blueprints.json"); st.bps = (l || []).map(b => [b.id, b.title]); }
   const T = POD_TYPES[type]; let bp = null;
   for (const re of T.find) { const m = st.bps.find(b => re.test(b[1])); if (m) { bp = m; break; } }
@@ -1439,7 +1440,8 @@ async function podCatalog(env, st, type) {
   const ph = (best.vs[0].placeholders || []).map(p => p.position);
   const pos = ph.includes("front") ? "front" : (ph.find(p => /front/i.test(p)) || ph[0] || "front");
   const vs = best.vs.filter(x => !x.placeholders || x.placeholders.some(p => p.position === pos)).slice(0, 100).map(x => ({ id: x.id, t: x.title, big: /2xl|3xl|4xl|5xl/i.test(x.options?.size || x.title || "") }));
-  st.cat[type] = { bp: bp[0], bpn: bp[1], pp: best.pp, ppn: best.ppn, vs, pos, phs: ph };
+  const P0 = (best.vs[0].placeholders || []).find(p => p.position === pos) || {};
+  st.cat[type] = { bp: bp[0], bpn: bp[1], pp: best.pp, ppn: best.ppn, vs, pos, phs: ph, pw: P0.width || 0, phh: P0.height || 0 };
   return st.cat[type];
 }
 async function podSync(env, max = 3) {
@@ -1470,7 +1472,7 @@ async function podSync(env, max = 3) {
             description: `<p>${d.d}</p><p>Original design by Findly. Printed on demand and shipped to you.</p>`,
             blueprint_id: c.bp, print_provider_id: c.pp,
             variants: c.vs.map(v => ({ id: v.id, price: T.price + (v.big ? T.big : 0), is_enabled: true })),
-            print_areas: [{ variant_ids: c.vs.map(v => v.id), placeholders: [{ position: c.pos || "front", images: [{ id: st.img[d.s], x: 0.5, y: T.y, scale: T.scale, angle: 0 }] }] }],
+            print_areas: [{ variant_ids: c.vs.map(v => v.id), placeholders: [{ position: c.pos || "front", images: [{ id: st.img[d.s], x: 0.5, y: T.y, scale: +(c.pw && c.phh && d.w ? Math.min(T.fw, T.fh * (c.phh / c.pw) / (d.h / d.w)) : T.fw).toFixed(3), angle: 0 }] }] }],
             tags: [...d.tags, "findly"]
           };
           const pr = await pf(env, `/shops/${st.shop}/products.json`, "POST", body);

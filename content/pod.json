@@ -1,22 +1,322 @@
 [
- {"s":"dad-mode-on","t":"Dad Mode ON","k":["adult"],"d":"For the dad who runs on snacks and zero sleep. A bold, clean design with a little green switch that says it all.","tags":["dad","father's day","new dad","funny dad"]},
- {"s":"shabbat-mode","t":"Shabbat Mode","k":["adult"],"d":"Phone off, family on. Two Shabbat candles and big bold type, for anyone who loves the weekly pause.","tags":["shabbat","jewish","judaica","family"]},
- {"s":"will-trade-sleep","t":"Will Trade Sleep for Coffee","k":["adult"],"d":"A steaming mug and an honest offer. Made for parents, students and night owls.","tags":["coffee","new parent","funny","mom","dad"]},
- {"s":"new-dad-2026","t":"Est. 2026 New Dad","k":["adult"],"d":"Level unlocked: dad. A clean 'established 2026' design for first-time fathers.","tags":["new dad","dad 2026","baby shower","father's day"]},
- {"s":"born-to-nap","t":"Born to Nap","k":["baby"],"d":"A sleepy moon and big letters for the little one whose main hobby is napping.","tags":["baby","newborn","baby shower","sleep"]},
- {"s":"mazel-tov-its-me","t":"Mazel Tov, It's Me!","k":["baby"],"d":"A big red heart and a cheerful hello from the newest member of the family.","tags":["baby","jewish baby","mazel tov","newborn gift"]},
- {"s":"deal-hunter","t":"Deal Hunter","k":["adult"],"d":"A magnifying glass with a percent sign, for the person who never pays full price.","tags":["shopping","deals","funny","bargain"]},
- {"s":"compared-5-countries","t":"I Compared Prices in 5 Countries","k":["adult"],"d":"Before buying this shirt. Of course. For the smartest shopper you know.","tags":["shopping","funny","travel","bargain hunter"]},
- {"s":"jerusalem-skyline","t":"Jerusalem – City of Gold","k":["adult"],"d":"A minimal old-city skyline under a golden sun. A clean gift for anyone who loves Jerusalem.","tags":["jerusalem","israel","jewish","travel"]},
- {"s":"abba-on-duty-he","t":"Abba on Duty (Hebrew)","k":["adult"],"d":"'אבא במשמרת' – Dad on duty, no coffee breaks. Hebrew typography for Israeli and Hebrew-speaking dads.","tags":["hebrew","abba","dad","israel"]},
- {"s":"mom-of-the-year","t":"Mom of the Year (Every Year)","k":["adult"],"d":"Because one year is not enough. A warm, bold design with a pink heart.","tags":["mom","mother's day","gift for mom"]},
- {"s":"plant-parent","t":"Plant Parent","k":["adult"],"d":"They all have names. A simple potted plant design for plant lovers.","tags":["plants","plant lover","gardening"]},
- {"s":"out-of-office-beach","t":"Out of Office – At the Beach","k":["adult"],"d":"Sun, waves and a very clear auto-reply. Perfect for vacation days.","tags":["beach","summer","vacation","office"]},
- {"s":"bagels-greater","t":"Bagels > Everything","k":["adult"],"d":"A golden bagel and a simple truth. For brunch lovers everywhere.","tags":["bagel","food","brunch","new york"]},
- {"s":"team-no-sleep","t":"Team No Sleep – Est. Newborn","k":["adult"],"d":"For parents of newborns, and the babies who keep them up.","tags":["new parent","newborn","funny","mom","dad"]},
- {"s":"hummus-life","t":"Life Is Better With Hummus","k":["adult"],"d":"A bowl of hummus with olive oil and paprika. Need we say more?","tags":["hummus","food","israel","middle eastern"]},
- {"s":"grandpa-original","t":"Grandpa – The Original Legend","k":["adult"],"d":"Since way back. A bold gift for the grandfather who started it all.","tags":["grandpa","grandfather","father's day","gift"]},
- {"s":"big-sister-unlocked","t":"Big Sister Unlocked","k":["baby"],"d":"New level, new boss. A gold star for the newest big sister.","tags":["big sister","sibling","new baby","announcement"]},
- {"s":"big-brother-unlocked","t":"Big Brother Unlocked","k":["baby"],"d":"New level, new boss. A gold star for the newest big brother.","tags":["big brother","sibling","new baby","announcement"]},
- {"s":"savta-best-he","t":"Best Savta in the World (Hebrew)","k":["adult"],"d":"'סבתא הכי טובה בעולם' – a pink heart and Hebrew letters for the best grandma.","tags":["hebrew","savta","grandma","israel"]}
+{
+"s": "dad-mode-on",
+"t": "Dad Mode ON",
+"k": [
+"adult"
+],
+"d": "For the dad who runs on snacks and zero sleep. A bold, clean design with a little green switch that says it all.",
+"tags": [
+"dad",
+"father's day",
+"new dad",
+"funny dad"
+],
+"w": 3182,
+"h": 2990
+},
+{
+"s": "shabbat-mode",
+"t": "Shabbat Mode",
+"k": [
+"adult"
+],
+"d": "Phone off, family on. Two Shabbat candles and big bold type, for anyone who loves the weekly pause.",
+"tags": [
+"shabbat",
+"jewish",
+"judaica",
+"family"
+],
+"w": 2936,
+"h": 3213
+},
+{
+"s": "will-trade-sleep",
+"t": "Will Trade Sleep for Coffee",
+"k": [
+"adult"
+],
+"d": "A steaming mug and an honest offer. Made for parents, students and night owls.",
+"tags": [
+"coffee",
+"new parent",
+"funny",
+"mom",
+"dad"
+],
+"w": 2220,
+"h": 3593
+},
+{
+"s": "new-dad-2026",
+"t": "Est. 2026 New Dad",
+"k": [
+"adult"
+],
+"d": "Level unlocked: dad. A clean 'established 2026' design for first-time fathers.",
+"tags": [
+"new dad",
+"dad 2026",
+"baby shower",
+"father's day"
+],
+"w": 2739,
+"h": 2449
+},
+{
+"s": "born-to-nap",
+"t": "Born to Nap",
+"k": [
+"baby"
+],
+"d": "A sleepy moon and big letters for the little one whose main hobby is napping.",
+"tags": [
+"baby",
+"newborn",
+"baby shower",
+"sleep"
+],
+"w": 1881,
+"h": 3026
+},
+{
+"s": "mazel-tov-its-me",
+"t": "Mazel Tov, It's Me!",
+"k": [
+"baby"
+],
+"d": "A big red heart and a cheerful hello from the newest member of the family.",
+"tags": [
+"baby",
+"jewish baby",
+"mazel tov",
+"newborn gift"
+],
+"w": 2316,
+"h": 2995
+},
+{
+"s": "deal-hunter",
+"t": "Deal Hunter",
+"k": [
+"adult"
+],
+"d": "A magnifying glass with a percent sign, for the person who never pays full price.",
+"tags": [
+"shopping",
+"deals",
+"funny",
+"bargain"
+],
+"w": 2027,
+"h": 2930
+},
+{
+"s": "compared-5-countries",
+"t": "I Compared Prices in 5 Countries",
+"k": [
+"adult"
+],
+"d": "Before buying this shirt. Of course. For the smartest shopper you know.",
+"tags": [
+"shopping",
+"funny",
+"travel",
+"bargain hunter"
+],
+"w": 3201,
+"h": 2948
+},
+{
+"s": "jerusalem-skyline",
+"t": "Jerusalem – City of Gold",
+"k": [
+"adult"
+],
+"d": "A minimal old-city skyline under a golden sun. A clean gift for anyone who loves Jerusalem.",
+"tags": [
+"jerusalem",
+"israel",
+"jewish",
+"travel"
+],
+"w": 3182,
+"h": 3245
+},
+{
+"s": "abba-on-duty-he",
+"t": "Abba on Duty (Hebrew)",
+"k": [
+"adult"
+],
+"d": "'אבא במשמרת' – Dad on duty, no coffee breaks. Hebrew typography for Israeli and Hebrew-speaking dads.",
+"tags": [
+"hebrew",
+"abba",
+"dad",
+"israel"
+],
+"w": 3110,
+"h": 2309
+},
+{
+"s": "mom-of-the-year",
+"t": "Mom of the Year (Every Year)",
+"k": [
+"adult"
+],
+"d": "Because one year is not enough. A warm, bold design with a pink heart.",
+"tags": [
+"mom",
+"mother's day",
+"gift for mom"
+],
+"w": 2554,
+"h": 3175
+},
+{
+"s": "plant-parent",
+"t": "Plant Parent",
+"k": [
+"adult"
+],
+"d": "They all have names. A simple potted plant design for plant lovers.",
+"tags": [
+"plants",
+"plant lover",
+"gardening"
+],
+"w": 2870,
+"h": 2959
+},
+{
+"s": "out-of-office-beach",
+"t": "Out of Office – At the Beach",
+"k": [
+"adult"
+],
+"d": "Sun, waves and a very clear auto-reply. Perfect for vacation days.",
+"tags": [
+"beach",
+"summer",
+"vacation",
+"office"
+],
+"w": 2970,
+"h": 3501
+},
+{
+"s": "bagels-greater",
+"t": "Bagels > Everything",
+"k": [
+"adult"
+],
+"d": "A golden bagel and a simple truth. For brunch lovers everywhere.",
+"tags": [
+"bagel",
+"food",
+"brunch",
+"new york"
+],
+"w": 2487,
+"h": 3024
+},
+{
+"s": "team-no-sleep",
+"t": "Team No Sleep – Est. Newborn",
+"k": [
+"adult"
+],
+"d": "For parents of newborns, and the babies who keep them up.",
+"tags": [
+"new parent",
+"newborn",
+"funny",
+"mom",
+"dad"
+],
+"w": 3164,
+"h": 4017
+},
+{
+"s": "hummus-life",
+"t": "Life Is Better With Hummus",
+"k": [
+"adult"
+],
+"d": "A bowl of hummus with olive oil and paprika. Need we say more?",
+"tags": [
+"hummus",
+"food",
+"israel",
+"middle eastern"
+],
+"w": 2435,
+"h": 2706
+},
+{
+"s": "grandpa-original",
+"t": "Grandpa – The Original Legend",
+"k": [
+"adult"
+],
+"d": "Since way back. A bold gift for the grandfather who started it all.",
+"tags": [
+"grandpa",
+"grandfather",
+"father's day",
+"gift"
+],
+"w": 2556,
+"h": 2512
+},
+{
+"s": "big-sister-unlocked",
+"t": "Big Sister Unlocked",
+"k": [
+"baby"
+],
+"d": "New level, new boss. A gold star for the newest big sister.",
+"tags": [
+"big sister",
+"sibling",
+"new baby",
+"announcement"
+],
+"w": 2964,
+"h": 2929
+},
+{
+"s": "big-brother-unlocked",
+"t": "Big Brother Unlocked",
+"k": [
+"baby"
+],
+"d": "New level, new boss. A gold star for the newest big brother.",
+"tags": [
+"big brother",
+"sibling",
+"new baby",
+"announcement"
+],
+"w": 2964,
+"h": 2929
+},
+{
+"s": "savta-best-he",
+"t": "Best Savta in the World (Hebrew)",
+"k": [
+"adult"
+],
+"d": "'סבתא הכי טובה בעולם' – a pink heart and Hebrew letters for the best grandma.",
+"tags": [
+"hebrew",
+"savta",
+"grandma",
+"israel"
+],
+"w": 2782,
+"h": 2766
+}
 ]
