@@ -1462,7 +1462,7 @@ async function podSync(env, max = 3) {
     }
     let n = 0;
     for (const ty of ["dress", "dance", "robe", "skirt", "kimono", "sundress", "pjset", "tdress", "pencil", "hawaii", "tie", "scarf", "bomber", "tote"]) {
-      for (const d of AOP.filter(x => x.k === AOPT[ty].for)) {
+      for (const d of AOP.filter(x => x.k === AOPT[ty].for || (x.k === "fashion" && FASHION_T.includes(ty)))) {
         const key = "aop:" + d.s + ":" + ty;
         if (st.done[key]) continue;
         if (n >= max) { try { await podInfo(env, st, 8); } catch {} await podSave(env, st); return { ok: true, more: true, log, done: Object.keys(st.done).length }; }
@@ -1558,6 +1558,7 @@ async function shopPage(url, env) {
 
 
 // ===== בגדים מעוצבים בהדפסה מלאה (שמלות, חצאיות, קימונו, צעיפים, עניבות) וחלוקי כלה =====
+const FASHION_T = ["dance", "dress", "tdress", "skirt", "kimono", "pencil"];
 const AOPT = {
   dress: { bp: 1262, label: "Skater Dress", img: "sq", for: "pattern" },
   dance: { bp: 1263, label: "Long Sleeve Dress", img: "sq", for: "pattern" },

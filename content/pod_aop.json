@@ -1,16 +1,410 @@
 [
- {"s":"pomegranate-garden","t":"Pomegranate Garden","d":"Deep red pomegranates and green leaves on warm cream. A festive, elegant print for holidays, weddings and family events.","tags":["pomegranate","jewish holiday","floral","event"],"k":"pattern"},
- {"s":"jerusalem-arches","t":"Jerusalem Arches","d":"Soft stone-coloured arches with tiny gold accents, inspired by Jerusalem stone. Calm, classic and easy to wear.","tags":["jerusalem","arches","neutral","elegant"],"k":"pattern"},
- {"s":"navy-deco-fans","t":"Navy Art Deco Fans","d":"Gold art-deco fans on deep navy. A glamorous print for evening events and weddings.","tags":["art deco","navy","gold","evening"],"k":"pattern"},
- {"s":"blush-roses","t":"Blush Roses","d":"Soft pink roses with sage leaves on a light blush background. Perfect for bridal showers and spring events.","tags":["roses","blush","bridal shower","floral"],"k":"pattern"},
- {"s":"emerald-lattice","t":"Emerald Gold Lattice","d":"A gold diamond lattice on rich emerald green. Bold and elegant for weddings and holidays.","tags":["emerald","gold","geometric","wedding guest"],"k":"pattern"},
- {"s":"olive-branches","t":"Olive Branches","d":"Delicate olive branches on ivory. A fresh Mediterranean print for summer events.","tags":["olive","mediterranean","ivory","summer"],"k":"pattern"},
- {"s":"terrazzo","t":"Confetti Terrazzo","d":"Colourful terrazzo chips on off-white. A fun, celebratory print for parties and birthdays.","tags":["terrazzo","confetti","party","colorful"],"k":"pattern"},
- {"s":"midnight-stars","t":"Midnight Gold Stars","d":"Golden stars scattered on midnight blue. A dreamy print for evening events and holidays.","tags":["stars","midnight blue","gold","evening"],"k":"pattern"},
- {"s":"robe-bride","t":"Bride – Satin Robe","d":"An elegant gold script 'Bride' on a satin robe, for the getting-ready morning and the photos.","tags":["bride","bridal robe","wedding morning","getting ready"],"k":"robe"},
- {"s":"robe-bridesmaid","t":"Bridesmaid – Satin Robe","d":"Gold script 'Bridesmaid' on a satin robe. Matching robes for the whole bridal party.","tags":["bridesmaid","bridal party","robe","wedding"],"k":"robe"},
- {"s":"robe-maid-of-honor","t":"Maid of Honor – Satin Robe","d":"Gold script 'Maid of Honor' on a satin robe for the bride's right hand.","tags":["maid of honor","bridal party","robe","wedding"],"k":"robe"},
- {"s":"robe-mother-of-the-bride","t":"Mother of the Bride – Satin Robe","d":"Gold script 'Mother of the Bride' on a satin robe, for a special morning.","tags":["mother of the bride","robe","wedding","mom"],"k":"robe"},
- {"s":"robe-mrs","t":"Mrs. – Satin Robe","d":"A simple gold script 'Mrs.' on a satin robe. A sweet gift for the newlywed.","tags":["mrs","newlywed","bride","robe"],"k":"robe"},
- {"s":"robe-kallah-he","t":"Kallah – Satin Robe (Hebrew)","d":"The Hebrew word 'כלה' in gold on a satin robe, for the bride's big morning.","tags":["kallah","hebrew","jewish wedding","bride"],"k":"robe"}
+{
+"s": "pomegranate-garden",
+"t": "Pomegranate Garden",
+"d": "Deep red pomegranates and green leaves on warm cream. A festive, elegant print for holidays, weddings and family events.",
+"tags": [
+"pomegranate",
+"jewish holiday",
+"floral",
+"event"
+],
+"k": "pattern"
+},
+{
+"s": "jerusalem-arches",
+"t": "Jerusalem Arches",
+"d": "Soft stone-coloured arches with tiny gold accents, inspired by Jerusalem stone. Calm, classic and easy to wear.",
+"tags": [
+"jerusalem",
+"arches",
+"neutral",
+"elegant"
+],
+"k": "pattern"
+},
+{
+"s": "navy-deco-fans",
+"t": "Navy Art Deco Fans",
+"d": "Gold art-deco fans on deep navy. A glamorous print for evening events and weddings.",
+"tags": [
+"art deco",
+"navy",
+"gold",
+"evening"
+],
+"k": "pattern"
+},
+{
+"s": "blush-roses",
+"t": "Blush Roses",
+"d": "Soft pink roses with sage leaves on a light blush background. Perfect for bridal showers and spring events.",
+"tags": [
+"roses",
+"blush",
+"bridal shower",
+"floral"
+],
+"k": "pattern"
+},
+{
+"s": "emerald-lattice",
+"t": "Emerald Gold Lattice",
+"d": "A gold diamond lattice on rich emerald green. Bold and elegant for weddings and holidays.",
+"tags": [
+"emerald",
+"gold",
+"geometric",
+"wedding guest"
+],
+"k": "pattern"
+},
+{
+"s": "olive-branches",
+"t": "Olive Branches",
+"d": "Delicate olive branches on ivory. A fresh Mediterranean print for summer events.",
+"tags": [
+"olive",
+"mediterranean",
+"ivory",
+"summer"
+],
+"k": "pattern"
+},
+{
+"s": "terrazzo",
+"t": "Confetti Terrazzo",
+"d": "Colourful terrazzo chips on off-white. A fun, celebratory print for parties and birthdays.",
+"tags": [
+"terrazzo",
+"confetti",
+"party",
+"colorful"
+],
+"k": "pattern"
+},
+{
+"s": "midnight-stars",
+"t": "Midnight Gold Stars",
+"d": "Golden stars scattered on midnight blue. A dreamy print for evening events and holidays.",
+"tags": [
+"stars",
+"midnight blue",
+"gold",
+"evening"
+],
+"k": "pattern"
+},
+{
+"s": "robe-bride",
+"t": "Bride – Satin Robe",
+"d": "An elegant gold script 'Bride' on a satin robe, for the getting-ready morning and the photos.",
+"tags": [
+"bride",
+"bridal robe",
+"wedding morning",
+"getting ready"
+],
+"k": "robe"
+},
+{
+"s": "robe-bridesmaid",
+"t": "Bridesmaid – Satin Robe",
+"d": "Gold script 'Bridesmaid' on a satin robe. Matching robes for the whole bridal party.",
+"tags": [
+"bridesmaid",
+"bridal party",
+"robe",
+"wedding"
+],
+"k": "robe"
+},
+{
+"s": "robe-maid-of-honor",
+"t": "Maid of Honor – Satin Robe",
+"d": "Gold script 'Maid of Honor' on a satin robe for the bride's right hand.",
+"tags": [
+"maid of honor",
+"bridal party",
+"robe",
+"wedding"
+],
+"k": "robe"
+},
+{
+"s": "robe-mother-of-the-bride",
+"t": "Mother of the Bride – Satin Robe",
+"d": "Gold script 'Mother of the Bride' on a satin robe, for a special morning.",
+"tags": [
+"mother of the bride",
+"robe",
+"wedding",
+"mom"
+],
+"k": "robe"
+},
+{
+"s": "robe-mrs",
+"t": "Mrs. – Satin Robe",
+"d": "A simple gold script 'Mrs.' on a satin robe. A sweet gift for the newlywed.",
+"tags": [
+"mrs",
+"newlywed",
+"bride",
+"robe"
+],
+"k": "robe"
+},
+{
+"s": "robe-kallah-he",
+"t": "Kallah – Satin Robe (Hebrew)",
+"d": "The Hebrew word 'כלה' in gold on a satin robe, for the bride's big morning.",
+"tags": [
+"kallah",
+"hebrew",
+"jewish wedding",
+"bride"
+],
+"k": "robe"
+},
+{
+"s": "peony-bloom-burgundy-gold",
+"t": "Peony Bloom – Burgundy Gold",
+"d": "An original peony bloom print in burgundy gold tones. Designed by Findly for evenings, weddings and special events.",
+"tags": [
+"peony bloom",
+"burgundy gold",
+"evening dress",
+"event"
+],
+"k": "fashion"
+},
+{
+"s": "damask-burgundy-gold",
+"t": "Damask – Burgundy Gold",
+"d": "An original damask print in burgundy gold tones. Designed by Findly for evenings, weddings and special events.",
+"tags": [
+"damask",
+"burgundy gold",
+"evening dress",
+"event"
+],
+"k": "fashion"
+},
+{
+"s": "paisley-burgundy-gold",
+"t": "Paisley – Burgundy Gold",
+"d": "An original paisley print in burgundy gold tones. Designed by Findly for evenings, weddings and special events.",
+"tags": [
+"paisley",
+"burgundy gold",
+"evening dress",
+"event"
+],
+"k": "fashion"
+},
+{
+"s": "blossom-burgundy-gold",
+"t": "Blossom – Burgundy Gold",
+"d": "An original blossom print in burgundy gold tones. Designed by Findly for evenings, weddings and special events.",
+"tags": [
+"blossom",
+"burgundy gold",
+"evening dress",
+"event"
+],
+"k": "fashion"
+},
+{
+"s": "ombre-stripe-burgundy-gold",
+"t": "Ombre Stripe – Burgundy Gold",
+"d": "An original ombre stripe print in burgundy gold tones. Designed by Findly for evenings, weddings and special events.",
+"tags": [
+"ombre stripe",
+"burgundy gold",
+"evening dress",
+"event"
+],
+"k": "fashion"
+},
+{
+"s": "tropical-leaf-burgundy-gold",
+"t": "Tropical Leaf – Burgundy Gold",
+"d": "An original tropical leaf print in burgundy gold tones. Designed by Findly for evenings, weddings and special events.",
+"tags": [
+"tropical leaf",
+"burgundy gold",
+"evening dress",
+"event"
+],
+"k": "fashion"
+},
+{
+"s": "art-nouveau-lily-burgundy-gold",
+"t": "Art Nouveau Lily – Burgundy Gold",
+"d": "An original art nouveau lily print in burgundy gold tones. Designed by Findly for evenings, weddings and special events.",
+"tags": [
+"art nouveau lily",
+"burgundy gold",
+"evening dress",
+"event"
+],
+"k": "fashion"
+},
+{
+"s": "mosaic-star-burgundy-gold",
+"t": "Mosaic Star – Burgundy Gold",
+"d": "An original mosaic star print in burgundy gold tones. Designed by Findly for evenings, weddings and special events.",
+"tags": [
+"mosaic star",
+"burgundy gold",
+"evening dress",
+"event"
+],
+"k": "fashion"
+},
+{
+"s": "jewel-gems-burgundy-gold",
+"t": "Jewel Gems – Burgundy Gold",
+"d": "An original jewel gems print in burgundy gold tones. Designed by Findly for evenings, weddings and special events.",
+"tags": [
+"jewel gems",
+"burgundy gold",
+"evening dress",
+"event"
+],
+"k": "fashion"
+},
+{
+"s": "brushstroke-burgundy-gold",
+"t": "Brushstroke – Burgundy Gold",
+"d": "An original brushstroke print in burgundy gold tones. Designed by Findly for evenings, weddings and special events.",
+"tags": [
+"brushstroke",
+"burgundy gold",
+"evening dress",
+"event"
+],
+"k": "fashion"
+},
+{
+"s": "peony-bloom-sage-blush",
+"t": "Peony Bloom – Sage Blush",
+"d": "An original peony bloom print in sage blush tones. Designed by Findly for evenings, weddings and special events.",
+"tags": [
+"peony bloom",
+"sage blush",
+"evening dress",
+"event"
+],
+"k": "fashion"
+},
+{
+"s": "damask-sage-blush",
+"t": "Damask – Sage Blush",
+"d": "An original damask print in sage blush tones. Designed by Findly for evenings, weddings and special events.",
+"tags": [
+"damask",
+"sage blush",
+"evening dress",
+"event"
+],
+"k": "fashion"
+},
+{
+"s": "paisley-sage-blush",
+"t": "Paisley – Sage Blush",
+"d": "An original paisley print in sage blush tones. Designed by Findly for evenings, weddings and special events.",
+"tags": [
+"paisley",
+"sage blush",
+"evening dress",
+"event"
+],
+"k": "fashion"
+},
+{
+"s": "blossom-sage-blush",
+"t": "Blossom – Sage Blush",
+"d": "An original blossom print in sage blush tones. Designed by Findly for evenings, weddings and special events.",
+"tags": [
+"blossom",
+"sage blush",
+"evening dress",
+"event"
+],
+"k": "fashion"
+},
+{
+"s": "ombre-stripe-sage-blush",
+"t": "Ombre Stripe – Sage Blush",
+"d": "An original ombre stripe print in sage blush tones. Designed by Findly for evenings, weddings and special events.",
+"tags": [
+"ombre stripe",
+"sage blush",
+"evening dress",
+"event"
+],
+"k": "fashion"
+},
+{
+"s": "tropical-leaf-sage-blush",
+"t": "Tropical Leaf – Sage Blush",
+"d": "An original tropical leaf print in sage blush tones. Designed by Findly for evenings, weddings and special events.",
+"tags": [
+"tropical leaf",
+"sage blush",
+"evening dress",
+"event"
+],
+"k": "fashion"
+},
+{
+"s": "art-nouveau-lily-sage-blush",
+"t": "Art Nouveau Lily – Sage Blush",
+"d": "An original art nouveau lily print in sage blush tones. Designed by Findly for evenings, weddings and special events.",
+"tags": [
+"art nouveau lily",
+"sage blush",
+"evening dress",
+"event"
+],
+"k": "fashion"
+},
+{
+"s": "mosaic-star-sage-blush",
+"t": "Mosaic Star – Sage Blush",
+"d": "An original mosaic star print in sage blush tones. Designed by Findly for evenings, weddings and special events.",
+"tags": [
+"mosaic star",
+"sage blush",
+"evening dress",
+"event"
+],
+"k": "fashion"
+},
+{
+"s": "jewel-gems-sage-blush",
+"t": "Jewel Gems – Sage Blush",
+"d": "An original jewel gems print in sage blush tones. Designed by Findly for evenings, weddings and special events.",
+"tags": [
+"jewel gems",
+"sage blush",
+"evening dress",
+"event"
+],
+"k": "fashion"
+},
+{
+"s": "brushstroke-sage-blush",
+"t": "Brushstroke – Sage Blush",
+"d": "An original brushstroke print in sage blush tones. Designed by Findly for evenings, weddings and special events.",
+"tags": [
+"brushstroke",
+"sage blush",
+"evening dress",
+"event"
+],
+"k": "fashion"
+}
 ]
