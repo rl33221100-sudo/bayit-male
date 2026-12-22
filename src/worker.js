@@ -775,6 +775,7 @@ async function admin(req, env, act) {
     let queue = []; try { const q = await doJSON(env, "tget", { keys: ["social:queue"] }); queue = JSON.parse(q["social:queue"] || "[]"); } catch {}
     return json({ log, fb, connected: !!tok, queue });
   }
+  if (act === "act" && b.act === "podredo") { const st = await podState(env); let n = 0; for (const [k, id] of Object.entries(st.done || {})) { if (!k.endsWith(":" + b.type)) continue; if (id && id !== "skip") { try { await pf(env, `/shops/${st.shop}/products/${id}.json`, "DELETE"); n++; } catch {} } delete st.done[k]; if (st.ext) delete st.ext[k]; } await podSave(env, st); return json({ ok: true, deleted: n }); }
   if (act === "act" && b.act === "podreset") { const st = await podState(env); let n = 0; for (const [k, id] of Object.entries(st.done || {})) { if (id && id !== "skip") { try { await pf(env, `/shops/${st.shop}/products/${id}.json`, "DELETE"); n++; } catch {} } } await podSave(env, { shop: st.shop, shopName: st.shopName, bps: st.bps }); return json({ ok: true, deleted: n }); }
   if (act === "act" && b.act === "podsync") return json(await podSync(env, Math.min(6, parseInt(b.max) || 3)));
   if (act === "list" && b.what === "pod") { const st = await podState(env);
@@ -1413,8 +1414,8 @@ async function pf(env, path, method = "GET", body) {
 }
 // סוגי מוצרים: חיפוש לפי שם בקטלוג, צבעים בהירים בלבד (הדיו כהה)
 const POD_TYPES = {
-  tee: { find: [/unisex heavy cotton tee/i, /unisex jersey short sleeve tee/i], price: 2499, big: 300, fw: 0.8, fh: 0.72, y: 0.42, for: "adult", label: "T-Shirt" },
-  hoodie: { find: [/^unisex heavy blend™? hooded sweatshirt$/i, /^unisex heavy blend(?!.*zip).*hooded sweatshirt/i], price: 4499, big: 300, fw: 0.66, fh: 0.5, y: 0.38, for: "adult", label: "Hoodie" },
+  tee: { find: [/unisex heavy cotton tee/i, /unisex jersey short sleeve tee/i], price: 2499, big: 300, fw: 0.88, fh: 0.8, y: 0.42, for: "adult", label: "T-Shirt" },
+  hoodie: { find: [/^unisex heavy blend™? hooded sweatshirt$/i, /^unisex heavy blend(?!.*zip).*hooded sweatshirt/i], price: 4499, big: 300, fw: 0.9, fh: 0.85, y: 0.4, for: "adult", label: "Hoodie" },
   mug: { find: [/^ceramic mug.*11oz/i, /^ceramic mug/i, /accent coffee mug/i], price: 1699, big: 0, fw: 0.42, fh: 0.88, y: 0.5, for: "adult", label: "Mug" },
   bodysuit: { find: [/infant fine jersey bodysuit/i, /baby short sleeve bodysuit/i, /bodysuit/i], price: 2199, big: 0, fw: 0.72, fh: 0.62, y: 0.44, for: "baby", label: "Baby Bodysuit" },
   kidtee: { find: [/kids heavy cotton.*tee/i, /youth.*short sleeve tee/i], price: 2199, big: 0, fw: 0.8, fh: 0.72, y: 0.42, for: "baby", label: "Kids T-Shirt" }
