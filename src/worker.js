@@ -1467,8 +1467,13 @@ async function podSync(env, max = 3) {
       delete st.cat.hoodie; log.push("hoodie: הוחלף לקפוצ׳ון רגיל");
     }
     let n = 0;
-    for (const ty of ["dance", "dress", "robe", "hawaii", "tie", "skirt", "kimono", "mbomber", "sundress", "pjset", "tdress", "pencil", "scarf", "bomber", "tote"]) {
-      for (const d of AOP.filter(x => x.k === AOPT[ty].for || (x.k === "fashion" && FASHION_T.includes(ty)))) {
+    const COUT = AOP.filter(x => (x.tags || []).includes("couture print"));
+    const jobs = [];
+    for (const ty of ["dance", "dress", "skirt", "kimono", "pencil", "tdress"]) for (const d of COUT) jobs.push([ty, d]);
+    for (const ty of ["dance", "dress", "robe", "hawaii", "tie", "skirt", "kimono", "mbomber", "sundress", "pjset", "tdress", "pencil", "scarf", "bomber", "tote"])
+      for (const d of AOP.filter(x => x.k === AOPT[ty].for || (x.k === "fashion" && FASHION_T.includes(ty)))) jobs.push([ty, d]);
+    for (const [ty, d] of jobs) {
+      {
         const key = "aop:" + d.s + ":" + ty;
         if (st.done[key]) continue;
         if (n >= max) { try { await podInfo(env, st, 8); } catch {} await podSave(env, st); return { ok: true, more: true, log, done: Object.keys(st.done).length }; }
