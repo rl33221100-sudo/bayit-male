@@ -1462,7 +1462,7 @@ async function podSync(env, max = 3) {
       for (const ty of types) {
         const key = d.s + ":" + ty;
         if (st.done[key]) continue;
-        if (n >= max) { try { await podInfo(env, st, 4); } catch {} await podSave(env, st); return { ok: true, more: true, log, done: Object.keys(st.done).length }; }
+        if (n >= max) { try { await podInfo(env, st, 8); } catch {} await podSave(env, st); return { ok: true, more: true, log, done: Object.keys(st.done).length }; }
         n++;
         try {
           const c = await podCatalog(env, st, ty);
@@ -1485,7 +1485,7 @@ async function podSync(env, max = 3) {
       }
     }
   } catch (e) { log.push("✗ " + String(e.message || e).slice(0, 200)); }
-  try { await podInfo(env, st, 6); } catch {}
+  try { await podInfo(env, st, 10); } catch {}
   await podSave(env, st);
   return { ok: true, more: false, log, done: Object.keys(st.done).length };
 }
@@ -1510,7 +1510,7 @@ async function podReprice(env, st, id) {
 async function podInfo(env, st, max = 4) {
   st.ext = st.ext || {}; st.err = st.err || []; let n = 0;
   for (const [k, id] of Object.entries(st.done || {})) {
-    if (id === "skip" || (st.ext[k] && st.ext[k].u)) continue;
+    if (id === "skip" || (st.ext[k] && (st.ext[k].u || st.ext[k].stuck))) continue;
     if (n++ >= max) break;
     try {
       const pr = await pf(env, `/shops/${st.shop}/products/${id}.json`);
