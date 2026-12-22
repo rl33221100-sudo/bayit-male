@@ -56,7 +56,7 @@ let KEY='';try{KEY=localStorage.getItem('fl-admin')||'';}catch(_){}
 const api=async(path,b)=>{const r=await fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({key:KEY},b))});const j=await r.json().catch(()=>({error:'bad'}));if(r.status===403){logout();throw 'denied';}return j;};
 const L=b=>api('/api/admin/list',b), A=b=>api('/api/admin/act',b);
 const dt=t=>t?new Date(t).toLocaleString('he-IL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
-const TABS=[['home','סקירה'],['mail','מיילים נכנסים'],['send','שליחת מייל'],['camp','עדכון ללקוחות'],['users','נרשמים'],['msgs','הודעות מהאתר'],['cats','קטלוגים של חנויות'],['post','פוסט מבצעים'],['pod','חנות עיצובים'],['social','פרסומים ונתונים'],['clicks','שותפים וחנויות'],['links','חשבונות וקישורים'],['cfg','הגדרות']];
+const TABS=[['home','סקירה'],['mail','מיילים נכנסים'],['send','שליחת מייל'],['camp','עדכון ללקוחות'],['users','נרשמים'],['msgs','הודעות מהאתר'],['cats','קטלוגים של חנויות'],['post','פוסט מבצעים'],['pod','Findly Fashion'],['social','פרסומים ונתונים'],['clicks','שותפים וחנויות'],['links','חשבונות וקישורים'],['cfg','הגדרות']];
 let CFG={},TAB=location.hash.slice(1)||'home';
 
 function logout(){KEY='';try{localStorage.removeItem('fl-admin');}catch(_){}loginView();}
@@ -122,7 +122,7 @@ const V={
   m.innerHTML='<h1>פוסט מבצעים להיום</h1><p class="note">טקסט מוכן מהמבצעים האמיתיים של עכשיו. אפשר לערוך לפני ההעתקה. בקבוצות פייסבוק מפרסמים רק איפה שמותר, ולא יותר מפעם ביום.</p>'+box('pf','פייסבוק / טלגרם',j.fb)+'<h2>פינטרסט (פין לכל מוצר)</h2>'+j.pins.map((p,i)=>'<div style="display:flex;gap:12px;align-items:flex-start;background:var(--card);border-radius:12px;padding:10px;margin-bottom:8px">'+(p.img?'<img src="'+e(p.img)+'" width="70" style="border-radius:8px;background:#fff">':'')+'<div style="flex:1"><b>'+e(p.title)+'</b><div class="note">'+e(p.desc)+'</div><div class="row"><button class="btn2" data-cv="'+e(p.title)+'">כותרת</button><button class="btn2" data-cv="'+e(p.desc)+'">תיאור</button><button class="btn2" data-cv="'+e(p.link)+'">קישור</button>'+(p.img?'<a class="btn2" href="'+e(p.img)+'" target="_blank" rel="noopener">תמונה</a>':'')+'</div></div></div>').join('');
   m.onclick=async ev=>{const c=ev.target.closest('[data-cp],[data-cv]');if(!c)return;const v=c.dataset.cp?$('#'+c.dataset.cp).value:c.dataset.cv;try{await navigator.clipboard.writeText(v);const o=c.textContent;c.textContent='הועתק ✓';setTimeout(()=>c.textContent=o,1500);}catch(_){}};},
  async pod(m){const j=await L({what:'pod'});const D=j.done||{};
-  let h='<h1>חנות עיצובים (Printify + Shopify)</h1>';
+  let h='<h1>Findly Fashion (Printify + Shopify)</h1>';
   if(!j.token)h+='<div class="c" style="border:2px dashed #f68b1e"><b>עוד לא מחובר.</b><div class="note">ב-Printify: My account → Connections → Generate token. מדביקים ב-Cloudflare כסוד בשם PRINTIFY_TOKEN.</div></div>';
   else h+='<div class="c">מחובר לחנות: <b>'+e(j.shop||'(ייבדק בהפעלה הראשונה)')+'</b><div class="note">המערכת יוצרת 3 מוצרים בכל שעה אוטומטית. אפשר גם ללחוץ כדי להמשיך עכשיו.</div><button class="btn" id="pgo" style="background:#1e7d3a;color:#fff">▶️ ליצור עוד 6 מוצרים עכשיו</button> <span id="pst" class="note"></span></div>';
   const cat=Object.entries(j.cat||{});if(cat.length)h+='<h2>סוגי מוצרים</h2><table>'+cat.map(([k,v])=>'<tr><td>'+k+'</td><td dir="ltr">'+e(v)+'</td></tr>').join('')+'</table>';
