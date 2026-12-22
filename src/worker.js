@@ -35,7 +35,7 @@ export default {
     const t = new Date(event.scheduledTime);
     ctx.waitUntil((async () => {
       try { await runDeals(env); } catch {}
-      if (env.PRINTIFY_TOKEN) { try { await podSync(env, 5); } catch {} }
+      if (env.PRINTIFY_TOKEN) { try { await podSync(env, 8); } catch {} }
       if (t.getUTCHours() % 6 === 0) { try { await runAlerts(env); } catch {} }
       if (t.getUTCHours() === 6) { if (t.getUTCDay() === 0) { try { await runNewsletter(env); } catch {} try { await pingIndexNow(env); } catch {} } else { try { await pingIndexNow(env, ["/deals", "/deals/50-plus", ...Object.keys(BCATS).map(c => "/deals/" + c), "/trending", "/price", "/shop"]); } catch {} } }
     })());
@@ -1461,7 +1461,7 @@ async function podSync(env, max = 3) {
       delete st.cat.hoodie; log.push("hoodie: הוחלף לקפוצ׳ון רגיל");
     }
     let n = 0;
-    for (const ty of ["dress", "dance", "robe", "skirt", "kimono", "sundress", "pjset", "tdress", "pencil", "hawaii", "tie", "scarf", "bomber", "tote"]) {
+    for (const ty of ["dance", "dress", "robe", "hawaii", "tie", "skirt", "kimono", "mbomber", "sundress", "pjset", "tdress", "pencil", "scarf", "bomber", "tote"]) {
       for (const d of AOP.filter(x => x.k === AOPT[ty].for || (x.k === "fashion" && FASHION_T.includes(ty)))) {
         const key = "aop:" + d.s + ":" + ty;
         if (st.done[key]) continue;
@@ -1558,7 +1558,7 @@ async function shopPage(url, env) {
 
 
 // ===== בגדים מעוצבים בהדפסה מלאה (שמלות, חצאיות, קימונו, צעיפים, עניבות) וחלוקי כלה =====
-const FASHION_T = ["dance", "dress", "tdress", "skirt", "kimono", "pencil"];
+const FASHION_T = ["dance", "dress", "tdress", "skirt", "kimono", "pencil", "hawaii", "mbomber", "tie"];
 const AOPT = {
   dress: { bp: 1262, label: "Skater Dress", img: "sq", for: "pattern" },
   dance: { bp: 1263, label: "Long Sleeve Dress", img: "sq", for: "pattern" },
@@ -1573,7 +1573,8 @@ const AOPT = {
   hawaii: { bp: 924, label: "Men's Button Shirt", img: "sq", for: "pattern" },
   pjset: { bp: 828, label: "Pajama Set", img: "sq", for: "pattern" },
   bomber: { bp: 799, label: "Bomber Jacket", img: "sq", for: "pattern" },
-  tote: { bp: 836, label: "Tote Bag", img: "sq", for: "pattern" }
+  tote: { bp: 836, label: "Tote Bag", img: "sq", for: "pattern" },
+  mbomber: { bp: 433, label: "Men's Bomber Jacket", img: "sq", for: "none" }
 };
 async function aopCatalog(env, st, ty) {
   st.acat = st.acat || {};
@@ -1629,6 +1630,7 @@ const SOCIAL_SEED = [
   { id: "s6", kind: "group", where: "קבוצה: Promociona tus negocios GRATIS (28K, ספרדית)", url: "https://www.facebook.com/groups/360279750678119/", text: "🔎 Findly: compara precios entre países antes de comprar…", at: Date.parse("2026-12-21T14:28:00Z"), status: "פורסם", likes: 0, comments: 0 },
   { id: "s7", kind: "group", where: "קבוצה: Kostenlose Werbung für alle (61K, גרמנית)", url: "https://www.facebook.com/groups/573145359536013/", text: "🔎 Findly: Preise zwischen Ländern vergleichen, bevor du kaufst…", at: Date.parse("2026-12-21T14:42:00Z"), status: "פורסם", likes: 0, comments: 0 },
   { id: "s8", kind: "group", where: "קבוצה: PUBLICITE GRATUITE SUR FACEBOOK (91K, צרפתית)", url: "https://www.facebook.com/groups/421006814734634/", text: "🔎 Findly : comparez les prix entre pays avant d'acheter…", at: Date.parse("2026-12-21T14:49:00Z"), status: "פורסם", likes: 0, comments: 0 },
+  { id: "s9", kind: "group", where: "קבוצה: Online business advertising group (115K, אנגלית)", url: "https://www.facebook.com/groups/162734145243519/", text: "👗 New: Findly Fashion, original prints for evenings and events…", at: Date.parse("2026-12-22T10:40:00Z"), status: "פורסם", likes: 0, comments: 0 },
   { id: "s4", kind: "group", where: "קבוצה: מבצעי Findly (שלנו)", url: "https://www.facebook.com/groups/2585853135255325", text: "הקבוצה נפתחה, עם תיאור ותמונת נושא", at: Date.parse("2026-12-21T11:53:00Z"), status: "נוצרה", likes: 0, comments: 0 }
 ];
 // ===== מבצעים לפי חנות: רק מנתונים אמיתיים שנאספו (היום רק eBay) =====

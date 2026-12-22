@@ -125,7 +125,33 @@ def brush(p):
     parts=[(R.randrange(T),R.randrange(T),(lambda a,c,w:lambda X,Y: stroke(X,Y,a,c,w))(R.randrange(180),R.choice([m,m2,lf]),R.randrange(50,95))) for _ in range(22)]
     parts+=[(R.randrange(T),R.randrange(T),(lambda a:lambda X,Y: f'<path transform="translate({X},{Y}) rotate({a})" d="M-60 0 L60 0" stroke="{ac}" stroke-width="6" stroke-linecap="round"/>')(R.randrange(180))) for _ in range(14)]
     return d,bg,wrap(parts)
-FAM=[('Peony Bloom',peony),('Damask',damask),('Paisley',paisley),('Blossom',blossoms),('Ombre Stripe',stripes),('Tropical Leaf',tropical),('Art Nouveau Lily',lilies),('Mosaic Star',mosaic),('Jewel Gems',gems),('Brushstroke',brush)]
+def baroque(p):
+    n,bg,bg2,m,m2,ac,lf=p; d=''
+    def scroll(x,y,sc,flip):
+        c=f'<path d="M0 0 C40 -60,120 -60,130 0 C138 50,80 70,60 30 C45 0,80 -15,95 5" fill="none" stroke="{ac}" stroke-width="12" stroke-linecap="round"/><path d="M0 0 C-30 50,-100 60,-120 10" fill="none" stroke="{ac}" stroke-width="10" stroke-linecap="round"/>'
+        c+=leaf(10,-10,-60,0.55,m)+leaf(-60,40,150,0.5,m2)+f'<circle cx="130" cy="0" r="10" fill="{m2}"/>'
+        return f'<g transform="translate({x},{y}) scale({-sc if flip else sc},{sc})">{c}</g>'
+    def medal(x,y):
+        petals=''.join(f'<ellipse cx="{x+math.cos(math.radians(t))*46:.0f}" cy="{y+math.sin(math.radians(t))*46:.0f}" rx="30" ry="14" transform="rotate({t} {x+math.cos(math.radians(t))*46:.0f} {y+math.sin(math.radians(t))*46:.0f})" fill="{m}" stroke="{ac}" stroke-width="4"/>' for t in range(0,360,30))
+        return petals+f'<circle cx="{x}" cy="{y}" r="26" fill="{ac}"/><circle cx="{x}" cy="{y}" r="12" fill="{m2}"/>'
+    parts=[(250,250,lambda X,Y: medal(X,Y)),(750,750,lambda X,Y: medal(X,Y)),(750,250,lambda X,Y: f'<g transform="translate({X},{Y}) scale(0.6) translate({-X},{-Y})">'+medal(X,Y)+'</g>'),(250,750,lambda X,Y: f'<g transform="translate({X},{Y}) scale(0.6) translate({-X},{-Y})">'+medal(X,Y)+'</g>')]
+    for cx,cy in [(250,250),(750,750)]:
+        for a,fl in [(0,False),(180,True)]:
+            parts.append((cx+(110 if not fl else -110),cy+40,(lambda fl:lambda X,Y: scroll(X,Y,1.0,fl))(fl)))
+        parts.append((cx+250,cy-250,lambda X,Y: f'<circle cx="{X}" cy="{Y}" r="16" fill="{ac}"/>'))
+    return d,bg,wrap(parts)
+def lace(p):
+    n,bg,bg2,m,m2,ac,lf=p; d=''
+    lc=m2 if m2.lower() not in (bg.lower(),) else '#ffffff'
+    s=''
+    for gx in range(0,T,250):
+        for gy in range(0,T,250):
+            x,y=gx+125,gy+125
+            s+=''.join(f'<circle cx="{x+math.cos(math.radians(t))*70:.0f}" cy="{y+math.sin(math.radians(t))*70:.0f}" r="26" fill="none" stroke="{lc}" stroke-width="5"/>' for t in range(0,360,45))
+            s+=f'<circle cx="{x}" cy="{y}" r="40" fill="none" stroke="{lc}" stroke-width="7"/><circle cx="{x}" cy="{y}" r="12" fill="{ac}"/>'
+            s+=''.join(f'<circle cx="{gx+i*25}" cy="{gy}" r="5" fill="{lc}"/>' for i in range(10))+''.join(f'<circle cx="{gx}" cy="{gy+i*25}" r="5" fill="{lc}"/>' for i in range(10))
+    return d,bg,s
+FAM=[('Peony Bloom',peony),('Damask',damask),('Paisley',paisley),('Blossom',blossoms),('Ombre Stripe',stripes),('Tropical Leaf',tropical),('Art Nouveau Lily',lilies),('Mosaic Star',mosaic),('Jewel Gems',gems),('Brushstroke',brush),('Baroque Scroll',baroque),('Lace Medallion',lace)]
 def slug(s): return ''.join(c.lower() if c.isalnum() else '-' for c in s).strip('-').replace('--','-')
 def make(i):
     fi,pi=i%len(FAM),(i//len(FAM))%len(PAL)
