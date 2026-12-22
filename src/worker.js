@@ -123,7 +123,7 @@ export default {
     if (p === "/sub/ok") return subPage(url, env, "ok");
     if (p === "/sub/off") return subPage(url, env, "off");
     if (p === "/sub/me") return subPage(url, env, "me");
-    if (p === "/api/deals") return new Response(JSON.stringify(await doJSON(env, "dget", {})), { headers: { "content-type": "application/json", "cache-control": "public, max-age=600" } });
+    if (p === "/api/deals") return new Response(JSON.stringify(await ebayDeals(env)), { headers: { "content-type": "application/json", "cache-control": "public, max-age=600" } });
     if (p === "/api/trending") { const top = await doJSON(env, "ctop", { m: new Date().toISOString().slice(0, 7) }); return new Response(JSON.stringify(top.filter(([, n]) => n >= 3).slice(0, 8).map(([d]) => d)), { headers: { "content-type": "application/json", "cache-control": "public, max-age=3600" } }); }
     if (p === "/api/click" && req.method === "POST") return click(req, env);
     if (p === "/api/clicks" && req.method === "GET") return clicks(url, env);
@@ -807,7 +807,7 @@ async function admin(req, env, act) {
     return json({ ok: true });
   }
   if (act === "list" && b.what === "post") {
-    let H = []; try { H = await doJSON(env, "dget", {}); } catch {}
+    let H = []; try { H = await ebayDeals(env); } catch {}
     let fx = null; try { fx = await fxRates(env); } catch {}
     H = H.slice().sort((x, y) => y.pct - x.pct).slice(0, 8);
     let M = {}; try { M = await translateStrings(env, "he", H.map(d => d.title)); } catch {}
@@ -1122,7 +1122,7 @@ async function ebayOffers(env, q, country) {
   return (j.itemSummaries || []).map(x => ({
     store: "eBay", title: cut(x.title, 160), price: parseFloat(x.price?.value) || null, cur: cut(x.price?.currency, 3),
     ship: x.shippingOptions?.[0]?.shippingCost ? parseFloat(x.shippingOptions[0].shippingCost.value) : null,
-    img: okUrl(x.image?.imageUrl || x.thumbnailImages?.[0]?.imageUrl), url: okUrl(x.itemAffiliateWebUrl || x.itemWebUrl), cond: cut(x.condition, 30)
+    img: okUrl(x.image?.imageUrl || x.thumbnailImages?.[0]?.imageUrl), url: ebayItem(env, x.itemAffiliateWebUrl || x.itemWebUrl), cond: cut(x.condition, 30)
   })).filter(o => o.url && o.price);
 }
 async function supplierOffers(env, q) {
@@ -1306,7 +1306,7 @@ async function runDeals(env) {
         const price = parseFloat(x.price?.value), was = parseFloat(mp?.originalPrice?.value);
         const fb = parseFloat(x.seller?.feedbackPercentage);
         if (!(pct >= 25 && pct <= 85 && price > 5 && was > price && (!fb || fb >= 97))) continue;
-        const url = okUrl(x.itemAffiliateWebUrl || x.itemWebUrl); if (!url) continue;
+        const url = ebayItem(env, x.itemAffiliateWebUrl || x.itemWebUrl); if (!url) continue;
         found.push({ id: "e" + cut(x.itemId, 60).replace(/[^\w|-]/g, ""), title: cut(x.title, 140), store: "eBay", url, img: okUrl(x.image?.imageUrl || x.thumbnailImages?.[0]?.imageUrl), price: x.price.currency === "USD" ? "$" + price.toFixed(2) : price.toFixed(2) + " " + cut(x.price.currency, 3), was: x.price.currency === "USD" ? "$" + was.toFixed(2) : was.toFixed(2), pct: Math.round(pct), p: price, cur: cut(x.price.currency, 3), q, at: Date.now() });
       }
     } catch {}
@@ -1357,7 +1357,7 @@ async function runNewsletter(env) {
   if (!subs.length) return;
   const D = liveDeals().slice(0, 6), B = BEST.filter(b => b.tr).slice(0, 6), A = ARTICLES.slice(-3).reverse();
   const S = SITE(env);
-  let H = []; try { H = (await doJSON(env, "dget", {})).slice(0, 8); } catch {}
+  let H = []; try { H = (await ebayDeals(env)).slice(0, 8); } catch {}
   try { const M = await translateStrings(env, "he", H.map(d => d.title)); H = H.map(d => ({ ...d, title: M[d.title] || d.title })); } catch {}
   const hot = H.length ? `<h2 style="font-size:19px;margin:22px 0 8px">🔥 הנחות חמות עכשיו</h2><table role="presentation" style="width:100%;border-collapse:collapse">${H.map(d => `<tr><td style="padding:6px 0;width:76px;vertical-align:top">${d.img ? `<img src="${esc(d.img)}" alt="" width="68" style="border-radius:8px;background:#fff">` : ""}</td><td style="padding:6px 8px;vertical-align:top"><a href="${esc(d.url)}" style="color:#c7511f;font-weight:700">${esc(d.title)}</a><br><b>${esc(d.price)}</b> <s style="color:#888">${esc(d.was)}</s> <span style="color:#fff;background:#c7511f;border-radius:99px;padding:1px 7px;font-size:12px">-${d.pct}%</span></td></tr>`).join("")}</table><p style="font-size:12px;color:#888">המחיר והמלאי נכונים לזמן השליחה ונקבעים בחנות.</p><p><a href="${S}/deals" style="color:#0a5cff">לכל מבצעי היום ←</a></p>` : "";
   const inner = `<h1 style="font-size:24px;margin:0 0 8px">מה חדש השבוע ב-Findly</h1>${hot}
@@ -1393,7 +1393,7 @@ function dealCard(d, fx, S) {
 const DEAL_CSS = `<style>.hgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}.dc{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}.dm{position:relative;display:grid;gap:6px;align-content:start;padding:12px;text-decoration:none;flex:1}.dm img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:10px}.dm b{font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.pp{font-weight:800;color:var(--acc)}.pp s{color:var(--mut);font-weight:400;font-size:13px}.pc{position:absolute;top:8px;inset-inline-start:8px;background:var(--acc);color:#fff;font-weight:800;font-size:13px;border-radius:99px;padding:2px 9px}.il{font-size:12.5px;color:var(--mut)}.hs{display:grid;gap:2px;font-size:12px;color:#0a7d33}.hs svg{color:#0a7d33}.da{display:flex;border-top:1px solid var(--line)}.da a{flex:1;text-align:center;padding:9px 4px;font-size:13px;font-weight:700;text-decoration:none}.da a+a{border-inline-start:1px solid var(--line)}.da a:hover{background:#fff4e5;color:var(--acc)}.dcat{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin:4px 0 16px}.dcat a{flex:none;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:7px 14px;text-decoration:none;font-size:14px;white-space:nowrap}.dcat a[aria-current]{background:var(--acc);color:#fff;border-color:var(--acc)}</style>`;
 async function dealsPage(url, env, sub = "") {
   const L = sub ? [] : liveDeals();
-  let H = []; try { H = await doJSON(env, "dget", {}); } catch {}
+  let H = []; try { H = await ebayDeals(env); } catch {}
   let fx = null; try { fx = await fxRates(env); } catch {}
   const S = url.origin, cnt = {}; H.forEach(d => { const c = QCAT(d.q); if (c) cnt[c] = (cnt[c] || 0) + 1; });
   const n50 = H.filter(d => d.pct >= 50).length;
@@ -1656,7 +1656,7 @@ const SOCIAL_SEED = [
 // ===== מבצעים לפי חנות: רק מנתונים אמיתיים שנאספו (היום רק eBay) =====
 const dslug = x => String(x || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 async function storeDeals(url, env, st) {
-  let H = []; try { H = await doJSON(env, "dget", {}); } catch {}
+  let H = []; try { H = await ebayDeals(env); } catch {}
   const L = H.filter(d => dslug(d.store) === st);
   const name = L[0]?.store || (st === "ebay" ? "eBay" : "");
   if (!name) return new Response("Not found", { status: 404 });
@@ -1682,7 +1682,7 @@ async function fxRates(env) {
 }
 async function priceData(env, b) {
   const key = "pc1:" + b.slug + ":" + new Date().toISOString().slice(0, 13).replace(/T(\d\d)/, (_, h) => "T" + String(h - h % 6).padStart(2, "0"));
-  try { const g = await doJSON(env, "tget", { keys: [key] }); if (g[key]) return JSON.parse(g[key]); } catch {}
+  try { const g = await doJSON(env, "tget", { keys: [key] }); if (g[key]) { const o = JSON.parse(g[key]); o.rows = (o.rows || []).map(r => ({ ...r, url: ebayItem(env, r.url) })); return o; } } catch {}
   if (!env.EBAY_CLIENT_ID) return null;
   const tok = await ebayToken(env), R = await fxRates(env);
   const camp = String(env.EBAY_CAMPID || "").replace(/[^0-9]/g, "");
@@ -1695,7 +1695,7 @@ async function priceData(env, b) {
       if (xs.length < 3) return null;
       const v = xs.map(x => parseFloat(x.price.value)).sort((a, c) => a - c), med = v[Math.floor(v.length / 2)];
       const best = xs.find(x => parseFloat(x.price.value) >= med * 0.5) || xs[0];
-      const pr = parseFloat(best.price.value), url = okUrl(best.itemAffiliateWebUrl || best.itemWebUrl);
+      const pr = parseFloat(best.price.value), url = ebayItem(env, best.itemAffiliateWebUrl || best.itemWebUrl);
       if (!url) return null;
       return { mk, he, cur, price: pr, usd: pr / R[cur], ils: pr / R[cur] * R.ILS, n: xs.length, title: cut(best.title, 120), url };
     } catch { return null; }
@@ -1766,6 +1766,16 @@ function ebayAff(env, dom) {
   const camp = String(env.EBAY_CAMPID || "").replace(/[^0-9]/g, "");
   return camp && EBAY_ROT[dom] ? "&mkcid=1&mkrid=" + EBAY_ROT[dom] + "-19255-0&campid=" + camp + "&toolid=10001&mkevt=1" : "";
 }
+// קישור מוצר קצר עם פרמטרי שותף. הקישורים מה-API ארוכים, ו-okUrl חותך אותם אחרי 500 תווים, כך שהמזהה עלול להיעלם
+function ebayItem(env, u) {
+  let x; try { x = new URL(String(u)); } catch { return ""; }
+  const m = x.hostname.match(/(?:^|\.)ebay\.([a-z.]+)$/), id = x.pathname.match(/^\/itm\/(?:[^/]+\/)?(\d+)/);
+  const aff = m ? ebayAff(env, m[1]) : "";
+  if (!aff || !id) return okUrl(u);
+  const v = (x.searchParams.get("var") || "").replace(/\D/g, "");
+  return x.origin + "/itm/" + id[1] + "?" + (v ? "var=" + v + "&" : "") + aff.slice(1);
+}
+const ebayDeals = async env => (await doJSON(env, "dget", {})).map(d => d.store === "eBay" ? { ...d, url: ebayItem(env, d.url) } : d);
 function bestLinks(env, q, cat) {
   const E = encodeURIComponent;
   const ak = String(env.ALI_SHORTKEY || "").replace(/[^A-Za-z0-9_-]/g, "");
