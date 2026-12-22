@@ -1478,7 +1478,7 @@ async function podSync(env, max = 3) {
             tags: [...d.tags, "findly"]
           };
           const pr = await pf(env, `/shops/${st.shop}/products.json`, "POST", body);
-          try { const vs = (pr.variants || []).filter(v => v.is_enabled && v.cost).map(v => ({ id: v.id, price: podPrice(v.cost), is_enabled: true })); if (vs.length) await pf(env, `/shops/${st.shop}/products/${pr.id}.json`, "PUT", { variants: vs }); } catch (e) { log.push(key + ": תמחור " + e.message); }
+          try { await podFx(env); const vs = (pr.variants || []).filter(v => v.is_enabled && v.cost).map(v => ({ id: v.id, price: podPrice(v.cost), is_enabled: true })); if (vs.length) await pf(env, `/shops/${st.shop}/products/${pr.id}.json`, "PUT", { variants: vs }); } catch (e) { log.push(key + ": תמחור " + e.message); }
           try { await pf(env, `/shops/${st.shop}/products/${pr.id}/publish.json`, "POST", { title: true, description: true, images: true, variants: true, tags: true, keyFeatures: true, shipping_template: true }); } catch (e) { log.push(key + ": נוצר, פרסום נכשל " + e.message); }
           st.done[key] = pr.id; log.push(key + ": ✓");
         } catch (e) { st.err.unshift({ key, at: Date.now(), e: String(e.message || e).slice(0, 300) }); st.err = st.err.slice(0, 30); log.push(key + ": ✗ " + String(e.message || e).slice(0, 160)); if (/→ 4(01|03)/.test(String(e.message))) break; }
@@ -1493,8 +1493,12 @@ async function podSync(env, max = 3) {
 
 
 // מחיר לפי העלות האמיתית ב-Printify (במטבע החנות): עלות × 1.9, מעוגל ל-X9.90
-const podPrice = cost => { const v = Math.ceil((cost * 1.9) / 1000) * 1000 - 10; return Math.max(v, cost + 1500); };
+// העלות מ-Printify בדולר (סנטים), החנות ב-Shopify בשקלים: עלות × שער × 1.9, מעוגל ל-X9.90 ₪
+let POD_FX = 0;
+async function podFx(env) { if (!POD_FX) { try { const f = await fxRates(env); POD_FX = f && f.ILS ? f.ILS : 3.7; } catch { POD_FX = 3.7; } } return POD_FX; }
+const podPrice = cost => { const ils = cost * (POD_FX || 3.7) * 1.9; return Math.ceil(ils / 1000) * 1000 - 10; };
 async function podReprice(env, st, id) {
+  await podFx(env);
   const pr = await pf(env, `/shops/${st.shop}/products/${id}.json`);
   const vs = (pr.variants || []).filter(v => v.is_enabled && v.cost).map(v => ({ id: v.id, price: podPrice(v.cost), is_enabled: true }));
   if (!vs.length) return 0;
