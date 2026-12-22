@@ -1,6 +1,7 @@
 // בית מלא – Cloudflare Worker
 // מגיש את האתר, מאמרי SEO, מפת אתר לגוגל ועוזר קנייה שמחובר ל-Claude.
 import POD from "../content/pod.json";
+import AOP from "../content/pod_aop.json";
 import ARTICLES from "../content/articles.json";
 import IMAGES from "../content/images.json";
 import STORES from "../content/stores.json";
@@ -1458,6 +1459,15 @@ async function podSync(env, max = 3) {
       delete st.cat.hoodie; log.push("hoodie: הוחלף לקפוצ׳ון רגיל");
     }
     let n = 0;
+    for (const ty of ["dress", "dance", "robe", "skirt", "kimono", "scarf", "tie"]) {
+      for (const d of AOP.filter(x => x.k === AOPT[ty].for)) {
+        const key = "aop:" + d.s + ":" + ty;
+        if (st.done[key]) continue;
+        if (n >= max) { try { await podInfo(env, st, 8); } catch {} await podSave(env, st); return { ok: true, more: true, log, done: Object.keys(st.done).length }; }
+        n++;
+        try { await aopOne(env, st, d, ty, log); } catch (e) { st.err.unshift({ key, at: Date.now(), e: String(e.message || e).slice(0, 300) }); st.err = st.err.slice(0, 30); log.push(key + ": ✗ " + String(e.message || e).slice(0, 160)); }
+      }
+    }
     for (const d of POD) {
       const types = d.k.includes("baby") ? ["bodysuit", "kidtee"] : ["tee", "hoodie", "mug"];
       for (const ty of types) {
@@ -1536,6 +1546,61 @@ async function shopPage(url, env) {
   const css = `<style>.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:16px 0}.pc{background:#fff;border:1px solid #e3e6e6;border-radius:12px;padding:10px;text-align:center}.pc img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#f3f3f3}.pc h3{margin:8px 0 4px;font-size:17px}.pc p{font-size:13px;color:#555;margin:0 0 8px}.pb{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.pb a{background:#febd69;color:#111;padding:6px 10px;border-radius:20px;font-size:13px;text-decoration:none;font-weight:700}</style>`;
   const body = `${css}<h1>🎨 חנות העיצובים של Findly</h1><p>חולצות, קפוצ׳ונים, ספלים ובגדי תינוקות בעיצובים מקוריים. כל פריט מודפס לפי הזמנה ונשלח אליכם ישירות.</p>${cards ? `<div class="pg">${cards}</div>` : "<p>המוצרים עולים ממש עכשיו. חזרו בעוד כמה שעות.</p>"}`;
   return html(shell("חנות העיצובים של Findly – חולצות, ספלים ובגדי תינוקות", "עיצובים מקוריים על חולצות, קפוצ׳ונים, ספלים ובגדי תינוקות: Shabbat Mode, Jerusalem, Dad Mode ועוד. מודפס לפי הזמנה.", url.origin + "/shop", body));
+}
+
+
+// ===== בגדים מעוצבים בהדפסה מלאה (שמלות, חצאיות, קימונו, צעיפים, עניבות) וחלוקי כלה =====
+const AOPT = {
+  dress: { bp: 1262, label: "Skater Dress", img: "sq", for: "pattern" },
+  dance: { bp: 1263, label: "Long Sleeve Dress", img: "sq", for: "pattern" },
+  skirt: { bp: 286, label: "Skater Skirt", img: "sq", for: "pattern" },
+  kimono: { bp: 923, label: "Kimono Robe", img: "sq", for: "pattern" },
+  scarf: { bp: 264, label: "Scarf", img: "sq", for: "pattern" },
+  tie: { bp: 453, label: "Necktie", img: "tie", for: "pattern" },
+  robe: { bp: 12671, label: "Satin Bridal Robe", img: "robe", for: "robe" }
+};
+async function aopCatalog(env, st, ty) {
+  st.acat = st.acat || {};
+  if (st.acat[ty]) return st.acat[ty];
+  const T = AOPT[ty];
+  const pps = (await pf(env, `/catalog/blueprints/${T.bp}/print_providers.json`)) || [];
+  const order = pps.filter(x => !/printify choice/i.test(x.title || "")).concat(pps.filter(x => /printify choice/i.test(x.title || "")));
+  for (const pp of order.slice(0, 3)) {
+    const v = await pf(env, `/catalog/blueprints/${T.bp}/print_providers/${pp.id}/variants.json`);
+    let vs = (v.variants || []);
+    if (ty === "robe") vs = vs.filter(x => !x.options?.color || /white|ivory|champagne|blush|pink/i.test(x.options.color));
+    if (!vs.length) continue;
+    const phs = {}; for (const x of vs) for (const p of (x.placeholders || [])) phs[p.position] = [p.width, p.height];
+    st.acat[ty] = { bp: T.bp, pp: pp.id, ppn: pp.title, vs: vs.slice(0, 100).map(x => x.id), phs };
+    return st.acat[ty];
+  }
+  st.acat[ty] = { none: true }; return st.acat[ty];
+}
+async function aopOne(env, st, d, ty, log) {
+  const key = "aop:" + d.s + ":" + ty;
+  const c = await aopCatalog(env, st, ty);
+  if (c.none) { st.done[key] = "skip"; log.push(key + ": אין ספק"); return; }
+  const T = AOPT[ty];
+  const file = T.img === "tie" ? d.s + "-tie.jpg" : T.img === "robe" ? d.s + ".png" : d.s + ".jpg";
+  const ik = "aop/" + file;
+  if (!st.img[ik]) { const up = await pf(env, "/uploads/images.json", "POST", { file_name: file, url: `https://fin-dly.com/pod-aop/${file}` }); st.img[ik] = up.id; }
+  const IW = T.img === "tie" ? 750 : T.img === "robe" ? 3600 : 6000, IH = T.img === "tie" ? 8250 : T.img === "robe" ? 2400 : 6000;
+  const phs = Object.entries(c.phs).map(([pos, [w, h]]) => {
+    let scale = T.img === "robe" ? (pos === "back" ? 0.9 : 1) : Math.max(1, (h / w) / (IH / IW)) * 1.02;
+    return { position: pos, images: [{ id: st.img[ik], x: 0.5, y: 0.5, scale: +scale.toFixed(3), angle: 0 }] };
+  });
+  const body = {
+    title: `${d.t.replace(/ – Satin Robe$/, "")} – ${T.label}`,
+    description: `<p>${d.d}</p><p>Original Findly design, printed on demand and shipped to you.</p>`,
+    blueprint_id: c.bp, print_provider_id: c.pp,
+    variants: c.vs.map(id => ({ id, price: 59990, is_enabled: true })),
+    print_areas: [{ variant_ids: c.vs, placeholders: phs }],
+    tags: [...d.tags, "findly", "event"]
+  };
+  const pr = await pf(env, `/shops/${st.shop}/products.json`, "POST", body);
+  try { await podFx(env); const vs = (pr.variants || []).filter(v => v.is_enabled && v.cost).map(v => ({ id: v.id, price: podPrice(v.cost), is_enabled: true })); if (vs.length) await pf(env, `/shops/${st.shop}/products/${pr.id}.json`, "PUT", { variants: vs }); } catch (e) { log.push(key + ": תמחור " + e.message); }
+  try { await pf(env, `/shops/${st.shop}/products/${pr.id}/publish.json`, "POST", { title: true, description: true, images: true, variants: true, tags: true, keyFeatures: true, shipping_template: true }); } catch (e) { st.err.unshift({ key: key + " publish", at: Date.now(), e: String(e.message).slice(0, 300) }); }
+  st.done[key] = pr.id; log.push(key + ": ✓");
 }
 
 const SOCIAL_SEED = [
