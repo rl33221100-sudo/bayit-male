@@ -61,6 +61,36 @@ D['grandpa-original']=svg(T(750,580,'GRANDPA',240)+T(750,770,'THE ORIGINAL',140,
 D['big-sister-unlocked']=svg('<path d="M750 420 l60 120 l130 20 l-95 92 l22 130 l-117 -62 l-117 62 l22 -130 l-95 -92 l130 -20z" fill="#f6a623"/>'+T(750,1010,'BIG SISTER',190)+T(750,1210,'UNLOCKED',180,fill='#d1477a')+T(750,1340,'NEW LEVEL · NEW BOSS',64,font='Montserrat',weight='bold',ls=6))
 D['big-brother-unlocked']=D['big-sister-unlocked'].replace('BIG SISTER','BIG BROTHER').replace('#d1477a','#2f5d9e')
 D['savta-best-he']=svg(heart(750,520,'#d1477a',2.2)+T(750,950,rtl('סבתא'),300,font='Open Sans',weight='bold')+T(750,1180,rtl('הכי טובה בעולם'),130,font='Open Sans',weight='bold',fill='#d1477a'))
+
+# ---- weddings & events ----
+def rings(cx,cy,c,acc):
+    return f'<circle cx="{cx-70}" cy="{cy}" r="130" fill="none" stroke="{c}" stroke-width="30"/><circle cx="{cx+70}" cy="{cy}" r="130" fill="none" stroke="{acc}" stroke-width="30"/><path d="M{cx+70} {cy-175} l30 -40 l-30 -30 l-30 30z" fill="{acc}"/>'
+def veil(cx,cy,c):
+    return f'<path d="M{cx} {cy-200} C{cx-260} {cy-120},{cx-260} {cy+160},{cx-200} {cy+230} L{cx+200} {cy+230} C{cx+260} {cy+160},{cx+260} {cy-120},{cx} {cy-200}Z" fill="none" stroke="{c}" stroke-width="22"/><circle cx="{cx}" cy="{cy-200}" r="30" fill="{c}"/>'
+def chuppah(cx,cy,c,acc):
+    s=f'<rect x="{cx-260}" y="{cy-140}" width="24" height="380" fill="{c}"/><rect x="{cx+236}" y="{cy-140}" width="24" height="380" fill="{c}"/>'
+    s+=f'<path d="M{cx-300} {cy-140} Q{cx} {cy-320} {cx+300} {cy-140} Z" fill="{acc}"/>'
+    s+=''.join(f'<circle cx="{cx-240+i*60}" cy="{cy-150}" r="16" fill="#fff"/>' for i in range(9))
+    return s
+def glasses(cx,cy,c,acc):
+    g=lambda x,a:f'<g transform="rotate({a} {x} {cy})"><path d="M{x-60} {cy-160} h120 l-20 170 h-80z" fill="{acc}" stroke="{c}" stroke-width="16"/><rect x="{x-8}" y="{cy+10}" width="16" height="150" fill="{c}"/><rect x="{x-60}" y="{cy+150}" width="120" height="18" rx="9" fill="{c}"/></g>'
+    return g(cx-80,-12)+g(cx+80,12)+''.join(f'<circle cx="{cx+x}" cy="{cy-220+y}" r="12" fill="{acc}"/>' for x,y in [(-20,0),(30,-40),(0,-80)])
+def tallit_stripes(cy,c):
+    return ''.join(f'<rect x="300" y="{cy+i*46}" width="900" height="20" fill="{c}"/>' for i in range(3))
+EV='#c9a227'
+D['bride-mode-on']=svg(T(750,600,'BRIDE MODE',230)+toggle(750,840,EV,INK)+T(750,1160,'ON',230,fill=EV)+T(750,1310,'SAY YES · THEN DANCE',66,font='Montserrat',weight='bold',ls=6))
+D['groom-mode-on']=svg(T(750,600,'GROOM MODE',220)+toggle(750,840,'#2f5d9e',INK)+T(750,1160,'ON',230,fill='#2f5d9e')+T(750,1310,'SUIT UP · SHOW UP',66,font='Montserrat',weight='bold',ls=6))
+D['kallah-he']=svg(veil(750,640,EV)+T(750,1180,rtl('כלה'),330,font='Open Sans',weight='bold')+T(750,1360,rtl('הכי מאושרת שיש'),110,font='Open Sans',weight='bold',fill=EV))
+D['chatan-he']=svg(rings(750,600,INK,'#2f5d9e')+T(750,1120,rtl('חתן'),330,font='Open Sans',weight='bold')+T(750,1300,rtl('מוכן לחופה'),120,font='Open Sans',weight='bold',fill='#2f5d9e'))
+D['under-the-chuppah']=svg(chuppah(750,700,INK,EV)+T(750,1180,'UNDER THE',150)+T(750,1390,'CHUPPAH',230,fill=EV)+T(750,1520,'EST. 2026',80,font='Montserrat',weight='bold',ls=10))
+D['mother-of-the-bride']=svg(heart(750,520,'#d1477a',2.4)+T(750,950,'MOTHER',230)+T(750,1130,'OF THE BRIDE',150,fill='#d1477a')+T(750,1280,'PROUD · EMOTIONAL · READY',60,font='Montserrat',weight='bold',ls=6))
+D['father-of-the-bride']=svg(rings(750,560,INK,EV)+T(750,970,'FATHER',230)+T(750,1150,'OF THE BRIDE',150,fill=EV)+T(750,1300,'I WILL PROBABLY CRY',64,font='Montserrat',weight='bold',ls=6))
+D['just-engaged']=svg(rings(750,560,INK,EV)+T(750,980,'JUST',220)+T(750,1220,'ENGAGED',230,fill=EV)+T(750,1360,'SHE SAID YES',72,font='Montserrat',weight='bold',ls=10))
+D['sheva-brachot-crew']=svg(glasses(750,620,INK,EV)+T(750,1100,'SHEVA BRACHOT',170)+T(750,1300,'CREW',230,fill=EV)+T(750,1430,'SEVEN NIGHTS · ONE PARTY',62,font='Montserrat',weight='bold',ls=6))
+D['bar-mitzvah-boy']=svg(tallit_stripes(480,'#2f5d9e')+T(750,900,'BAR MITZVAH',190)+T(750,1130,'BOY',260,fill='#2f5d9e')+T(750,1270,'TODAY I AM 13',80,font='Montserrat',weight='bold',ls=10))
+D['bat-mitzvah-girl']=svg(heart(750,560,'#d1477a',2.2)+T(750,960,'BAT MITZVAH',190)+T(750,1180,'GIRL',250,fill='#d1477a')+T(750,1320,'TWELVE AND FABULOUS',70,font='Montserrat',weight='bold',ls=8))
+D['mazel-tov-newlyweds']=svg(glasses(750,620,INK,EV)+T(750,1090,'MAZEL TOV',210)+T(750,1300,'NEWLYWEDS',190,fill=EV))
+
 for k,v in D.items():
     if os.path.exists(f'{OUT}/{k}.png'): continue
     cairosvg.svg2png(bytestring=v.encode(),write_to=f'{OUT}/{k}.png',output_width=4500,output_height=5400)

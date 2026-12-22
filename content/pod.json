@@ -318,5 +318,197 @@
 ],
 "w": 2782,
 "h": 2766
+},
+{
+"s": "bride-mode-on",
+"t": "Bride Mode ON",
+"k": [
+"adult"
+],
+"d": "Say yes, then dance. A golden switch for the bride's big week, bachelorette and getting-ready morning.",
+"tags": [
+"bride",
+"wedding",
+"bachelorette",
+"bridal party"
+],
+"w": 3220,
+"h": 2914
+},
+{
+"s": "groom-mode-on",
+"t": "Groom Mode ON",
+"k": [
+"adult"
+],
+"d": "Suit up, show up. A clean blue switch for the groom's big week.",
+"tags": [
+"groom",
+"wedding",
+"bachelor party",
+"gift for groom"
+],
+"w": 3500,
+"h": 2904
+},
+{
+"s": "kallah-he",
+"t": "Kallah – Happiest Bride (Hebrew)",
+"k": [
+"adult"
+],
+"d": "'כלה – הכי מאושרת שיש'. A golden veil and Hebrew letters for the bride.",
+"tags": [
+"kallah",
+"hebrew",
+"jewish wedding",
+"bride"
+],
+"w": 2604,
+"h": 3024
+},
+{
+"s": "chatan-he",
+"t": "Chatan – Ready for the Chuppah (Hebrew)",
+"k": [
+"adult"
+],
+"d": "'חתן – מוכן לחופה'. Two rings and Hebrew letters for the groom.",
+"tags": [
+"chatan",
+"hebrew",
+"jewish wedding",
+"groom"
+],
+"w": 1858,
+"h": 3094
+},
+{
+"s": "under-the-chuppah",
+"t": "Under the Chuppah – Est. 2026",
+"k": [
+"adult"
+],
+"d": "A golden chuppah for couples married in 2026. A warm keepsake for the newlyweds.",
+"tags": [
+"chuppah",
+"jewish wedding",
+"newlyweds",
+"anniversary"
+],
+"w": 2470,
+"h": 3341
+},
+{
+"s": "mother-of-the-bride",
+"t": "Mother of the Bride",
+"k": [
+"adult"
+],
+"d": "Proud, emotional and ready. A pink heart for the bride's mom.",
+"tags": [
+"mother of the bride",
+"wedding",
+"mom",
+"bridal party"
+],
+"w": 3454,
+"h": 3150
+},
+{
+"s": "father-of-the-bride",
+"t": "Father of the Bride",
+"k": [
+"adult"
+],
+"d": "I will probably cry. Two rings for the bride's dad.",
+"tags": [
+"father of the bride",
+"wedding",
+"dad",
+"bridal party"
+],
+"w": 2772,
+"h": 3134
+},
+{
+"s": "just-engaged",
+"t": "Just Engaged",
+"k": [
+"adult"
+],
+"d": "She said yes. Two rings and gold letters for the newly engaged.",
+"tags": [
+"engaged",
+"engagement",
+"proposal",
+"fiance"
+],
+"w": 2398,
+"h": 3326
+},
+{
+"s": "sheva-brachot-crew",
+"t": "Sheva Brachot Crew",
+"k": [
+"adult"
+],
+"d": "Seven nights, one party. Matching shirts for the sheva brachot week.",
+"tags": [
+"sheva brachot",
+"jewish wedding",
+"party crew",
+"celebration"
+],
+"w": 3366,
+"h": 3571
+},
+{
+"s": "bar-mitzvah-boy",
+"t": "Bar Mitzvah Boy",
+"k": [
+"adult"
+],
+"d": "Today I am 13. Blue tallit stripes for the bar mitzvah boy.",
+"tags": [
+"bar mitzvah",
+"jewish",
+"13",
+"celebration"
+],
+"w": 2919,
+"h": 2537
+},
+{
+"s": "bat-mitzvah-girl",
+"t": "Bat Mitzvah Girl",
+"k": [
+"adult"
+],
+"d": "Twelve and fabulous. A pink heart for the bat mitzvah girl.",
+"tags": [
+"bat mitzvah",
+"jewish",
+"12",
+"celebration"
+],
+"w": 3404,
+"h": 3092
+},
+{
+"s": "mazel-tov-newlyweds",
+"t": "Mazel Tov Newlyweds",
+"k": [
+"adult"
+],
+"d": "Two raised glasses for the happy couple. Great for the whole wedding party.",
+"tags": [
+"mazel tov",
+"newlyweds",
+"wedding",
+"jewish wedding"
+],
+"w": 2738,
+"h": 3159
 }
 ]
