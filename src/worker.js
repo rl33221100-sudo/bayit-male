@@ -98,6 +98,8 @@ export default {
     if (p === "/stores") return storesPage(url);
     if (p === "/deals") return dealsPage(url, env);
     { const m = p.match(/^\/deals\/([a-z0-9-]{2,30})$/); if (m) { if (m[1] === "50-plus" || BCATS[m[1]]) return dealsPage(url, env, m[1]); return Response.redirect(url.origin + "/deals", 301); } }
+    if (p === "/shop") return shopPage(url, env);
+    { const mg = p.match(/^\/shop\/go\/([a-z0-9-]{2,60}:[a-z]{2,12})$/); if (mg) { const st = await podState(env); const x = (st.ext || {})[mg[1]]; try { await doJSON(env, "cinc", { m: "shopclk", d: mg[1] }); } catch {} return x && x.u ? Response.redirect(x.u, 302) : Response.redirect(url.origin + "/shop", 302); } }
     if (p === "/price") return priceIndex(url);
     { const m = p.match(/^\/price\/([a-z0-9-]{2,80})$/); if (m) return priceCountry(url, env, m[1]); }
     if (p === "/trending") return trendingPage(url, env);
@@ -308,7 +310,7 @@ async function pingIndexNow(env, only) {
 }
 async function sitemap(url, env) {
   const cats = (await supShowcase(env, 500)).map(c => ["/c/" + c.id, new Date(c.created || Date.now()).toISOString().slice(0, 10)]);
-  const u = [["/", "2026-12-13"], ["/deals", new Date().toISOString().slice(0, 10)], ["/deals/50-plus", new Date().toISOString().slice(0, 10)], ...Object.keys(BCATS).map(c => ["/deals/" + c, new Date().toISOString().slice(0, 10)]), ["/price", "2026-12-20"], ...BEST.map(b => ["/price/" + b.slug, "2026-12-20"]), ["/trending", new Date().toISOString().slice(0, 10)], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date]), ["/en/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/en/maamar/" + a.slug, a.date]), ["/suppliers", "2026-12-13"], ["/pro", "2026-12-14"], ["/stores", "2026-12-14"], ["/deals", new Date().toISOString().slice(0, 10)], ...CATEG.map(c => ["/d/" + c.slug, "2026-12-14"]), ["/best", "2026-12-14"], ...BEST.map(b => ["/best/" + b.slug, "2026-12-14"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/best", "2026-12-15"], ...BEST.map(b => ["/" + l + "/best/" + b.slug, "2026-12-15"])]), ["/vs", "2026-12-15"], ["/season", "2026-12-20"], ...SEASON.map(g => ["/season/" + g.slug, "2026-12-20"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/season", "2026-12-20"], ...SEASON.map(g => ["/" + l + "/season/" + g.slug, "2026-12-20"])]), ["/under", "2026-12-20"], ...UNDER.map(u => ["/under/" + u.slug, "2026-12-20"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/under", "2026-12-20"], ...UNDER.map(u => ["/" + l + "/under/" + u.slug, "2026-12-20"])]), ["/guide", "2026-12-16"], ...GUIDES.map(g => ["/guide/" + g.slug, "2026-12-16"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/guide", "2026-12-16"], ...GUIDES.map(g => ["/" + l + "/guide/" + g.slug, "2026-12-16"])]), ["/gifts", "2026-12-16"], ...GIFTS.map(g => ["/gifts/" + g.slug, "2026-12-16"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/gifts", "2026-12-16"], ...GIFTS.map(g => ["/" + l + "/gifts/" + g.slug, "2026-12-16"])]), ["/car", "2026-12-15"], ["/car-vs", "2026-12-20"], ["/en/car-vs", "2026-12-20"], ...CARVS.flatMap(v => [["/car-vs/" + v.slug, "2026-12-20"], ["/en/car-vs/" + v.slug, "2026-12-20"]]), ["/en/car", "2026-12-15"], ...CARS.makes.flatMap(mk => ["", "/en"].flatMap(b => [[b + "/car/" + mk.s, "2026-12-15"], ...mk.models.map(md => [b + "/car/" + mk.s + "/" + md.s, "2026-12-15"])])), ...VS.map(v => ["/vs/" + v.slug, "2026-12-15"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/vs", "2026-12-15"], ...VS.map(v => ["/" + l + "/vs/" + v.slug, "2026-12-15"])]), ["/about", "2026-12-14"], ["/privacy", "2026-12-14"], ["/terms", "2026-12-14"], ["/contact", "2026-12-14"], ["/accessibility", "2026-12-14"], ...cats];
+  const u = [["/", "2026-12-13"], ["/deals", new Date().toISOString().slice(0, 10)], ["/shop", new Date().toISOString().slice(0, 10)], ["/deals/50-plus", new Date().toISOString().slice(0, 10)], ...Object.keys(BCATS).map(c => ["/deals/" + c, new Date().toISOString().slice(0, 10)]), ["/price", "2026-12-20"], ...BEST.map(b => ["/price/" + b.slug, "2026-12-20"]), ["/trending", new Date().toISOString().slice(0, 10)], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date]), ["/en/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/en/maamar/" + a.slug, a.date]), ["/suppliers", "2026-12-13"], ["/pro", "2026-12-14"], ["/stores", "2026-12-14"], ["/deals", new Date().toISOString().slice(0, 10)], ...CATEG.map(c => ["/d/" + c.slug, "2026-12-14"]), ["/best", "2026-12-14"], ...BEST.map(b => ["/best/" + b.slug, "2026-12-14"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/best", "2026-12-15"], ...BEST.map(b => ["/" + l + "/best/" + b.slug, "2026-12-15"])]), ["/vs", "2026-12-15"], ["/season", "2026-12-20"], ...SEASON.map(g => ["/season/" + g.slug, "2026-12-20"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/season", "2026-12-20"], ...SEASON.map(g => ["/" + l + "/season/" + g.slug, "2026-12-20"])]), ["/under", "2026-12-20"], ...UNDER.map(u => ["/under/" + u.slug, "2026-12-20"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/under", "2026-12-20"], ...UNDER.map(u => ["/" + l + "/under/" + u.slug, "2026-12-20"])]), ["/guide", "2026-12-16"], ...GUIDES.map(g => ["/guide/" + g.slug, "2026-12-16"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/guide", "2026-12-16"], ...GUIDES.map(g => ["/" + l + "/guide/" + g.slug, "2026-12-16"])]), ["/gifts", "2026-12-16"], ...GIFTS.map(g => ["/gifts/" + g.slug, "2026-12-16"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/gifts", "2026-12-16"], ...GIFTS.map(g => ["/" + l + "/gifts/" + g.slug, "2026-12-16"])]), ["/car", "2026-12-15"], ["/car-vs", "2026-12-20"], ["/en/car-vs", "2026-12-20"], ...CARVS.flatMap(v => [["/car-vs/" + v.slug, "2026-12-20"], ["/en/car-vs/" + v.slug, "2026-12-20"]]), ["/en/car", "2026-12-15"], ...CARS.makes.flatMap(mk => ["", "/en"].flatMap(b => [[b + "/car/" + mk.s, "2026-12-15"], ...mk.models.map(md => [b + "/car/" + mk.s + "/" + md.s, "2026-12-15"])])), ...VS.map(v => ["/vs/" + v.slug, "2026-12-15"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/vs", "2026-12-15"], ...VS.map(v => ["/" + l + "/vs/" + v.slug, "2026-12-15"])]), ["/about", "2026-12-14"], ["/privacy", "2026-12-14"], ["/terms", "2026-12-14"], ["/contact", "2026-12-14"], ["/accessibility", "2026-12-14"], ...cats];
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${u.map(([p, d]) => `<url><loc>${url.origin}${encodeURI(p)}</loc><lastmod>${d}</lastmod></url>`).join("\n")}\n</urlset>`, { headers: { "content-type": "application/xml" } });
 }
 
@@ -774,7 +776,10 @@ async function admin(req, env, act) {
     return json({ log, fb, connected: !!tok, queue });
   }
   if (act === "act" && b.act === "podsync") return json(await podSync(env, Math.min(6, parseInt(b.max) || 3)));
-  if (act === "list" && b.what === "pod") { const st = await podState(env); return json({ token: !!env.PRINTIFY_TOKEN, shop: st.shopName || "", done: st.done || {}, err: st.err || [], designs: POD.map(d => ({ s: d.s, t: d.t, k: d.k })), cat: Object.fromEntries(Object.entries(st.cat || {}).map(([k, v]) => [k, v.none ? "—" : v.bpn + " · " + v.ppn + " · " + v.vs.length + " וריאנטים"])) }); }
+  if (act === "list" && b.what === "pod") { const st = await podState(env);
+    const clk = {}; for (const k of Object.keys(st.done || {})) { try { const r = await doJSON(env, "cget", { months: ["shopclk"], d: k }); if (r.shopclk) clk[k] = r.shopclk; } catch {} }
+    const views = {}; for (let i = 0; i < 7; i++) { const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10); try { const r = await doJSON(env, "cget", { months: ["shopview"], d }); views[d] = r.shopview || 0; } catch {} }
+    return json({ clk, views, ext: st.ext || {}, token: !!env.PRINTIFY_TOKEN, shop: st.shopName || "", done: st.done || {}, err: st.err || [], designs: POD.map(d => ({ s: d.s, t: d.t, k: d.k })), cat: Object.fromEntries(Object.entries(st.cat || {}).map(([k, v]) => [k, v.none ? "—" : v.bpn + " · " + v.ppn + " · " + v.vs.length + " וריאנטים"])) }); }
   if (act === "act" && (b.act === "sqadd" || b.act === "sqset" || b.act === "sqdel")) {
     let q = []; try { const g = await doJSON(env, "tget", { keys: ["social:queue"] }); q = JSON.parse(g["social:queue"] || "[]"); } catch {}
     if (b.act === "sqadd") { q = q.filter(x => !(x.url === b.url && x.status === "approved")); q.unshift({ id: rid(8), url: okUrl(b.url) || "", where: cut(b.where, 160), lang: cut(b.lang, 20), text: cut(b.text, 1500), mode: cut(b.mode, 20) || "post", status: "approved", at: Date.now() }); }
@@ -1453,7 +1458,7 @@ async function podSync(env, max = 3) {
       for (const ty of types) {
         const key = d.s + ":" + ty;
         if (st.done[key]) continue;
-        if (n >= max) { await podSave(env, st); return { ok: true, more: true, log, done: Object.keys(st.done).length }; }
+        if (n >= max) { try { await podInfo(env, st, 4); } catch {} await podSave(env, st); return { ok: true, more: true, log, done: Object.keys(st.done).length }; }
         n++;
         try {
           const c = await podCatalog(env, st, ty);
@@ -1475,8 +1480,40 @@ async function podSync(env, max = 3) {
       }
     }
   } catch (e) { log.push("✗ " + String(e.message || e).slice(0, 200)); }
+  try { await podInfo(env, st, 6); } catch {}
   await podSave(env, st);
   return { ok: true, more: false, log, done: Object.keys(st.done).length };
+}
+
+
+// פרטי מוצר מ-Printify: תמונת הדמיה וקישור למוצר בחנות
+async function podInfo(env, st, max = 4) {
+  st.ext = st.ext || {}; let n = 0;
+  for (const [k, id] of Object.entries(st.done || {})) {
+    if (id === "skip" || (st.ext[k] && st.ext[k].u)) continue;
+    if (n++ >= max) break;
+    try {
+      const pr = await pf(env, `/shops/${st.shop}/products/${id}.json`);
+      const img = (pr.images || []).find(i => i.is_default) || (pr.images || [])[0];
+      let u = pr.external?.handle || "";
+      if (u && !/^https?:/.test(u) && st.domain) u = `https://${st.domain}/products/${u}`;
+      const pr0 = Math.min(...(pr.variants || []).filter(v => v.is_enabled).map(v => v.price));
+      st.ext[k] = { u, img: img?.src || "", t: pr.title, p: isFinite(pr0) ? pr0 : 0 };
+    } catch {}
+  }
+}
+async function shopPage(url, env) {
+  const st = await podState(env); const E = st.ext || {};
+  try { await doJSON(env, "cinc", { m: "shopview", d: new Date().toISOString().slice(0, 10) }); } catch {}
+  const cards = POD.map(d => {
+    const items = Object.entries(E).filter(([k, v]) => k.startsWith(d.s + ":") && v.u);
+    if (!items.length) return "";
+    const main = items[0][1];
+    return `<div class="pc"><img src="${esc(main.img || "/pod/" + d.s + ".png")}" alt="${esc(d.t)}" loading="lazy"><h3>${esc(d.t)}</h3><p>${esc(d.d)}</p><div class="pb">${items.map(([k, v]) => `<a href="/shop/go/${esc(k)}" rel="nofollow">${esc(v.t.split(" – ").pop())}${v.p ? " · $" + (v.p / 100).toFixed(2) : ""}</a>`).join("")}</div></div>`;
+  }).join("");
+  const css = `<style>.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:16px 0}.pc{background:#fff;border:1px solid #e3e6e6;border-radius:12px;padding:10px;text-align:center}.pc img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#f3f3f3}.pc h3{margin:8px 0 4px;font-size:17px}.pc p{font-size:13px;color:#555;margin:0 0 8px}.pb{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.pb a{background:#febd69;color:#111;padding:6px 10px;border-radius:20px;font-size:13px;text-decoration:none;font-weight:700}</style>`;
+  const body = `${css}<h1>🎨 חנות העיצובים של Findly</h1><p>חולצות, קפוצ׳ונים, ספלים ובגדי תינוקות בעיצובים מקוריים. כל פריט מודפס לפי הזמנה ונשלח אליכם ישירות.</p>${cards ? `<div class="pg">${cards}</div>` : "<p>המוצרים עולים ממש עכשיו. חזרו בעוד כמה שעות.</p>"}`;
+  return html(shell("חנות העיצובים של Findly – חולצות, ספלים ובגדי תינוקות", "עיצובים מקוריים על חולצות, קפוצ׳ונים, ספלים ובגדי תינוקות: Shabbat Mode, Jerusalem, Dad Mode ועוד. מודפס לפי הזמנה.", url.origin + "/shop", body));
 }
 
 const SOCIAL_SEED = [
