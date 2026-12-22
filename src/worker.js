@@ -1585,8 +1585,10 @@ async function aopOne(env, st, d, ty, log) {
   const ik = "aop/" + file;
   if (!st.img[ik]) { const up = await pf(env, "/uploads/images.json", "POST", { file_name: file, url: `https://fin-dly.com/pod-aop/${file}` }); st.img[ik] = up.id; }
   const IW = T.img === "tie" ? 750 : T.img === "robe" ? 3600 : 6000, IH = T.img === "tie" ? 8250 : T.img === "robe" ? 2400 : 6000;
+  // אותו גודל דוגמה בכל חלקי הבגד: מקדם אחד שמכסה את החלק הגדול ביותר
+  const k = Math.max(...Object.values(c.phs).map(([w, h]) => Math.max(w / IW, h / IH))) * 1.02;
   const phs = Object.entries(c.phs).map(([pos, [w, h]]) => {
-    let scale = T.img === "robe" ? (pos === "back" ? 0.9 : 1) : Math.max(1, (h / w) / (IH / IW)) * 1.02;
+    let scale = T.img === "robe" ? (pos === "back" ? 0.9 : 1) : (IW * k) / w;
     return { position: pos, images: [{ id: st.img[ik], x: 0.5, y: 0.5, scale: +scale.toFixed(3), angle: 0 }] };
   });
   const body = {
