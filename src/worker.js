@@ -1760,14 +1760,19 @@ const FOOTER = `<footer class="ft"><form class="nlf" data-news novalidate><b>ה�
 const YR = () => Math.max(2026, new Date().getFullYear());
 const BCATS = { baby: "תינוקות", home: "עיצוב הבית", sport: "ספורט", tools: "כלי עבודה ושיפוץ", electronics: "אלקטרוניקה", phones: "טלפונים", computers: "מחשבים", gaming: "גיימינג", appliances: "מוצרי חשמל", kitchen: "מטבח", beauty: "טיפוח ויופי", health: "בריאות", toys: "צעצועים", pets: "חיות מחמד", garden: "גינה", office: "משרד", travel: "טיולים ונסיעות", car: "רכב", industrial: "מכונות ותעשייה", restaurant: "ציוד למסעדות", jewelry: "תכשיטים ושעונים", crafts: "יצירה ותחביבים", farm: "חקלאות ומשק" };
 const BEST_TAGS = { electronics: ["אלקטרוניקה"], phones: ["אלקטרוניקה"], computers: ["מחשבים", "אלקטרוניקה"], gaming: ["אלקטרוניקה", "מחשבים"], appliances: ["מוצרי חשמל"], kitchen: ["בית", "מוצרי חשמל"], beauty: ["טיפוח"], health: ["בריאות"], toys: ["מתנות"], pets: ["חיות מחמד"], garden: ["גינה"], office: ["מחשבים"], travel: ["טיולים"], car: ["רכב"], industrial: ["תעשייה", "כלי עבודה"], restaurant: ["מסעדות"], jewelry: ["תכשיטים"], crafts: ["יצירה"], farm: ["חקלאות", "גינה"], baby: ["תינוקות", "בריאות"], home: ["בית", "רהיטים", "עיצוב"], sport: ["ספורט", "טיולים"], tools: ["כלי עבודה", "שיפוץ"] };
+// פרמטרי שותף לקישורי eBay. מזהה הסבב (rotation ID) לכל מדינה לפי התיעוד הרשמי
+const EBAY_ROT = { com: "711-53200", "co.uk": "710-53481", de: "707-53477", fr: "709-53476", it: "724-53478", es: "1185-53479", ca: "706-53473", "com.au": "705-53470", nl: "1346-53482", pl: "4908-226936", be: "1553-53471", at: "5221-53469", ch: "5222-53480", ie: "5282-53468" };
+function ebayAff(env, dom) {
+  const camp = String(env.EBAY_CAMPID || "").replace(/[^0-9]/g, "");
+  return camp && EBAY_ROT[dom] ? "&mkcid=1&mkrid=" + EBAY_ROT[dom] + "-19255-0&campid=" + camp + "&toolid=10001&mkevt=1" : "";
+}
 function bestLinks(env, q, cat) {
   const E = encodeURIComponent;
-  const camp = String(env.EBAY_CAMPID || "").replace(/[^0-9]/g, "");
   const ak = String(env.ALI_SHORTKEY || "").replace(/[^A-Za-z0-9_-]/g, "");
   const aliU = "https://www.aliexpress.com/wholesale?SearchText=" + E(q);
   return [
     ["Amazon", amz(env, q), "חנות בינלאומית"],
-    ["eBay", "https://www.ebay.com/sch/i.html?_nkw=" + E(q) + (camp ? "&mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=" + camp + "&toolid=10001&mkevt=1" : ""), "חדש ויד שנייה"],
+    ["eBay", "https://www.ebay.com/sch/i.html?_nkw=" + E(q) + ebayAff(env, "com"), "חדש ויד שנייה"],
     ["AliExpress", ak ? "https://s.click.aliexpress.com/deep_link.htm?aff_short_key=" + E(ak) + "&dl_target_url=" + E(aliU) : aliU, "ישר מהיצרן"],
     ["Walmart", "https://www.walmart.com/search?q=" + E(q), "ארצות הברית"],
     ["Temu", "https://www.temu.com/search_result.html?search_key=" + E(q), "חנות בינלאומית"],
@@ -1972,9 +1977,8 @@ const CAR_C = [["US", "ארה״ב", "com"], ["IL", "ישראל", "com"], ["GB", 
 const carName = (mk, en) => en ? mk.m : (CAR_HE[mk.m] || mk.m);
 function carStores(env, q, cc) {
   const E = encodeURIComponent, c = CAR_C.find(x => x[0] === cc) || CAR_C[0];
-  const camp = cc === "US" ? String(env.EBAY_CAMPID || "").replace(/[^0-9]/g, "") : "";
   const ak = String(env.ALI_SHORTKEY || "").replace(/[^A-Za-z0-9_-]/g, ""), aliU = "https://www.aliexpress.com/wholesale?SearchText=" + E(q);
-  const out = [["Amazon", amz(env, q)], ["eBay" + (c[2] !== "com" ? " " + c[2] : ""), "https://www.ebay." + c[2] + "/sch/i.html?_nkw=" + E(q) + (camp ? "&mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=" + camp + "&toolid=10001&mkevt=1" : "")], ["AliExpress", ak ? "https://s.click.aliexpress.com/deep_link.htm?aff_short_key=" + E(ak) + "&dl_target_url=" + E(aliU) : aliU], ["Temu", "https://www.temu.com/search_result.html?search_key=" + E(q)]];
+  const out = [["Amazon", amz(env, q)], ["eBay" + (c[2] !== "com" ? " " + c[2] : ""), "https://www.ebay." + c[2] + "/sch/i.html?_nkw=" + E(q) + ebayAff(env, c[2])], ["AliExpress", ak ? "https://s.click.aliexpress.com/deep_link.htm?aff_short_key=" + E(ak) + "&dl_target_url=" + E(aliU) : aliU], ["Temu", "https://www.temu.com/search_result.html?search_key=" + E(q)]];
   if (cc === "US") out.push(["Walmart", "https://www.walmart.com/search?q=" + E(q)]);
   return out;
 }

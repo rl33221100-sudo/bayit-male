@@ -911,7 +911,9 @@ function toEn(t){clearTimeout(enT);enT=setTimeout(async()=>{
 
 /* ===== חיפוש AI לכל דבר, בכל חנות ===== */
 const EBAY={US:'com',IL:'com',GB:'co.uk',DE:'de',FR:'fr',IT:'it',ES:'es',CA:'ca',AU:'com.au',NL:'nl',PL:'pl',BE:'befr.ebay.be'};
-const ebay=q=>{const d=EBAY[mkt]||'com';const host=d.includes('.ebay.')?d:'www.ebay.'+d;return 'https://'+host+'/sch/i.html?_nkw='+encodeURIComponent(q)+(CFG.ebayCamp&&host==='www.ebay.com'?'&mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid='+encodeURIComponent(CFG.ebayCamp)+'&toolid=10001&mkevt=1':'');};
+/* מזהה סבב (rotation ID) לכל אתר של eBay, לפי התיעוד הרשמי */
+const EBAY_ROT={com:'711-53200','co.uk':'710-53481',de:'707-53477',fr:'709-53476',it:'724-53478',es:'1185-53479',ca:'706-53473','com.au':'705-53470',nl:'1346-53482',pl:'4908-226936',be:'1553-53471',at:'5221-53469',ch:'5222-53480',ie:'5282-53468'};
+const ebay=q=>{const d=EBAY[mkt]||'com';const host=d.includes('.ebay.')?d:'www.ebay.'+d;return 'https://'+host+'/sch/i.html?_nkw='+encodeURIComponent(q)+(CFG.ebayCamp?'&mkcid=1&mkrid='+EBAY_ROT[d.includes('.ebay.')?d.split('.ebay.')[1]:d]+'-19255-0&campid='+encodeURIComponent(CFG.ebayCamp)+'&toolid=10001&mkevt=1':'');};
 const E=encodeURIComponent;
 const LOCAL={
  IL:[['זאפ','https://www.zap.co.il/search.aspx?keyword=']],

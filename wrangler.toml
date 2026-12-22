@@ -28,6 +28,7 @@ CANONICAL_HOST = "fin-dly.com"
 AMAZON_TAG = "bayitmale-20"
 SKIMLINKS_ID = "315115X1803970"
 ALI_SHORTKEY = "_c3Csr2nC"
+EBAY_CAMPID = "5339289751"
 
 [triggers]
 crons = ["17 * * * *"]
