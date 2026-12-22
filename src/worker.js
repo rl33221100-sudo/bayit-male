@@ -777,6 +777,7 @@ async function admin(req, env, act) {
   }
   if (act === "act" && b.act === "podredo") { const st = await podState(env); let n = 0; for (const [k, id] of Object.entries(st.done || {})) { if (!k.endsWith(":" + b.type)) continue; if (id && id !== "skip") { try { await pf(env, `/shops/${st.shop}/products/${id}.json`, "DELETE"); n++; } catch {} } delete st.done[k]; if (st.ext) delete st.ext[k]; } await podSave(env, st); return json({ ok: true, deleted: n }); }
   if (act === "act" && b.act === "podreset") { const st = await podState(env); let n = 0; for (const [k, id] of Object.entries(st.done || {})) { if (id && id !== "skip") { try { await pf(env, `/shops/${st.shop}/products/${id}.json`, "DELETE"); n++; } catch {} } } await podSave(env, { shop: st.shop, shopName: st.shopName, bps: st.bps }); return json({ ok: true, deleted: n }); }
+  if (act === "act" && b.act === "podreprice") { const st = await podState(env); const out = []; const keys = Object.entries(st.done || {}).filter(([k, id]) => id && id !== "skip").slice(b.from || 0, (b.from || 0) + 8); for (const [k, id] of keys) { try { const p0 = await podReprice(env, st, id); out.push(k + ": " + (p0 / 100)); if (st.ext && st.ext[k]) st.ext[k].p = p0; } catch (e) { out.push(k + ": ✗ " + e.message.slice(0, 120)); } } await podSave(env, st); return json({ ok: true, out, total: Object.keys(st.done || {}).length }); }
   if (act === "act" && b.act === "podsync") return json(await podSync(env, Math.min(6, parseInt(b.max) || 3)));
   if (act === "list" && b.what === "pod") { const st = await podState(env);
     const clk = {}; for (const k of Object.keys(st.done || {})) { try { const r = await doJSON(env, "cget", { months: ["shopclk"], d: k }); if (r.shopclk) clk[k] = r.shopclk; } catch {} }
@@ -1477,6 +1478,7 @@ async function podSync(env, max = 3) {
             tags: [...d.tags, "findly"]
           };
           const pr = await pf(env, `/shops/${st.shop}/products.json`, "POST", body);
+          try { const vs = (pr.variants || []).filter(v => v.is_enabled && v.cost).map(v => ({ id: v.id, price: podPrice(v.cost), is_enabled: true })); if (vs.length) await pf(env, `/shops/${st.shop}/products/${pr.id}.json`, "PUT", { variants: vs }); } catch (e) { log.push(key + ": תמחור " + e.message); }
           try { await pf(env, `/shops/${st.shop}/products/${pr.id}/publish.json`, "POST", { title: true, description: true, images: true, variants: true, tags: true, keyFeatures: true, shipping_template: true }); } catch (e) { log.push(key + ": נוצר, פרסום נכשל " + e.message); }
           st.done[key] = pr.id; log.push(key + ": ✓");
         } catch (e) { st.err.unshift({ key, at: Date.now(), e: String(e.message || e).slice(0, 300) }); st.err = st.err.slice(0, 30); log.push(key + ": ✗ " + String(e.message || e).slice(0, 160)); if (/→ 4(01|03)/.test(String(e.message))) break; }
@@ -1489,6 +1491,17 @@ async function podSync(env, max = 3) {
 }
 
 
+
+// מחיר לפי העלות האמיתית ב-Printify (במטבע החנות): עלות × 1.9, מעוגל ל-X9.90
+const podPrice = cost => { const v = Math.ceil((cost * 1.9) / 1000) * 1000 - 10; return Math.max(v, cost + 1500); };
+async function podReprice(env, st, id) {
+  const pr = await pf(env, `/shops/${st.shop}/products/${id}.json`);
+  const vs = (pr.variants || []).filter(v => v.is_enabled && v.cost).map(v => ({ id: v.id, price: podPrice(v.cost), is_enabled: true }));
+  if (!vs.length) return 0;
+  await pf(env, `/shops/${st.shop}/products/${id}.json`, "PUT", { variants: vs });
+  try { await pf(env, `/shops/${st.shop}/products/${id}/publish.json`, "POST", { title: false, description: false, images: false, variants: true, tags: false, keyFeatures: false, shipping_template: true }); } catch {}
+  return Math.min(...vs.map(v => v.price));
+}
 // פרטי מוצר מ-Printify: תמונת הדמיה וקישור למוצר בחנות
 async function podInfo(env, st, max = 4) {
   st.ext = st.ext || {}; let n = 0;
@@ -1512,7 +1525,7 @@ async function shopPage(url, env) {
     const items = Object.entries(E).filter(([k, v]) => k.startsWith(d.s + ":") && v.u);
     if (!items.length) return "";
     const main = items[0][1];
-    return `<div class="pc"><img src="${esc(main.img || "/pod/" + d.s + ".png")}" alt="${esc(d.t)}" loading="lazy"><h3>${esc(d.t)}</h3><p>${esc(d.d)}</p><div class="pb">${items.map(([k, v]) => `<a href="/shop/go/${esc(k)}" rel="nofollow">${esc(v.t.split(" – ").pop())}${v.p ? " · $" + (v.p / 100).toFixed(2) : ""}</a>`).join("")}</div></div>`;
+    return `<div class="pc"><img src="${esc(main.img || "/pod/" + d.s + ".png")}" alt="${esc(d.t)}" loading="lazy"><h3>${esc(d.t)}</h3><p>${esc(d.d)}</p><div class="pb">${items.map(([k, v]) => `<a href="/shop/go/${esc(k)}" rel="nofollow">${esc(v.t.split(" – ").pop())}${v.p ? " · " + (v.p / 100).toFixed(2) + " ₪" : ""}</a>`).join("")}</div></div>`;
   }).join("");
   const css = `<style>.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:16px 0}.pc{background:#fff;border:1px solid #e3e6e6;border-radius:12px;padding:10px;text-align:center}.pc img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#f3f3f3}.pc h3{margin:8px 0 4px;font-size:17px}.pc p{font-size:13px;color:#555;margin:0 0 8px}.pb{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.pb a{background:#febd69;color:#111;padding:6px 10px;border-radius:20px;font-size:13px;text-decoration:none;font-weight:700}</style>`;
   const body = `${css}<h1>🎨 חנות העיצובים של Findly</h1><p>חולצות, קפוצ׳ונים, ספלים ובגדי תינוקות בעיצובים מקוריים. כל פריט מודפס לפי הזמנה ונשלח אליכם ישירות.</p>${cards ? `<div class="pg">${cards}</div>` : "<p>המוצרים עולים ממש עכשיו. חזרו בעוד כמה שעות.</p>"}`;
