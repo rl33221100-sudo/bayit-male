@@ -784,7 +784,9 @@ async function admin(req, env, act) {
   if (act === "list" && b.what === "pod") { const st = await podState(env);
     const clk = {}; for (const k of Object.keys(st.done || {})) { try { const r = await doJSON(env, "cget", { months: ["shopclk"], d: k }); if (r.shopclk) clk[k] = r.shopclk; } catch {} }
     const views = {}; for (let i = 0; i < 7; i++) { const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10); try { const r = await doJSON(env, "cget", { months: ["shopview"], d }); views[d] = r.shopview || 0; } catch {} }
-    return json({ clk, views, ext: st.ext || {}, token: !!env.PRINTIFY_TOKEN, shop: st.shopName || "", done: st.done || {}, err: st.err || [], designs: POD.map(d => ({ s: d.s, t: d.t, k: d.k })), cat: Object.fromEntries(Object.entries(st.cat || {}).map(([k, v]) => [k, v.none ? "—" : v.bpn + " · " + v.ppn + " · " + v.vs.length + " וריאנטים"])) }); }
+    let orders = null;
+    if (env.PRINTIFY_TOKEN && st.shop) { try { const o = await pf(env, `/shops/${st.shop}/orders.json?limit=50`); const fx = await podFx(env); const L = (o.data || []).map(x => { const items = x.line_items || []; const rev = items.reduce((t, i) => t + (i.metadata?.price || 0) * (i.quantity || 1), 0); const cost = items.reduce((t, i) => t + ((i.cost || 0) + (i.shipping_cost || 0)), 0) * fx; return { id: x.id, at: x.created_at, status: x.status, items: items.map(i => (i.metadata?.title || "") + " ×" + (i.quantity || 1)), rev, cost: Math.round(cost), profit: Math.round(rev - cost) }; }); orders = { list: L, n: L.length, rev: L.reduce((t, x) => t + x.rev, 0), cost: L.reduce((t, x) => t + x.cost, 0), profit: L.reduce((t, x) => t + x.profit, 0) }; } catch (e) { orders = { error: String(e.message).slice(0, 200) }; } }
+    return json({ orders, aop: AOP.map(d => ({ s: d.s, t: d.t, k: d.k })), clk, views, ext: st.ext || {}, token: !!env.PRINTIFY_TOKEN, shop: st.shopName || "", done: st.done || {}, err: st.err || [], designs: POD.map(d => ({ s: d.s, t: d.t, k: d.k })), cat: Object.fromEntries(Object.entries(st.cat || {}).map(([k, v]) => [k, v.none ? "—" : v.bpn + " · " + v.ppn + " · " + v.vs.length + " וריאנטים"])) }); }
   if (act === "act" && (b.act === "sqadd" || b.act === "sqset" || b.act === "sqdel")) {
     let q = []; try { const g = await doJSON(env, "tget", { keys: ["social:queue"] }); q = JSON.parse(g["social:queue"] || "[]"); } catch {}
     if (b.act === "sqadd") { q = q.filter(x => !(x.url === b.url && x.status === "approved")); q.unshift({ id: rid(8), url: okUrl(b.url) || "", where: cut(b.where, 160), lang: cut(b.lang, 20), text: cut(b.text, 1500), mode: cut(b.mode, 20) || "post", status: "approved", at: Date.now() }); }
@@ -1459,7 +1461,7 @@ async function podSync(env, max = 3) {
       delete st.cat.hoodie; log.push("hoodie: הוחלף לקפוצ׳ון רגיל");
     }
     let n = 0;
-    for (const ty of ["dress", "dance", "robe", "skirt", "kimono", "scarf", "tie"]) {
+    for (const ty of ["dress", "dance", "robe", "skirt", "kimono", "sundress", "pjset", "tdress", "pencil", "hawaii", "tie", "scarf", "bomber", "tote"]) {
       for (const d of AOP.filter(x => x.k === AOPT[ty].for)) {
         const key = "aop:" + d.s + ":" + ty;
         if (st.done[key]) continue;
@@ -1563,7 +1565,14 @@ const AOPT = {
   kimono: { bp: 923, label: "Kimono Robe", img: "sq", for: "pattern" },
   scarf: { bp: 264, label: "Scarf", img: "sq", for: "pattern" },
   tie: { bp: 453, label: "Necktie", img: "tie", for: "pattern" },
-  robe: { bp: 12671, label: "Satin Bridal Robe", img: "robe", for: "robe" }
+  robe: { bp: 12671, label: "Satin Bridal Robe", img: "robe", for: "robe" },
+  pencil: { bp: 285, label: "Pencil Skirt", img: "sq", for: "pattern" },
+  tdress: { bp: 431, label: "T-Shirt Dress", img: "sq", for: "pattern" },
+  sundress: { bp: 960, label: "Girls' Sundress", img: "sq", for: "pattern" },
+  hawaii: { bp: 924, label: "Men's Button Shirt", img: "sq", for: "pattern" },
+  pjset: { bp: 828, label: "Pajama Set", img: "sq", for: "pattern" },
+  bomber: { bp: 799, label: "Bomber Jacket", img: "sq", for: "pattern" },
+  tote: { bp: 836, label: "Tote Bag", img: "sq", for: "pattern" }
 };
 async function aopCatalog(env, st, ty) {
   st.acat = st.acat || {};
