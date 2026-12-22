@@ -1408,7 +1408,7 @@ async function pf(env, path, method = "GET", body) {
 // סוגי מוצרים: חיפוש לפי שם בקטלוג, צבעים בהירים בלבד (הדיו כהה)
 const POD_TYPES = {
   tee: { find: [/unisex heavy cotton tee/i, /unisex jersey short sleeve tee/i], price: 2499, big: 300, scale: 0.85, y: 0.45, for: "adult", label: "T-Shirt" },
-  hoodie: { find: [/unisex heavy blend.*hooded sweatshirt/i], price: 4499, big: 300, scale: 0.75, y: 0.42, for: "adult", label: "Hoodie" },
+  hoodie: { find: [/^unisex heavy blend™? hooded sweatshirt$/i, /^unisex heavy blend(?!.*zip).*hooded sweatshirt/i], price: 4499, big: 300, scale: 0.75, y: 0.42, for: "adult", label: "Hoodie" },
   mug: { find: [/^ceramic mug.*11oz/i, /^ceramic mug/i, /accent coffee mug/i], price: 1699, big: 0, scale: 0.45, y: 0.5, for: "adult", label: "Mug" },
   bodysuit: { find: [/infant fine jersey bodysuit/i, /baby short sleeve bodysuit/i, /bodysuit/i], price: 2199, big: 0, scale: 0.7, y: 0.45, for: "baby", label: "Baby Bodysuit" },
   kidtee: { find: [/kids heavy cotton.*tee/i, /youth.*short sleeve tee/i], price: 2199, big: 0, scale: 0.8, y: 0.45, for: "baby", label: "Kids T-Shirt" }
@@ -1443,6 +1443,10 @@ async function podSync(env, max = 3) {
   const log = [];
   try {
     if (!st.shop) { const sh = await pf(env, "/shops.json"); const s0 = (sh || []).find(x => /shopify/i.test(x.sales_channel || "")) || (sh || [])[0]; if (!s0) return { error: "לא נמצאה חנות מחוברת ב-Printify" }; st.shop = s0.id; st.shopName = s0.title; }
+    if (st.cat?.hoodie?.bpn && /zip/i.test(st.cat.hoodie.bpn)) {
+      for (const k of Object.keys(st.done)) if (k.endsWith(":hoodie")) { try { if (st.done[k] !== "skip") await pf(env, `/shops/${st.shop}/products/${st.done[k]}.json`, "DELETE"); } catch {} delete st.done[k]; }
+      delete st.cat.hoodie; log.push("hoodie: הוחלף לקפוצ׳ון רגיל");
+    }
     let n = 0;
     for (const d of POD) {
       const types = d.k.includes("baby") ? ["bodysuit", "kidtee"] : ["tee", "hoodie", "mug"];
