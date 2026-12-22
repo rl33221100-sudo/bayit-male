@@ -34,7 +34,7 @@ export default {
     const t = new Date(event.scheduledTime);
     ctx.waitUntil((async () => {
       try { await runDeals(env); } catch {}
-      if (env.PRINTIFY_TOKEN) { try { await podSync(env, 3); } catch {} }
+      if (env.PRINTIFY_TOKEN) { try { await podSync(env, 5); } catch {} }
       if (t.getUTCHours() % 6 === 0) { try { await runAlerts(env); } catch {} }
       if (t.getUTCHours() === 6) { if (t.getUTCDay() === 0) { try { await runNewsletter(env); } catch {} try { await pingIndexNow(env); } catch {} } else { try { await pingIndexNow(env, ["/deals", "/deals/50-plus", ...Object.keys(BCATS).map(c => "/deals/" + c), "/trending", "/price", "/shop"]); } catch {} } }
     })());
