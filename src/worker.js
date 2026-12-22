@@ -100,7 +100,7 @@ export default {
     if (p === "/deals") return dealsPage(url, env);
     { const m = p.match(/^\/deals\/([a-z0-9-]{2,30})$/); if (m) { if (m[1] === "50-plus" || BCATS[m[1]]) return dealsPage(url, env, m[1]); return Response.redirect(url.origin + "/deals", 301); } }
     if (p === "/shop") return shopPage(url, env);
-    { const mg = p.match(/^\/shop\/go\/([a-z0-9-]{2,60}:[a-z]{2,12})$/); if (mg) { const st = await podState(env); const x = (st.ext || {})[mg[1]]; try { await doJSON(env, "cinc", { m: "shopclk", d: mg[1] }); } catch {} return x && x.u ? Response.redirect(x.u, 302) : Response.redirect(url.origin + "/shop", 302); } }
+    { const mg = p.match(/^\/shop\/go\/((?:aop:)?[a-z0-9-]{2,60}:[a-z]{2,12})$/); if (mg) { const st = await podState(env); const x = (st.ext || {})[mg[1]]; try { await doJSON(env, "cinc", { m: "shopclk", d: mg[1] }); } catch {} return x && x.u ? Response.redirect(x.u, 302) : Response.redirect(url.origin + "/shop", 302); } }
     if (p === "/price") return priceIndex(url);
     { const m = p.match(/^\/price\/([a-z0-9-]{2,80})$/); if (m) return priceCountry(url, env, m[1]); }
     if (p === "/trending") return trendingPage(url, env);
@@ -1543,8 +1543,14 @@ async function shopPage(url, env) {
     const main = items[0][1];
     return `<div class="pc"><img src="${esc(main.img || "/pod/" + d.s + ".png")}" alt="${esc(d.t)}" loading="lazy"><h3>${esc(d.t)}</h3><p>${esc(d.d)}</p><div class="pb">${items.map(([k, v]) => `<a href="/shop/go/${esc(k)}" rel="nofollow">${esc(v.t.split(" – ").pop())}${v.p ? " · " + (v.p / 100).toFixed(2) + " ₪" : ""}</a>`).join("")}</div></div>`;
   }).join("");
+  const aop = AOP.map(d => {
+    const items = Object.entries(E).filter(([k, v]) => k.startsWith("aop:" + d.s + ":") && v.u);
+    if (!items.length) return "";
+    const main = items[0][1];
+    return `<div class="pc"><img src="${esc(main.img)}" alt="${esc(d.t)}" loading="lazy"><h3>${esc(d.t)}</h3><p>${esc(d.d)}</p><div class="pb">${items.map(([k, v]) => `<a href="/shop/go/${esc(k)}" rel="nofollow">${esc(v.t.split(" – ").pop())}${v.p ? " · " + (v.p / 100).toFixed(2) + " ₪" : ""}</a>`).join("")}</div></div>`;
+  }).join("");
   const css = `<style>.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:16px 0}.pc{background:#fff;border:1px solid #e3e6e6;border-radius:12px;padding:10px;text-align:center}.pc img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#f3f3f3}.pc h3{margin:8px 0 4px;font-size:17px}.pc p{font-size:13px;color:#555;margin:0 0 8px}.pb{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.pb a{background:#febd69;color:#111;padding:6px 10px;border-radius:20px;font-size:13px;text-decoration:none;font-weight:700}</style>`;
-  const body = `${css}<h1>🎨 חנות העיצובים של Findly</h1><p>חולצות, קפוצ׳ונים, ספלים ובגדי תינוקות בעיצובים מקוריים. כל פריט מודפס לפי הזמנה ונשלח אליכם ישירות.</p>${cards ? `<div class="pg">${cards}</div>` : "<p>המוצרים עולים ממש עכשיו. חזרו בעוד כמה שעות.</p>"}`;
+  const body = `${css}<h1>🎨 חנות העיצובים של Findly</h1><p>חולצות, קפוצ׳ונים, ספלים ובגדי תינוקות בעיצובים מקוריים. כל פריט מודפס לפי הזמנה ונשלח אליכם ישירות.</p>${aop ? `<h2>👗 שמלות, חצאיות, חלוקי כלה ועוד לאירועים</h2><div class="pg">${aop}</div>` : ""}${cards ? `<h2>👕 חולצות, ספלים ובגדי תינוקות</h2><div class="pg">${cards}</div>` : "<p>המוצרים עולים ממש עכשיו. חזרו בעוד כמה שעות.</p>"}`;
   return html(shell("חנות העיצובים של Findly – חולצות, ספלים ובגדי תינוקות", "עיצובים מקוריים על חולצות, קפוצ׳ונים, ספלים ובגדי תינוקות: Shabbat Mode, Jerusalem, Dad Mode ועוד. מודפס לפי הזמנה.", url.origin + "/shop", body));
 }
 
