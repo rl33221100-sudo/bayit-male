@@ -186,6 +186,76 @@ DESIGNS = [
  ('Rose Meadow – Coral Lilac', 'rose-meadow-coral-lilac', 16, lambda R: garden(R, '#f7e7df', ['#f0c4b4', '#e9b9c9', '#c9d6b0'], ['#6f9a5a', '#88ad6a', '#5e8a52'], [('#ec7a62', '#f6a88f', '#c4483a'), ('#a98bd0', '#c9b4e6', '#7a5aa8'), ('#f09ab0', '#f8c4d0', '#c85a78'), ('#f2b84a', '#f8d68a', '#c8862a')], '#c4483a')),
 ]
 
+# ---------- collection 2: 50 more couture prints ----------
+def mix(c, t, f):
+    a = [int(c[i:i+2], 16) for i in (1, 3, 5)]; b = [int(t[i:i+2], 16) for i in (1, 3, 5)]
+    return '#' + ''.join(f'{round(x + (y - x) * f):02x}' for x, y in zip(a, b))
+def fl(c): return (c, mix(c, '#ffffff', .35), mix(c, '#000000', .35))
+GARDEN2 = [ # name, bg, wash, leaf, flower colours, centre
+ ('Midnight Peony – Noir Rose', '#15121a', '#3a2a3e', '#2f4a3a', ['#c2185b', '#e57399', '#f2b3c6'], '#e8c06a'),
+ ('Black Garden – Crimson', '#101010', '#2a1a1a', '#2e4434', ['#b3122e', '#d9475f', '#f0a0a8'], '#d4af37'),
+ ('Ivory Bloom – Sage Gold', '#f7f3ea', '#e4dcc8', '#7f9b78', ['#e8b4a6', '#d9a24a', '#f2d4c8'], '#b08d57'),
+ ('Lilac Dream – Plum', '#f3eef8', '#ddd0ea', '#8aa08a', ['#9b6fc3', '#c8a2e0', '#6a3d8f'], '#e0b04a'),
+ ('Coral Reef Garden', '#fdf0ea', '#f7d2c4', '#6f9a7a', ['#f2694f', '#f7a072', '#e94f6b'], '#8a2b2b'),
+ ('Champagne Rose', '#f6ecdf', '#eadbc6', '#9aa58b', ['#d6a7a1', '#e7c4b4', '#b8857a'], '#a8823c'),
+ ('Emerald Night – Gold Bloom', '#0d2e26', '#164638', '#2f7a5e', ['#e8c06a', '#f2dca0', '#c98f3a'], '#7a2a3a'),
+ ('Sapphire Garden', '#0f1f4a', '#1c3270', '#3c6a8a', ['#7fa8e8', '#c9d8f2', '#e8b4c8'], '#e6c77a'),
+ ('Burgundy Velvet Bloom', '#3a0d1c', '#5a1a2e', '#4d5e3a', ['#d65a7a', '#f2a0b4', '#e8c06a'], '#f2e6d0'),
+ ('Sunset Tropic', '#fff1e0', '#fbd8b4', '#3f8a5a', ['#ff6f3c', '#ffb347', '#e94f6b'], '#7a2a1a'),
+ ('Powder Blue Blossom', '#eef4fa', '#d4e3f0', '#8aa6a0', ['#7a9cc6', '#f2b8c6', '#c9d8f2'], '#c9a227'),
+ ('Fuchsia Fiesta', '#fff3f8', '#fbd3e6', '#4f8a5a', ['#d81b78', '#ff7ab6', '#ffb347'], '#5e0f30'),
+ ('Olive Grove Bloom', '#f1ede0', '#dcd6bc', '#6b7a3a', ['#c9962b', '#e8b4a6', '#a8572e'], '#4f3a1a'),
+ ('Mauve Romance', '#f4e8ec', '#e3cbd4', '#8a9a80', ['#a8637e', '#d39ab0', '#7a3a58'], '#d4af37'),
+ ('Peach Chiffon', '#fff4ec', '#fde0cc', '#9ab08a', ['#f5a07a', '#f8c8a8', '#e07a7a'], '#b5543f'),
+ ('Teal Lagoon Florals', '#e8f4f2', '#c8e4e0', '#2f7a72', ['#0f7c7a', '#f28a73', '#f6c6a8'], '#1a3a3a'),
+ ('Ruby Garden – Cream', '#faf3e6', '#efe0c4', '#5f7a4a', ['#9b1b30', '#cf3a52', '#e8a0a8'], '#d4af37'),
+ ('Lavender Fields', '#f6f2fb', '#e2d8f2', '#7a9a6a', ['#8a6bc8', '#b8a0e8', '#e8c6f2'], '#f2c84a'),
+ ('Marigold Bloom', '#fdf6e4', '#f6e2b0', '#6a8a3a', ['#f0a020', '#e86a20', '#f6d06a'], '#7a3a10'),
+ ('Navy Blossom – Blush', '#14213d', '#22325a', '#3f6a6a', ['#f4b6c2', '#f8d4dc', '#e88aa0'], '#e6c77a'),
+ ('Wine & Gold Peony', '#2a0a14', '#44121f', '#3e4a2a', ['#8e1a4a', '#c43a6a', '#e8c06a'], '#f2e6d0'),
+ ('Mint Garden Party', '#eefaf4', '#cdeedd', '#3e8f6a', ['#f28aa0', '#f6c06a', '#8ac8e8'], '#c4483a'),
+ ('Rose Quartz Bloom', '#fbeff0', '#f3d6da', '#9aa890', ['#e8a0b0', '#f6c8d2', '#c87890'], '#b08d57'),
+ ('Copper Autumn', '#f5e8da', '#e8cfb2', '#7a6a3a', ['#b8592e', '#d98a4a', '#8a2b2b'], '#3a2a10'),
+ ('Hydrangea Blue', '#f2f6fb', '#d8e4f2', '#6f9a7a', ['#5a7ac8', '#8aa8e0', '#b8a0e0'], '#f2e6d0'),
+ ('Poppy Meadow', '#fbf6ea', '#efe4c8', '#5f8a4a', ['#e0301e', '#f26a4f', '#1a1a1a'], '#1a1a1a'),
+ ('Orchid Luxe', '#2a1236', '#43205a', '#3f5a4a', ['#d070c8', '#f0a8e8', '#f2d06a'], '#f8f0e0'),
+ ('Blush & Navy Garden', '#fbe9ea', '#f2d0d2', '#3c4f6a', ['#1f3a6a', '#4f73a8', '#e88aa0'], '#c9a227'),
+ ('Golden Hour Florals', '#fbf0d8', '#f2dca8', '#8a8a3a', ['#e8a03a', '#d86a4a', '#f2c8a0'], '#6a3a1a'),
+ ('Ivory Noir Roses', '#f5f1ea', '#e2dbcf', '#3a3a3a', ['#1a1a1a', '#5a5a5a', '#b8b8b8'], '#c9a227'),
+]
+BAROQUE2 = [
+ ('Royal Baroque – Black Gold', '#0e0e10', '#c9a04a', '#e6c77a'),
+ ('Royal Baroque – Emerald Gold', '#0d3d30', '#c9a04a', '#e6c77a'),
+ ('Royal Baroque – Burgundy Gold', '#4a0f1e', '#c9a04a', '#ecd08a'),
+ ('Royal Baroque – Ivory Gold', '#f6efe0', '#a8822c', '#c9a04a'),
+ ('Royal Baroque – Blush Rose Gold', '#f4dcd6', '#b76e79', '#d4a0a0'),
+ ('Royal Baroque – Sapphire Silver', '#0d2a6b', '#c9ced8', '#eef0f4'),
+ ('Royal Baroque – Plum Gold', '#3a1d40', '#d4af37', '#f1d47a'),
+ ('Royal Baroque – Teal Copper', '#0f4b52', '#c87941', '#e3a26b'),
+ ('Royal Baroque – Black Silver', '#121212', '#b8bcc4', '#e6e8ec'),
+ ('Royal Baroque – Champagne Navy', '#efe4cc', '#14213d', '#2c3e66'),
+]
+INDIGO2 = [
+ ('Watercolor Wash – Blush Mauve', '#f8eef0', ['#c87890', '#e0a8b8', '#a85878', '#f2ccd6'], '#b08d57'),
+ ('Watercolor Wash – Sage Mist', '#f0f2ea', ['#6f8a6a', '#9ab08a', '#c4d0b4', '#4f6a4a'], '#b08d57'),
+ ('Watercolor Wash – Lilac Haze', '#f5f1f8', ['#8a6bc8', '#b8a0e0', '#d8c8ee', '#6a4aa8'], '#c9a227'),
+ ('Watercolor Wash – Teal Sea', '#eef6f5', ['#1f7a78', '#4fa8a0', '#8ac8c0', '#145a58'], '#c9a227'),
+ ('Watercolor Wash – Terracotta', '#f8efe6', ['#c0603d', '#e08a5f', '#f0b896', '#8a3a20'], '#6b3b26'),
+ ('Watercolor Wash – Ink Black', '#f4f2ee', ['#1a1a1a', '#4a4a4a', '#8a8a8a', '#2a2a2a'], '#c9a227'),
+ ('Watercolor Wash – Emerald', '#eef5f0', ['#0d5a40', '#2f8a6b', '#7ab89a', '#0a3d2c'], '#d4af37'),
+ ('Watercolor Wash – Ruby', '#faf0f0', ['#9b1b30', '#cf3a52', '#e88a98', '#6a0f20'], '#d4af37'),
+ ('Watercolor Wash – Golden Sand', '#faf4e6', ['#c9962b', '#e3bd5b', '#f0d898', '#8a6a1a'], '#6a4a1a'),
+ ('Watercolor Wash – Midnight', '#e8ecf4', ['#14213d', '#2c3e66', '#5a6a8a', '#0a1428'], '#e6c77a'),
+]
+def slug(t): 
+    import re; return re.sub(r'[^a-z0-9]+', '-', t.lower().replace('&', 'and')).strip('-')
+for _i, _d in enumerate(GARDEN2):
+    DESIGNS.append((_d[0], slug(_d[0]), 100 + _i, (lambda bg, wc, leaf, cols, centre: lambda R: garden(R, bg, [wc, mix(wc, bg, .4), mix(wc, '#ffffff', .2)], [leaf, mix(leaf, '#ffffff', .25), mix(leaf, '#000000', .2)], [fl(c) for c in cols], centre))(*_d[1:])))
+for _i, (_t, _bg, _g1, _g2) in enumerate(BAROQUE2):
+    DESIGNS.append((_t, slug(_t), 200 + _i, (lambda bg, g1, g2: lambda R: baroque(R, bg, g1, g2))(_bg, _g1, _g2)))
+for _i, (_t, _bg, _bl, _go) in enumerate(INDIGO2):
+    DESIGNS.append((_t, slug(_t), 300 + _i, (lambda bg, blues, gold: lambda R: indigo(R, bg, blues, gold))(_bg, _bl, _go)))
+
 def save(s, tile):
     rgb = cv2.cvtColor(tile, cv2.COLOR_BGRA2BGR) if tile.shape[2] == 4 else tile
     big = np.tile(rgb, (SIZE // T + 1, SIZE // T + 1, 1))[:SIZE, :SIZE]
