@@ -91,6 +91,21 @@ D['bar-mitzvah-boy']=svg(tallit_stripes(480,'#2f5d9e')+T(750,900,'BAR MITZVAH',1
 D['bat-mitzvah-girl']=svg(heart(750,560,'#d1477a',2.2)+T(750,960,'BAT MITZVAH',190)+T(750,1180,'GIRL',250,fill='#d1477a')+T(750,1320,'TWELVE AND FABULOUS',70,font='Montserrat',weight='bold',ls=8))
 D['mazel-tov-newlyweds']=svg(glasses(750,620,INK,EV)+T(750,1090,'MAZEL TOV',210)+T(750,1300,'NEWLYWEDS',190,fill=EV))
 
+# ---- 2026-12-23 ----
+def grad_cap(cx,cy,c,acc):
+    return f'<path d="M{cx} {cy-150} L{cx+300} {cy-40} L{cx} {cy+70} L{cx-300} {cy-40}Z" fill="{c}"/><path d="M{cx-170} {cy+10} v110 q170 80 340 0 v-110 l-170 60z" fill="{c}"/><path d="M{cx} {cy-40} L{cx+230} {cy+10} v150" fill="none" stroke="{acc}" stroke-width="14"/><rect x="{cx+212}" y="{cy+150}" width="36" height="80" rx="10" fill="{acc}"/>'
+def tree(cx,cy,c,acc):
+    s=f'<rect x="{cx-30}" y="{cy}" width="60" height="230" rx="12" fill="{c}"/>'
+    s+=''.join(f'<circle cx="{cx+x}" cy="{cy+y}" r="{r}" fill="{acc}"/>' for x,y,r in [(0,-130,150),(-140,-30,110),(140,-30,110),(-90,-230,100),(90,-230,100)])
+    s+=''.join(f'<circle cx="{cx+x}" cy="{cy+y}" r="22" fill="#d1477a"/>' for x,y in [(-60,-120),(70,-60),(20,-250),(-150,-10),(160,-170)])
+    return s
+STAR='<path d="M750 420 l60 120 l130 20 l-95 92 l22 130 l-117 -62 l-117 62 l22 -130 l-95 -92 l130 -20z" fill="#5aa9e6"/>'
+D['best-man-on-duty']=svg(rings(750,560,INK,EV)+T(750,980,'BEST MAN',230)+T(750,1200,'ON DUTY',200,fill=EV)+T(750,1340,'RINGS · SPEECH · DANCE FLOOR',58,font='Montserrat',weight='bold',ls=5))
+D['brit-guest-of-honor']=svg(STAR+T(750,1000,'GUEST',230)+T(750,1200,'OF HONOR',170,fill='#5aa9e6')+T(750,1340,'MY VERY FIRST PARTY',66,font='Montserrat',weight='bold',ls=8))
+D['still-dancing-anniversary']=svg(heart(670,560,'#d1477a',1.8)+heart(840,600,EV,1.8)+T(750,1000,'STILL',230)+T(750,1220,'DANCING',220,fill='#d1477a')+T(750,1360,'TOGETHER SINCE THE CHUPPAH',56,font='Montserrat',weight='bold',ls=5))
+D['graduate-class-2027']=svg(grad_cap(750,600,INK,EV)+T(750,1060,'GRADUATE',220)+T(750,1270,'CLASS OF 2027',150,fill=EV)+T(750,1400,'NEXT STOP · EVERYWHERE',62,font='Montserrat',weight='bold',ls=8))
+D['tu-bishvat-he']=svg(tree(750,560,INK,'#3f8f4e')+T(750,1150,rtl('ט"ו בשבט'),250,font='Open Sans',weight='bold')+T(750,1360,rtl('שמח ופורח'),140,font='Open Sans',weight='bold',fill='#3f8f4e'))
+
 for k,v in D.items():
     if os.path.exists(f'{OUT}/{k}.png'): continue
     cairosvg.svg2png(bytestring=v.encode(),write_to=f'{OUT}/{k}.png',output_width=4500,output_height=5400)
