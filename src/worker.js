@@ -1477,7 +1477,10 @@ async function podSync(env, max = 3) {
     let n = 0;
     const COUT = AOP.filter(x => (x.tags || []).includes("couture print"));
     const jobs = [];
-    for (const ty of ["dance", "dress", "skirt", "kimono", "pencil", "tdress", "hawaii", "tie", "satinpj", "puffer", "varsity", "leggings", "sbra", "hoodie2", "joggers", "wsweat", "wshorts", "mpj"]) for (const d of COUT) jobs.push([ty, d]);
+    for (const ty of ["dance", "dress", "skirt", "kimono", "pencil", "tdress"]) for (const d of COUT) jobs.push([ty, d]);
+    const RES = AOP.filter(x => (x.tags || []).includes("resort print"));
+    for (const ty of ["kimono", "tdress", "hawaii", "wshorts", "mshorts", "skirt", "tote", "scarf"]) for (const d of RES) jobs.push([ty, d]);
+    for (const ty of ["hawaii", "tie", "satinpj", "puffer", "varsity", "leggings", "sbra", "hoodie2", "joggers", "wsweat", "wshorts", "mpj"]) for (const d of COUT) jobs.push([ty, d]);
     for (const ty of ["dance", "dress", "robe", "hawaii", "tie", "skirt", "kimono", "mbomber", "sundress", "pjset", "tdress", "pencil", "scarf", "bomber", "tote"])
       for (const d of AOP.filter(x => x.k === AOPT[ty].for || (x.k === "fashion" && FASHION_T.includes(ty)))) jobs.push([ty, d]);
     for (const [ty, d] of jobs) {
@@ -1589,14 +1592,16 @@ async function shopPage(url, env) {
     return `<div class="pc"><a href="/shop/${pslug(items[0][0])}"><img src="${esc(main.img)}" alt="${esc(d.t)}" loading="lazy"></a><h3>${esc(d.t)}</h3><p>${esc(d.d)}</p><div class="pb">${items.map(([k, v]) => `<a href="/shop/go/${esc(k)}" rel="nofollow">${esc(v.t.split(" – ").pop())}${v.p ? " · " + (v.p / 100).toFixed(2) + " ₪" : ""}</a>`).join("")}</div></div>`;
   };
   const isCout = d => (d.tags || []).includes("couture print");
+  const isRes = d => (d.tags || []).includes("resort print");
   const women = t => !MEN.includes(t) && !SPORT.includes(t) && !WARM.includes(t);
   const couture = AOP.filter(isCout).map(d => aopCard(d, women)).join("");
-  const aop = AOP.filter(d => !isCout(d)).map(d => aopCard(d, women)).join("");
-  const men = AOP.map(d => aopCard(d, t => MEN.includes(t))).join("");
+  const resort = AOP.filter(isRes).map(d => aopCard(d, () => true)).join("");
+  const aop = AOP.filter(d => !isCout(d) && !isRes(d)).map(d => aopCard(d, women)).join("");
+  const men = AOP.filter(d => !isRes(d)).map(d => aopCard(d, t => MEN.includes(t))).join("");
   const sport = AOP.map(d => aopCard(d, t => SPORT.includes(t))).join("");
   const warm = AOP.map(d => aopCard(d, t => WARM.includes(t))).join("");
   const css = `<style>.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:16px 0}.pc{background:#fff;border:1px solid #e3e6e6;border-radius:12px;padding:10px;text-align:center}.pc img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#f3f3f3}.pc h3{margin:8px 0 4px;font-size:17px}.pc p{font-size:13px;color:#555;margin:0 0 8px}.pb{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.pb a{background:#febd69;color:#111;padding:6px 10px;border-radius:20px;font-size:13px;text-decoration:none;font-weight:700}</style>`;
-  const body = `${css}<p><a href="/" style="font-weight:700">→ חזרה לחנות Findly הרגילה</a> · <a href="/deals">מבצעים</a></p><h1>👗 Findly Fashion</h1><div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0">${Object.entries(SHOPCATS).map(([k, x]) => `<a href="/shop/c/${k}" style="background:#f1ece3;padding:6px 12px;border-radius:20px;text-decoration:none;color:#333;font-size:13px">${esc(x.he)}</a>`).join("")}</div><p>שמלות ערב, חצאיות, קימונו, חלוקי כלה, ועוד חולצות וספלים, בעיצובים מקוריים. כל פריט מודפס במיוחד לפי הזמנה ונשלח אליכם ישירות.</p>${couture ? `<h2>✨ Findly Couture – קולקציית ערב חדשה</h2><p>הדפסי פרחים בצבעי מים, פיוניות על שחור ועיטורי זהב מלכותיים, על שמלות ארוכות, שמלות סקייטר, חצאיות וקימונו.</p><div class="pg">${couture}</div>` : ""}${aop ? `<h2>👗 שמלות, חצאיות, חלוקי כלה ועוד לאירועים</h2><div class="pg">${aop}</div>` : ""}${sport ? `<h2>🧘 ספורט ונוחות – טייצים, קפוצ׳ונים, ג׳וגרים ומכנסונים</h2><div class="pg">${sport}</div>` : ""}${warm ? `<h2>🧥 ג׳קטים ופיג׳מות סאטן</h2><div class="pg">${warm}</div>` : ""}${men ? `<h2>🤵 לגברים – חולצות מכופתרות, ג׳קטים, עניבות ופיג׳מות</h2><div class="pg">${men}</div>` : ""}${cards ? `<h2>👕 חולצות, ספלים ובגדי תינוקות</h2><div class="pg">${cards}</div>` : "<p>המוצרים עולים ממש עכשיו. חזרו בעוד כמה שעות.</p>"}`;
+  const body = `${css}<p><a href="/" style="font-weight:700">→ חזרה לחנות Findly הרגילה</a> · <a href="/deals">מבצעים</a></p><h1>👗 Findly Fashion</h1><div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0">${Object.entries(SHOPCATS).map(([k, x]) => `<a href="/shop/c/${k}" style="background:#f1ece3;padding:6px 12px;border-radius:20px;text-decoration:none;color:#333;font-size:13px">${esc(x.he)}</a>`).join("")}</div><p>שמלות ערב, חצאיות, קימונו, חלוקי כלה, ועוד חולצות וספלים, בעיצובים מקוריים. כל פריט מודפס במיוחד לפי הזמנה ונשלח אליכם ישירות.</p>${couture ? `<h2>✨ Findly Couture – קולקציית ערב חדשה</h2><p>הדפסי פרחים בצבעי מים, פיוניות על שחור ועיטורי זהב מלכותיים, על שמלות ארוכות, שמלות סקייטר, חצאיות וקימונו.</p><div class="pg">${couture}</div>` : ""}${resort ? `<h2>🏝️ קולקציית נופש – טרופי, הדרים, אריחים וים</h2><p>קימונו לחוף, שמלות קיץ, חולצות הוואי, מכנסונים, תיקים וצעיפים בהדפסים מקוריים.</p><div class="pg">${resort}</div>` : ""}${aop ? `<h2>👗 שמלות, חצאיות, חלוקי כלה ועוד לאירועים</h2><div class="pg">${aop}</div>` : ""}${sport ? `<h2>🧘 ספורט ונוחות – טייצים, קפוצ׳ונים, ג׳וגרים ומכנסונים</h2><div class="pg">${sport}</div>` : ""}${warm ? `<h2>🧥 ג׳קטים ופיג׳מות סאטן</h2><div class="pg">${warm}</div>` : ""}${men ? `<h2>🤵 לגברים – חולצות מכופתרות, ג׳קטים, עניבות ופיג׳מות</h2><div class="pg">${men}</div>` : ""}${cards ? `<h2>👕 חולצות, ספלים ובגדי תינוקות</h2><div class="pg">${cards}</div>` : "<p>המוצרים עולים ממש עכשיו. חזרו בעוד כמה שעות.</p>"}`;
   return html(shell("Findly Fashion – שמלות ערב, חלוקי כלה ובגדים מעוצבים", "שמלות ערב ואירועים, חצאיות, קימונו, חלוקי סאטן לכלה וחולצות בעיצובים מקוריים של Findly. מודפס לפי הזמנה.", url.origin + "/shop", body));
 }
 
@@ -1610,11 +1615,12 @@ const SHOPCATS = {
   "activewear": { t: ["leggings", "sbra", "joggers", "wshorts"], h: "Printed Leggings, Sports Bras & Joggers", he: "טייצים, חזיות ספורט וג׳וגרים", d: "High-waisted yoga leggings, sports bras, joggers and relaxed shorts in bold original prints. Comfortable, stretchy and printed to order." },
   "hoodies-sweatshirts": { t: ["hoodie2", "wsweat", "hoodie"], h: "All-Over Print Hoodies & Sweatshirts", he: "קפוצ׳ונים וסווטשירטים", d: "Cozy pullover hoodies and crewneck sweatshirts covered edge to edge in Findly's floral and baroque prints. Printed to order." },
   "jackets": { t: ["puffer", "varsity", "bomber", "mbomber"], h: "Puffer, Varsity & Bomber Jackets", he: "ג׳קטים: פאפר, קולג׳ ובומבר", d: "Statement jackets – women's puffer, varsity and bomber jackets plus men's bombers – in original all-over prints. Printed to order." },
+  "resort": { t: ["kimono", "tdress", "hawaii", "wshorts", "mshorts", "skirt", "tote", "scarf"], tag: "resort print", h: "Resort & Vacation Wear", he: "קולקציית נופש", d: "Beach kimonos, summer T-shirt dresses, Hawaiian shirts, shorts, totes and scarves in original tropical, citrus, Mediterranean tile and ocean prints. Printed to order in all sizes and shipped worldwide." },
   "mens": { t: ["hawaii", "tie", "mpj", "mbomber"], h: "Men's Button Shirts, Ties & Matching Sets", he: "לגברים: חולצות, עניבות ופיג׳מות", d: "Men's button-up shirts, neckties and pajama sets in the same prints as our dresses – so couples can match at weddings and events. Printed to order." }
 };
 async function shopCat(url, env, c) {
   const C = SHOPCATS[c]; const st = await podState(env); const E = st.ext || {};
-  const items = Object.entries(E).filter(([k, v]) => v.u && C.t.includes(k.split(":").pop()));
+  const items = Object.entries(E).filter(([k, v]) => v.u && C.t.includes(k.split(":").pop()) && (!C.tag || ((AOP.find(d => d.s === k.split(":")[1]) || {}).tags || []).includes(C.tag)));
   const css = `<style>.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin:16px 0}.pc{background:#fff;border:1px solid #e3e6e6;border-radius:12px;padding:8px;text-align:center;text-decoration:none;color:inherit}.pc img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#f3f3f3}.pc b{display:block;font-size:14px;margin:6px 0 2px}.cl{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.cl a{background:#f1ece3;padding:6px 12px;border-radius:20px;text-decoration:none;color:#333;font-size:13px}</style>`;
   const nav = `<div class="cl">${Object.entries(SHOPCATS).map(([k, x]) => `<a href="/shop/c/${k}"${k === c ? ' style="background:#febd69;font-weight:700"' : ""}>${esc(x.he)}</a>`).join("")}</div>`;
   const grid = items.map(([k, v]) => `<a class="pc" href="/shop/${pslug(k)}"><img src="${esc(v.img)}" alt="${esc(v.t)}" loading="lazy"><b>${esc(v.t)}</b>${v.p ? (v.p / 100).toFixed(2) + " ₪" : ""}</a>`).join("");
@@ -1650,7 +1656,8 @@ const AOPT = {
   varsity: { bp: 1499, label: "Women's Varsity Jacket", img: "sq", for: "none" },
   wshorts: { bp: 925, label: "Women's Relaxed Shorts", img: "sq", for: "none" },
   satinpj: { bp: 1037, label: "Satin Pajamas", img: "sq", for: "none" },
-  mpj: { bp: 1490, label: "Men's Pajama Set", img: "sq", for: "none" }
+  mpj: { bp: 1490, label: "Men's Pajama Set", img: "sq", for: "none" },
+  mshorts: { bp: 856, label: "Men's Board Shorts", img: "sq", for: "none" }
 };
 async function aopCatalog(env, st, ty) {
   st.acat = st.acat || {};
