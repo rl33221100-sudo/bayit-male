@@ -18,7 +18,7 @@ import SEASON from "../content/season.json";
 const MODEL = "claude-haiku-5-5";
 const LIMIT = 20, WINDOW = 10 * 60e3;
 const hits = new Map();
-const CATS = { baby: "תינוקות", home: "עיצוב הבית", sport: "ספורט", tools: "כלי עבודה ושיפוץ" };
+const CATS = { baby: "תינוקות", home: "עיצוב הבית", sport: "ספורט", tools: "כלי עבודה ושיפוץ", fashion: "אופנה" };
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 const cut = (v, n) => String(v ?? "").slice(0, n);
@@ -45,6 +45,7 @@ export default {
     const canon = String(env.CANONICAL_HOST || "").toLowerCase().replace(/[^a-z0-9.-]/g, "");
     if (canon) {
       const u0 = new URL(req.url);
+      if (u0.hostname === canon && u0.protocol === "http:") { u0.protocol = "https:"; u0.port = ""; return Response.redirect(u0.toString(), 301); }
       if (u0.hostname !== canon && (u0.hostname.endsWith(".workers.dev") || u0.hostname === "www." + canon)) {
         u0.hostname = canon; u0.protocol = "https:"; u0.port = "";
         return Response.redirect(u0.toString(), 301);
@@ -282,11 +283,12 @@ async function article(slug, env, url, lang = "") {
   const sec = a.sections.map(s => `<h2>${esc(s.h)}</h2>` +
     (s.p ? `<p>${esc(s.p)}</p>` : "") +
     (s.list ? `<ul class="l">${s.list.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "") +
+    (s.shop ? `<p style="display:flex;flex-wrap:wrap;gap:8px">${s.shop.map(x => `<a href="${esc(x.href)}" style="background:#febd69;color:#111;padding:10px 16px;border-radius:22px;font-weight:700;text-decoration:none">${esc(x.n)} ←</a>`).join("")}</p>` : "") +
     (s.items ? `<div class="pr">${s.items.map(i => `<div><span><b>${esc(i.n)}</b>${esc(i.why)}</span><a href="${esc(amz(env, i.q))}" target="_blank" rel="nofollow sponsored noopener">לראות מחירים באמזון</a></div>`).join("")}</div>` : "")).join("");
   const ld = { "@context": "https://schema.org", "@type": "Article", headline: a.title, description: a.desc, datePublished: a.date, inLanguage: "he", image: img.src, publisher: { "@type": "Organization", name: "בית מלא" } };
   const body = `<section class="hero" style="background-image:url('${esc(img.src)}')"><div><span class="tag">${esc(CATS[a.cat])}</span><h1>${esc(a.title)}</h1><p>${esc(a.desc)}</p></div></section>
 <main><p class="lead">${esc(a.intro)}</p>${sec}
-<div class="cta"><b style="font-size:22px">צריכים עזרה לבחור?</b><br>העוזר האישי של Findly ימליץ לכם בדיוק מה לקנות.<br><a href="/#${esc(a.cat)}">לכל המוצרים ב${esc(CATS[a.cat])}</a></div>
+<div class="cta"><b style="font-size:22px">צריכים עזרה לבחור?</b><br>העוזר האישי של Findly ימליץ לכם בדיוק מה לקנות.<br><a href="${a.cat === "fashion" ? "/shop" : "/#" + esc(a.cat)}">לכל המוצרים ב${esc(CATS[a.cat])}</a></div>
 <p style="font-size:13px;color:var(--mut);margin-top:24px">צילום: ${esc(img.credit || "")}</p></main>`;
   const alt = `<link rel="alternate" hreflang="he" href="${url.origin}/maamar/${a.slug}">${Object.keys(LN).map(l => `<link rel="alternate" hreflang="${l}" href="${url.origin}/${l}/maamar/${a.slug}">`).join("")}<link rel="alternate" hreflang="x-default" href="${url.origin}/en/maamar/${a.slug}">`;
   if (lang) ld.inLanguage = lang;
