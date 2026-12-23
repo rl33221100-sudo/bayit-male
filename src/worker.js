@@ -781,7 +781,7 @@ async function admin(req, env, act) {
   }
   if (act === "act" && b.act === "podredo") { const st = await podState(env); let n = 0; for (const [k, id] of Object.entries(st.done || {})) { if (!k.endsWith(":" + b.type)) continue; if (id && id !== "skip") { try { await pf(env, `/shops/${st.shop}/products/${id}.json`, "DELETE"); n++; } catch {} } delete st.done[k]; if (st.ext) delete st.ext[k]; } if (st.cat) delete st.cat[b.type]; await podSave(env, st); return json({ ok: true, deleted: n }); }
   if (act === "act" && b.act === "podreset") { const st = await podState(env); let n = 0; for (const [k, id] of Object.entries(st.done || {})) { if (id && id !== "skip") { try { await pf(env, `/shops/${st.shop}/products/${id}.json`, "DELETE"); n++; } catch {} } } await podSave(env, { shop: st.shop, shopName: st.shopName, bps: st.bps }); return json({ ok: true, deleted: n }); }
-  if (act === "act" && b.act === "podreprice") { const st = await podState(env); const out = []; const keys = Object.entries(st.done || {}).filter(([k, id]) => id && id !== "skip").slice(b.from || 0, (b.from || 0) + 8); for (const [k, id] of keys) { try { const p0 = await podReprice(env, st, id); out.push(k + ": " + (p0 / 100)); if (st.ext && st.ext[k]) st.ext[k].p = p0; } catch (e) { out.push(k + ": ✗ " + e.message.slice(0, 120)); } } await podSave(env, st); return json({ ok: true, out, total: Object.keys(st.done || {}).length }); }
+  if (act === "act" && b.act === "podreprice") { const st = await podState(env); const out = []; const keys = Object.entries(st.done || {}).filter(([k, id]) => id && id !== "skip" && (!b.premium || podMult(k) > 2)).slice(b.from || 0, (b.from || 0) + 8); for (const [k, id] of keys) { try { const p0 = await podReprice(env, st, id, k); out.push(k + ": " + (p0 / 100)); if (st.ext && st.ext[k]) st.ext[k].p = p0; } catch (e) { out.push(k + ": ✗ " + e.message.slice(0, 120)); } } await podSave(env, st); return json({ ok: true, out, total: Object.entries(st.done || {}).filter(([k, id]) => id && id !== "skip" && (!b.premium || podMult(k) > 2)).length }); }
   if (act === "act" && b.act === "podcat") { const st = await podState(env); if (!st.bps) { const l = await pf(env, "/catalog/blueprints.json"); st.bps = (l || []).map(x => [x.id, x.title]); await podSave(env, st); } const re = new RegExp(String(b.q || "").slice(0, 80), "i"); const hits = st.bps.filter(x => re.test(x[1])).slice(0, 60); if (b.bp) { const pps = await pf(env, `/catalog/blueprints/${b.bp}/print_providers.json`); const out = []; for (const pp of (pps || []).slice(0, 3)) { const v = await pf(env, `/catalog/blueprints/${b.bp}/print_providers/${pp.id}/variants.json`); out.push({ pp: pp.id, t: pp.title, n: (v.variants || []).length, ex: (v.variants || []).slice(0, 2).map(x => ({ t: x.title, ph: x.placeholders })) }); } return json({ hits, pps: out }); } return json({ hits }); }
   if (act === "act" && b.act === "podsync") return json(await podSync(env, Math.min(6, parseInt(b.max) || 3)));
   if (act === "list" && b.what === "pod") { const st = await podState(env);
@@ -1469,7 +1469,7 @@ async function podSync(env, max = 3) {
     let n = 0;
     const COUT = AOP.filter(x => (x.tags || []).includes("couture print"));
     const jobs = [];
-    for (const ty of ["dance", "dress", "skirt", "kimono", "pencil", "tdress", "hawaii", "tie"]) for (const d of COUT) jobs.push([ty, d]);
+    for (const ty of ["dance", "dress", "skirt", "kimono", "pencil", "tdress", "hawaii", "tie", "satinpj", "puffer", "varsity", "leggings", "sbra", "hoodie2", "joggers", "wsweat", "wshorts", "mpj"]) for (const d of COUT) jobs.push([ty, d]);
     for (const ty of ["dance", "dress", "robe", "hawaii", "tie", "skirt", "kimono", "mbomber", "sundress", "pjset", "tdress", "pencil", "scarf", "bomber", "tote"])
       for (const d of AOP.filter(x => x.k === AOPT[ty].for || (x.k === "fashion" && FASHION_T.includes(ty)))) jobs.push([ty, d]);
     for (const [ty, d] of jobs) {
@@ -1502,7 +1502,7 @@ async function podSync(env, max = 3) {
             tags: [...d.tags, "findly"]
           };
           const pr = await pf(env, `/shops/${st.shop}/products.json`, "POST", body);
-          try { await podFx(env); const vs = (pr.variants || []).filter(v => v.is_enabled && v.cost).map(v => ({ id: v.id, price: podPrice(v.cost), is_enabled: true })); if (vs.length) await pf(env, `/shops/${st.shop}/products/${pr.id}.json`, "PUT", { variants: vs }); } catch (e) { log.push(key + ": תמחור " + e.message); }
+          try { await podFx(env); const vs = (pr.variants || []).filter(v => v.is_enabled && v.cost).map(v => ({ id: v.id, price: podPrice(v.cost, podMult(key)), is_enabled: true })); if (vs.length) await pf(env, `/shops/${st.shop}/products/${pr.id}.json`, "PUT", { variants: vs }); } catch (e) { log.push(key + ": תמחור " + e.message); }
           try { await pf(env, `/shops/${st.shop}/products/${pr.id}/publish.json`, "POST", { title: true, description: true, images: true, variants: true, tags: true, keyFeatures: true, shipping_template: true }); } catch (e) { log.push(key + ": נוצר, פרסום נכשל " + e.message); st.err.unshift({ key: key + " publish", at: Date.now(), e: String(e.message).slice(0, 300) }); }
           st.done[key] = pr.id; log.push(key + ": ✓");
         } catch (e) { st.err.unshift({ key, at: Date.now(), e: String(e.message || e).slice(0, 300) }); st.err = st.err.slice(0, 30); log.push(key + ": ✗ " + String(e.message || e).slice(0, 160)); if (/→ 4(01|03)/.test(String(e.message))) break; }
@@ -1520,11 +1520,14 @@ async function podSync(env, max = 3) {
 // העלות מ-Printify בדולר (סנטים), החנות ב-Shopify בשקלים: עלות × שער × 1.9, מעוגל ל-X9.90 ₪
 let POD_FX = 0;
 async function podFx(env) { if (!POD_FX) { try { const f = await fxRates(env); POD_FX = f && f.ILS ? f.ILS : 3.7; } catch { POD_FX = 3.7; } } return POD_FX; }
-const podPrice = cost => { const ils = cost * (POD_FX || 3.7) * 1.9; return Math.ceil(ils / 1000) * 1000 - 10; };
-async function podReprice(env, st, id) {
+const podPrice = (cost, m = 1.9) => { const ils = cost * (POD_FX || 3.7) * m; return Math.ceil(ils / 1000) * 1000 - 10; };
+// פרימיום: הדפסי Couture ובגדי ערב/חלוקים/ג׳קטים – מרווח גבוה יותר
+const PREMIUM_T = ["dance", "dress", "kimono", "robe", "satinpj", "puffer", "varsity", "hawaii"];
+const podMult = key => { if (!key || !key.startsWith("aop:")) return 1.9; const [, s, ty] = key.split(":"); const d = AOP.find(x => x.s === s); return ((d && (d.tags || []).includes("couture print")) || PREMIUM_T.includes(ty)) ? 2.4 : 1.9; };
+async function podReprice(env, st, id, key) {
   await podFx(env);
   const pr = await pf(env, `/shops/${st.shop}/products/${id}.json`);
-  const vs = (pr.variants || []).filter(v => v.is_enabled && v.cost).map(v => ({ id: v.id, price: podPrice(v.cost), is_enabled: true }));
+  const vs = (pr.variants || []).filter(v => v.is_enabled && v.cost).map(v => ({ id: v.id, price: podPrice(v.cost, podMult(key)), is_enabled: true }));
   if (!vs.length) return 0;
   await pf(env, `/shops/${st.shop}/products/${id}.json`, "PUT", { variants: vs });
   try { await pf(env, `/shops/${st.shop}/products/${id}/publish.json`, "POST", { title: false, description: false, images: false, variants: true, tags: false, keyFeatures: false, shipping_template: true }); } catch {}
@@ -1570,7 +1573,7 @@ async function shopPage(url, env) {
     const main = items[0][1];
     return `<div class="pc"><a href="/shop/${pslug(items[0][0])}"><img src="${esc(main.img || "/pod/" + d.s + ".png")}" alt="${esc(d.t)}" loading="lazy"></a><h3>${esc(d.t)}</h3><p>${esc(d.d)}</p><div class="pb">${items.map(([k, v]) => `<a href="/shop/go/${esc(k)}" rel="nofollow">${esc(v.t.split(" – ").pop())}${v.p ? " · " + (v.p / 100).toFixed(2) + " ₪" : ""}</a>`).join("")}</div></div>`;
   }).join("");
-  const MEN = ["hawaii", "mbomber", "tie"];
+  const MEN = ["hawaii", "mbomber", "tie", "mpj"], SPORT = ["leggings", "sbra", "hoodie2", "joggers", "wsweat", "wshorts"], WARM = ["puffer", "varsity", "satinpj"];
   const aopCard = (d, keep) => {
     const items = Object.entries(E).filter(([k, v]) => k.startsWith("aop:" + d.s + ":") && v.u && keep(k.split(":").pop()));
     if (!items.length) return "";
@@ -1578,12 +1581,14 @@ async function shopPage(url, env) {
     return `<div class="pc"><a href="/shop/${pslug(items[0][0])}"><img src="${esc(main.img)}" alt="${esc(d.t)}" loading="lazy"></a><h3>${esc(d.t)}</h3><p>${esc(d.d)}</p><div class="pb">${items.map(([k, v]) => `<a href="/shop/go/${esc(k)}" rel="nofollow">${esc(v.t.split(" – ").pop())}${v.p ? " · " + (v.p / 100).toFixed(2) + " ₪" : ""}</a>`).join("")}</div></div>`;
   };
   const isCout = d => (d.tags || []).includes("couture print");
-  const women = t => !MEN.includes(t);
+  const women = t => !MEN.includes(t) && !SPORT.includes(t) && !WARM.includes(t);
   const couture = AOP.filter(isCout).map(d => aopCard(d, women)).join("");
   const aop = AOP.filter(d => !isCout(d)).map(d => aopCard(d, women)).join("");
   const men = AOP.map(d => aopCard(d, t => MEN.includes(t))).join("");
+  const sport = AOP.map(d => aopCard(d, t => SPORT.includes(t))).join("");
+  const warm = AOP.map(d => aopCard(d, t => WARM.includes(t))).join("");
   const css = `<style>.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:16px 0}.pc{background:#fff;border:1px solid #e3e6e6;border-radius:12px;padding:10px;text-align:center}.pc img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#f3f3f3}.pc h3{margin:8px 0 4px;font-size:17px}.pc p{font-size:13px;color:#555;margin:0 0 8px}.pb{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.pb a{background:#febd69;color:#111;padding:6px 10px;border-radius:20px;font-size:13px;text-decoration:none;font-weight:700}</style>`;
-  const body = `${css}<p><a href="/" style="font-weight:700">→ חזרה לחנות Findly הרגילה</a> · <a href="/deals">מבצעים</a></p><h1>👗 Findly Fashion</h1><p>שמלות ערב, חצאיות, קימונו, חלוקי כלה, ועוד חולצות וספלים, בעיצובים מקוריים. כל פריט מודפס במיוחד לפי הזמנה ונשלח אליכם ישירות.</p>${couture ? `<h2>✨ Findly Couture – קולקציית ערב חדשה</h2><p>הדפסי פרחים בצבעי מים, פיוניות על שחור ועיטורי זהב מלכותיים, על שמלות ארוכות, שמלות סקייטר, חצאיות וקימונו.</p><div class="pg">${couture}</div>` : ""}${aop ? `<h2>👗 שמלות, חצאיות, חלוקי כלה ועוד לאירועים</h2><div class="pg">${aop}</div>` : ""}${men ? `<h2>🤵 לגברים – חולצות מכופתרות, ג׳קטים ועניבות</h2><div class="pg">${men}</div>` : ""}${cards ? `<h2>👕 חולצות, ספלים ובגדי תינוקות</h2><div class="pg">${cards}</div>` : "<p>המוצרים עולים ממש עכשיו. חזרו בעוד כמה שעות.</p>"}`;
+  const body = `${css}<p><a href="/" style="font-weight:700">→ חזרה לחנות Findly הרגילה</a> · <a href="/deals">מבצעים</a></p><h1>👗 Findly Fashion</h1><p>שמלות ערב, חצאיות, קימונו, חלוקי כלה, ועוד חולצות וספלים, בעיצובים מקוריים. כל פריט מודפס במיוחד לפי הזמנה ונשלח אליכם ישירות.</p>${couture ? `<h2>✨ Findly Couture – קולקציית ערב חדשה</h2><p>הדפסי פרחים בצבעי מים, פיוניות על שחור ועיטורי זהב מלכותיים, על שמלות ארוכות, שמלות סקייטר, חצאיות וקימונו.</p><div class="pg">${couture}</div>` : ""}${aop ? `<h2>👗 שמלות, חצאיות, חלוקי כלה ועוד לאירועים</h2><div class="pg">${aop}</div>` : ""}${sport ? `<h2>🧘 ספורט ונוחות – טייצים, קפוצ׳ונים, ג׳וגרים ומכנסונים</h2><div class="pg">${sport}</div>` : ""}${warm ? `<h2>🧥 ג׳קטים ופיג׳מות סאטן</h2><div class="pg">${warm}</div>` : ""}${men ? `<h2>🤵 לגברים – חולצות מכופתרות, ג׳קטים, עניבות ופיג׳מות</h2><div class="pg">${men}</div>` : ""}${cards ? `<h2>👕 חולצות, ספלים ובגדי תינוקות</h2><div class="pg">${cards}</div>` : "<p>המוצרים עולים ממש עכשיו. חזרו בעוד כמה שעות.</p>"}`;
   return html(shell("Findly Fashion – שמלות ערב, חלוקי כלה ובגדים מעוצבים", "שמלות ערב ואירועים, חצאיות, קימונו, חלוקי סאטן לכלה וחולצות בעיצובים מקוריים של Findly. מודפס לפי הזמנה.", url.origin + "/shop", body));
 }
 
@@ -1605,7 +1610,17 @@ const AOPT = {
   pjset: { bp: 828, label: "Pajama Set", img: "sq", for: "pattern" },
   bomber: { bp: 799, label: "Bomber Jacket", img: "sq", for: "pattern" },
   tote: { bp: 836, label: "Tote Bag", img: "sq", for: "pattern" },
-  mbomber: { bp: 433, label: "Men's Bomber Jacket", img: "sq", for: "none" }
+  mbomber: { bp: 433, label: "Men's Bomber Jacket", img: "sq", for: "none" },
+  leggings: { bp: 516, label: "High Waisted Yoga Leggings", img: "sq", for: "none" },
+  sbra: { bp: 1725, label: "Sports Bra", img: "sq", for: "none" },
+  hoodie2: { bp: 450, label: "Pullover Hoodie", img: "sq", for: "none" },
+  joggers: { bp: 591, label: "Athletic Joggers", img: "sq", for: "none" },
+  wsweat: { bp: 1486, label: "Women's Crewneck Sweatshirt", img: "sq", for: "none" },
+  puffer: { bp: 1391, label: "Women's Puffer Jacket", img: "sq", for: "none" },
+  varsity: { bp: 1499, label: "Women's Varsity Jacket", img: "sq", for: "none" },
+  wshorts: { bp: 925, label: "Women's Relaxed Shorts", img: "sq", for: "none" },
+  satinpj: { bp: 1037, label: "Satin Pajamas", img: "sq", for: "none" },
+  mpj: { bp: 1490, label: "Men's Pajama Set", img: "sq", for: "none" }
 };
 async function aopCatalog(env, st, ty) {
   st.acat = st.acat || {};
@@ -1648,7 +1663,7 @@ async function aopOne(env, st, d, ty, log) {
     tags: [...d.tags, "findly", "event"]
   };
   const pr = await pf(env, `/shops/${st.shop}/products.json`, "POST", body);
-  try { await podFx(env); const vs = (pr.variants || []).filter(v => v.is_enabled && v.cost).map(v => ({ id: v.id, price: podPrice(v.cost), is_enabled: true })); if (vs.length) await pf(env, `/shops/${st.shop}/products/${pr.id}.json`, "PUT", { variants: vs }); } catch (e) { log.push(key + ": תמחור " + e.message); }
+  try { await podFx(env); const vs = (pr.variants || []).filter(v => v.is_enabled && v.cost).map(v => ({ id: v.id, price: podPrice(v.cost, podMult(key)), is_enabled: true })); if (vs.length) await pf(env, `/shops/${st.shop}/products/${pr.id}.json`, "PUT", { variants: vs }); } catch (e) { log.push(key + ": תמחור " + e.message); }
   try { await pf(env, `/shops/${st.shop}/products/${pr.id}/publish.json`, "POST", { title: true, description: true, images: true, variants: true, tags: true, keyFeatures: true, shipping_template: true }); } catch (e) { st.err.unshift({ key: key + " publish", at: Date.now(), e: String(e.message).slice(0, 300) }); }
   st.done[key] = pr.id; log.push(key + ": ✓");
 }
