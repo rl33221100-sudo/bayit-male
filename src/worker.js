@@ -1469,7 +1469,7 @@ async function podSync(env, max = 3) {
     let n = 0;
     const COUT = AOP.filter(x => (x.tags || []).includes("couture print"));
     const jobs = [];
-    for (const ty of ["dance", "dress", "skirt", "kimono", "pencil", "tdress"]) for (const d of COUT) jobs.push([ty, d]);
+    for (const ty of ["dance", "dress", "skirt", "kimono", "pencil", "tdress", "hawaii", "tie"]) for (const d of COUT) jobs.push([ty, d]);
     for (const ty of ["dance", "dress", "robe", "hawaii", "tie", "skirt", "kimono", "mbomber", "sundress", "pjset", "tdress", "pencil", "scarf", "bomber", "tote"])
       for (const d of AOP.filter(x => x.k === AOPT[ty].for || (x.k === "fashion" && FASHION_T.includes(ty)))) jobs.push([ty, d]);
     for (const [ty, d] of jobs) {
@@ -1570,14 +1570,20 @@ async function shopPage(url, env) {
     const main = items[0][1];
     return `<div class="pc"><a href="/shop/${pslug(items[0][0])}"><img src="${esc(main.img || "/pod/" + d.s + ".png")}" alt="${esc(d.t)}" loading="lazy"></a><h3>${esc(d.t)}</h3><p>${esc(d.d)}</p><div class="pb">${items.map(([k, v]) => `<a href="/shop/go/${esc(k)}" rel="nofollow">${esc(v.t.split(" – ").pop())}${v.p ? " · " + (v.p / 100).toFixed(2) + " ₪" : ""}</a>`).join("")}</div></div>`;
   }).join("");
-  const aop = AOP.map(d => {
-    const items = Object.entries(E).filter(([k, v]) => k.startsWith("aop:" + d.s + ":") && v.u);
+  const MEN = ["hawaii", "mbomber", "tie"];
+  const aopCard = (d, keep) => {
+    const items = Object.entries(E).filter(([k, v]) => k.startsWith("aop:" + d.s + ":") && v.u && keep(k.split(":").pop()));
     if (!items.length) return "";
     const main = items[0][1];
     return `<div class="pc"><a href="/shop/${pslug(items[0][0])}"><img src="${esc(main.img)}" alt="${esc(d.t)}" loading="lazy"></a><h3>${esc(d.t)}</h3><p>${esc(d.d)}</p><div class="pb">${items.map(([k, v]) => `<a href="/shop/go/${esc(k)}" rel="nofollow">${esc(v.t.split(" – ").pop())}${v.p ? " · " + (v.p / 100).toFixed(2) + " ₪" : ""}</a>`).join("")}</div></div>`;
-  }).join("");
+  };
+  const isCout = d => (d.tags || []).includes("couture print");
+  const women = t => !MEN.includes(t);
+  const couture = AOP.filter(isCout).map(d => aopCard(d, women)).join("");
+  const aop = AOP.filter(d => !isCout(d)).map(d => aopCard(d, women)).join("");
+  const men = AOP.map(d => aopCard(d, t => MEN.includes(t))).join("");
   const css = `<style>.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:16px 0}.pc{background:#fff;border:1px solid #e3e6e6;border-radius:12px;padding:10px;text-align:center}.pc img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#f3f3f3}.pc h3{margin:8px 0 4px;font-size:17px}.pc p{font-size:13px;color:#555;margin:0 0 8px}.pb{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.pb a{background:#febd69;color:#111;padding:6px 10px;border-radius:20px;font-size:13px;text-decoration:none;font-weight:700}</style>`;
-  const body = `${css}<p><a href="/" style="font-weight:700">→ חזרה לחנות Findly הרגילה</a> · <a href="/deals">מבצעים</a></p><h1>👗 Findly Fashion</h1><p>שמלות ערב, חצאיות, קימונו, חלוקי כלה, ועוד חולצות וספלים, בעיצובים מקוריים. כל פריט מודפס במיוחד לפי הזמנה ונשלח אליכם ישירות.</p>${aop ? `<h2>👗 שמלות, חצאיות, חלוקי כלה ועוד לאירועים</h2><div class="pg">${aop}</div>` : ""}${cards ? `<h2>👕 חולצות, ספלים ובגדי תינוקות</h2><div class="pg">${cards}</div>` : "<p>המוצרים עולים ממש עכשיו. חזרו בעוד כמה שעות.</p>"}`;
+  const body = `${css}<p><a href="/" style="font-weight:700">→ חזרה לחנות Findly הרגילה</a> · <a href="/deals">מבצעים</a></p><h1>👗 Findly Fashion</h1><p>שמלות ערב, חצאיות, קימונו, חלוקי כלה, ועוד חולצות וספלים, בעיצובים מקוריים. כל פריט מודפס במיוחד לפי הזמנה ונשלח אליכם ישירות.</p>${couture ? `<h2>✨ Findly Couture – קולקציית ערב חדשה</h2><p>הדפסי פרחים בצבעי מים, פיוניות על שחור ועיטורי זהב מלכותיים, על שמלות ארוכות, שמלות סקייטר, חצאיות וקימונו.</p><div class="pg">${couture}</div>` : ""}${aop ? `<h2>👗 שמלות, חצאיות, חלוקי כלה ועוד לאירועים</h2><div class="pg">${aop}</div>` : ""}${men ? `<h2>🤵 לגברים – חולצות מכופתרות, ג׳קטים ועניבות</h2><div class="pg">${men}</div>` : ""}${cards ? `<h2>👕 חולצות, ספלים ובגדי תינוקות</h2><div class="pg">${cards}</div>` : "<p>המוצרים עולים ממש עכשיו. חזרו בעוד כמה שעות.</p>"}`;
   return html(shell("Findly Fashion – שמלות ערב, חלוקי כלה ובגדים מעוצבים", "שמלות ערב ואירועים, חצאיות, קימונו, חלוקי סאטן לכלה וחולצות בעיצובים מקוריים של Findly. מודפס לפי הזמנה.", url.origin + "/shop", body));
 }
 
