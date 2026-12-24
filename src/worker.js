@@ -219,11 +219,8 @@ async function localized(req, env, url, lang, path, ctx) {
     for (const mm of x.matchAll(/>([^<>]*)</g)) if (HE.test(mm[1])) want.add(mm[1].trim());
     for (const mm of x.matchAll(/\s(?:content|alt|title|placeholder|aria-label)="([^"]*)"/g)) if (HE.test(mm[1])) want.add(mm[1].trim()); });
   const list = [...want].filter(Boolean), map = {};
-  for (let i = 0; i < list.length; i += 1000) {
-    const chunk = list.slice(i, i + 1000), groups = [];
-    for (let j = 0; j < chunk.length; j += 250) groups.push(chunk.slice(j, j + 250));
-    (await Promise.all(groups.map(g => translateStrings(env, lang, g, true).catch(() => ({}))))).forEach(o => Object.assign(map, o));
-  }
+  const budget = { n: 180 };
+  for (let i = 0; i < list.length; i += 250) { try { Object.assign(map, await translateStrings(env, lang, list.slice(i, i + 250), true, budget)); } catch {} }
   const missing = list.filter(t => map[t] == null).length;
   const tx = (raw, attr) => { const t = raw.trim(); const v = map[t]; if (v == null) return raw; const out = attr ? esc(v) : String(v).replace(/&(?![a-z#0-9]+;)/gi, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); return raw.replace(t, () => out); };
   h = parts.map((x, i) => i % 2 ? x : x.replace(/>([^<>]*)</g, (all, t) => HE.test(t) ? ">" + tx(t) + "<" : all).replace(/(\s(?:content|alt|title|placeholder|aria-label)=")([^"]*)"/g, (all, a, t) => HE.test(t) ? a + tx(t, 1) + '"' : all)).join("");
@@ -723,7 +720,7 @@ async function translate(req, env) {
 }
 // גיבוב מהיר (בלי crypto) למפתחות תרגום של דפים שלמים – חוסך זמן מעבד
 const fnv = t => { let a = 0x811c9dc5, b = 0x01000193 ^ t.length; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b ^ c, 2246822519); } return (a >>> 0).toString(36) + (b >>> 0).toString(36) + t.length.toString(36); };
-async function translateStrings(env, lang, list, fast = false) {
+async function translateStrings(env, lang, list, fast = false, budget = null) {
   const items = [...new Set(list.map(x => cut(x, 400).trim()).filter(Boolean))].slice(0, 300);
   const keys = fast ? items.map(t => "lx:" + lang + ":" + fnv(t)) : await Promise.all(items.map(t => sha(t).then(h => (lang === "he" ? "t2:" : "t:") + lang + ":" + h)));
   const map = {}, miss = [];
@@ -733,7 +730,9 @@ async function translateStrings(env, lang, list, fast = false) {
   }
   if (miss.length && env.ANTHROPIC_API_KEY) {
     for (let i = 0; i < miss.length; i += 60) {
+      if (budget && budget.n <= 0) break;
       const part = miss.slice(i, i + 60);
+      if (budget) budget.n -= part.length;
       try {
         const t = await claude(env, { max_tokens: 6000, system: `Translate each string in the JSON array into ${LN[lang] || "Hebrew"}. These are UI texts and product texts of an online shopping site. Only where the text literally contains "בית מלא", write "Findly" instead. Never add the word "Findly" anywhere else. Keep every product brand and model name exactly as written in the source (for example "BalanceFrom", "LG", "Heyday"); never replace or invent a brand. Keep numbers, symbols, URLs and emoji. Keep it short and natural. Reply with a JSON array of the same length and order, nothing else.`, messages: [{ role: "user", content: JSON.stringify(part.map(k => items[k])) }] });
         const arr = JSON.parse(t.slice(t.indexOf("["), t.lastIndexOf("]") + 1));
