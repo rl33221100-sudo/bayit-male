@@ -187,7 +187,7 @@ async function home(req, env, url, reg = null) {
        .replace("/*STORES*/[]", JSON.stringify(STORES).replace(/</g, "\\u003c"))
        .replace("/*SUP*/[]", JSON.stringify(await supShowcase(env)).replace(/</g, "\\u003c"))
        .replace("/*GEO*/''", JSON.stringify(String(req.cf?.country || "").slice(0, 2)))
-       .replace("</head>", `${SKIM}<script type="application/ld+json">${JSON.stringify([{ "@context": "https://schema.org", "@type": "WebSite", name: "Findly", url: url.origin + "/", potentialAction: { "@type": "SearchAction", target: url.origin + "/?q={search_term_string}", "query-input": "required name=search_term_string" } }, { "@context": "https://schema.org", "@type": "Organization", name: "Findly", url: url.origin + "/" }])}</script>
+       .replace("</head>", `${THEME}${SKIM}<script type="application/ld+json">${JSON.stringify([{ "@context": "https://schema.org", "@type": "WebSite", name: "Findly", url: url.origin + "/", potentialAction: { "@type": "SearchAction", target: url.origin + "/?q={search_term_string}", "query-input": "required name=search_term_string" } }, { "@context": "https://schema.org", "@type": "Organization", name: "Findly", url: url.origin + "/" }])}</script>
 <link rel="alternate" hreflang="he" href="${url.origin}/">${Object.keys(LN).map(l => `<link rel="alternate" hreflang="${l === "zh" ? "zh-Hans" : l}" href="${url.origin}/${l}/">`).join("")}<link rel="alternate" hreflang="x-default" href="${url.origin}/en/">
 <link rel="canonical" href="${url.origin}/">\n<meta property="og:image" content="${url.origin}/brand/findly-cover.png">\n<meta property="og:image:width" content="1640">\n<meta property="og:image:height" content="624">\n</head>`);
   if (reg) h = h.replace("</head>", '<meta name="robots" content="noindex">\n</head>');
@@ -197,9 +197,9 @@ async function home(req, env, url, reg = null) {
 // ===== גרסאות שפה מלאות בצד השרת: /en/, /en/deals, /en/stores, /en/shop ... (כל 16 השפות) =====
 const LOC_PATHS = /^(?!shop\/go\/)(?:deals|stores|shop|best|vs|gifts|guide|season|under|maamarim|maamar)(?:[\/?#]|$)/;
 async function localized(req, env, url, lang, path, ctx) {
-  const cache = caches.default, key = new Request(url.origin + "/__loc/v8/" + lang + path);
+  const cache = caches.default, key = new Request(url.origin + "/__loc/v9/" + lang + path);
   try { const hit = await cache.match(key); if (hit) return hit; } catch {}
-  const dkey = "lph3:" + lang + path, ttl = path.startsWith("/deals") ? 3 * 3600e3 : path.startsWith("/shop") ? 6 * 3600e3 : 24 * 3600e3;
+  const dkey = "lph4:" + lang + path, ttl = path.startsWith("/deals") ? 3 * 3600e3 : path.startsWith("/shop") ? 6 * 3600e3 : 24 * 3600e3;
   try { const g = await doJSON(env, "tget", { keys: [dkey] }); const v = g[dkey] && JSON.parse(g[dkey]); if (v && Date.now() - v.at < ttl) { const res = new Response(v.h, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=900", "content-language": lang } }); if (ctx) ctx.waitUntil(cache.put(key, res.clone()).catch(() => {})); return res; } } catch {}
   const inner = new URL(url.origin + path);
   let r, m;
@@ -244,12 +244,23 @@ async function localized(req, env, url, lang, path, ctx) {
   return res;
 }
 
+// ===== שפת עיצוב Findly (בהשראת סרטון המותג): שמנת, ירוק אמרלד, זכוכית רכה, פונט Poppins/Heebo =====
+const THEME = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style id="fl-theme">:root{--acc:#0fa37a;--hi:#0fa37a;--plum:#0e2a22;--bg:light-dark(#fbf8f3,#0c1311);--page:light-dark(#f6f1e9,#0a100e);--panel:light-dark(#fffdf9,#131b18);--card:light-dark(#ffffff,#17211d);--line:light-dark(#ece4d6,#25322c);--ink:light-dark(#1a1f1c,#f2efe8);--mut:light-dark(#6a6860,#a6ada7);--sup:light-dark(#eef8f3,#10211b)}
+body{font-family:"Heebo","Poppins",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+h1,h2,h3,.logo,.fl{font-family:"Poppins","Heebo",system-ui,sans-serif;letter-spacing:-.01em}
+.logo{font-weight:600!important;gap:8px!important}.logo b,.fl b{background:none!important;color:inherit!important;padding:0!important;font-weight:inherit}
+.logo::before{width:36px!important;height:36px!important;border-radius:10px;box-shadow:0 4px 14px #0fa37a55}
+a.btn,.btn,button.go,.cta a,.bg,.bob{background:linear-gradient(135deg,#1fc28a,#0a8f86)!important;color:#fff!important;border:0!important;box-shadow:0 6px 18px #0fa37a40}
+.sg a,.bt a,.bo a,.hgr>a,.pc,.fq details{border-radius:18px!important;box-shadow:0 2px 14px #0000000d;border:1px solid var(--line)!important;background:var(--card)}
+.tag{background:#ffffffb3;color:#0e2a22;backdrop-filter:blur(8px);border-radius:999px}
+</style>`;
 let TAGS_JSON = "{}", SKIM = "", CFG_JSON = "{}", GEO_NOW = "";
 function shell(title, desc, url, body, extraHead = "", lang = "") {
   const dir = !lang || lang === "ar" ? "rtl" : "ltr";
   return `<!DOCTYPE html><html lang="${lang || "he"}" dir="${dir}"><head>${lang ? `<script>window.__LANG=${JSON.stringify(lang)};</script>` : ""}<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} | Findly</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(url)}">
-<script>window.__GEO=${JSON.stringify(GEO_NOW)};window.__CFG=${CFG_JSON};</script><script src="/tr.js?v=20261224"></script>${SKIM}<style>html.trw body{opacity:0}</style>
+${THEME}<script>window.__GEO=${JSON.stringify(GEO_NOW)};window.__CFG=${CFG_JSON};</script><script src="/tr.js?v=20261224b"></script>${SKIM}<style>html.trw body{opacity:0}</style>
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#131921"><meta property="og:site_name" content="Findly"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">${/og:image/.test(extraHead || "") ? "" : `<meta property="og:image" content="${(() => { try { return new URL(url).origin; } catch { return ""; } })()}/brand/findly-cover.png"><meta property="og:image:width" content="1640"><meta property="og:image:height" content="624"><meta name="twitter:card" content="summary_large_image">`}${extraHead}
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
