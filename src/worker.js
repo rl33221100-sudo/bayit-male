@@ -197,9 +197,9 @@ async function home(req, env, url, reg = null) {
 // ===== גרסאות שפה מלאות בצד השרת: /en/, /en/deals, /en/stores, /en/shop ... (כל 16 השפות) =====
 const LOC_PATHS = /^(?!shop\/go\/)(?:deals|stores|shop|best|vs|gifts|guide|season|under|maamarim|maamar)(?:[\/?#]|$)/;
 async function localized(req, env, url, lang, path, ctx) {
-  const cache = caches.default, key = new Request(url.origin + "/__loc/v7/" + lang + path);
+  const cache = caches.default, key = new Request(url.origin + "/__loc/v8/" + lang + path);
   try { const hit = await cache.match(key); if (hit) return hit; } catch {}
-  const dkey = "lph2:" + lang + path, ttl = path.startsWith("/deals") ? 3 * 3600e3 : path.startsWith("/shop") ? 6 * 3600e3 : 24 * 3600e3;
+  const dkey = "lph3:" + lang + path, ttl = path.startsWith("/deals") ? 3 * 3600e3 : path.startsWith("/shop") ? 6 * 3600e3 : 24 * 3600e3;
   try { const g = await doJSON(env, "tget", { keys: [dkey] }); const v = g[dkey] && JSON.parse(g[dkey]); if (v && Date.now() - v.at < ttl) { const res = new Response(v.h, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=900", "content-language": lang } }); if (ctx) ctx.waitUntil(cache.put(key, res.clone()).catch(() => {})); return res; } } catch {}
   const inner = new URL(url.origin + path);
   let r, m;
@@ -1920,7 +1920,8 @@ function dealSane(title, q, price) {
   if (BIG_RE.test(qq) && /vacuum|laptop|\btv\b|television|monitor|tablet|drone|console|refrigerator|washer|projector|treadmill|mattress|scooter|e-?bike|robot/i.test(qq) && price < 40) return false;
   return true;
 }
-const ebayDeals = async env => (await doJSON(env, "dget", {})).filter(d => d.store !== "eBay" || dealSane(d.title, d.q, d.p || parseFloat(String(d.price || "").replace(/[^0-9.]/g, "")))).map(d => d.store === "eBay" ? { ...d, url: ebayItem(env, d.url) } : d);
+const dedupeDeals = list => { const seen = new Set(); return list.filter(d => { const k = String(d.title || "").toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 32); if (!k) return true; if (seen.has(k)) return false; seen.add(k); return true; }); };
+const ebayDeals = async env => dedupeDeals((await doJSON(env, "dget", {})).filter(d => d.store !== "eBay" || dealSane(d.title, d.q, d.p || parseFloat(String(d.price || "").replace(/[^0-9.]/g, "")))).map(d => d.store === "eBay" ? { ...d, url: ebayItem(env, d.url) } : d));
 function bestLinks(env, q, cat) {
   const E = encodeURIComponent;
   const ak = String(env.ALI_SHORTKEY || "").replace(/[^A-Za-z0-9_-]/g, "");
