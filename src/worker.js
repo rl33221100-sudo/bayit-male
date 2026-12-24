@@ -250,7 +250,7 @@ const THEME = `<link rel="preconnect" href="https://fonts.googleapis.com"><link 
 body{font-family:"Heebo","Poppins",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 h1,h2,h3,.logo,.fl{font-family:"Poppins","Heebo",system-ui,sans-serif;letter-spacing:-.01em}
 .logo{font-weight:600!important;gap:8px!important}.logo b,.fl b{background:none!important;color:inherit!important;padding:0!important;font-weight:inherit}
-.logo::before{width:36px!important;height:36px!important;border-radius:10px;box-shadow:0 4px 14px #0fa37a55}
+.logo::before{background-image:url(/favicon.svg?v=2)!important;width:36px!important;height:36px!important;border-radius:10px;box-shadow:0 4px 14px #0fa37a55}
 a.btn,.btn,button.go,.cta a,.bg,.bob{background:linear-gradient(135deg,#1fc28a,#0a8f86)!important;color:#fff!important;border:0!important;box-shadow:0 6px 18px #0fa37a40}
 .sg a,.bt a,.bo a,.hgr>a,.pc,.fq details{border-radius:18px!important;box-shadow:0 2px 14px #0000000d;border:1px solid var(--line)!important;background:var(--card)}
 .tag{background:#ffffffb3;color:#0e2a22;backdrop-filter:blur(8px);border-radius:999px}
