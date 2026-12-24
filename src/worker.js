@@ -197,9 +197,9 @@ async function home(req, env, url, reg = null) {
 // ===== גרסאות שפה מלאות בצד השרת: /en/, /en/deals, /en/stores, /en/shop ... (כל 16 השפות) =====
 const LOC_PATHS = /^(?!shop\/go\/)(?:deals|stores|shop|best|vs|gifts|guide|season|under|maamarim|maamar)(?:[\/?#]|$)/;
 async function localized(req, env, url, lang, path, ctx) {
-  const cache = caches.default, key = new Request(url.origin + "/__loc/v9/" + lang + path);
+  const cache = caches.default, key = new Request(url.origin + "/__loc/v10/" + lang + path);
   try { const hit = await cache.match(key); if (hit) return hit; } catch {}
-  const dkey = "lph4:" + lang + path, ttl = path.startsWith("/deals") ? 3 * 3600e3 : path.startsWith("/shop") ? 6 * 3600e3 : 24 * 3600e3;
+  const dkey = "lph5:" + lang + path, ttl = path.startsWith("/deals") ? 3 * 3600e3 : path.startsWith("/shop") ? 6 * 3600e3 : 24 * 3600e3;
   try { const g = await doJSON(env, "tget", { keys: [dkey] }); const v = g[dkey] && JSON.parse(g[dkey]); if (v && Date.now() - v.at < ttl) { const res = new Response(v.h, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=900", "content-language": lang } }); if (ctx) ctx.waitUntil(cache.put(key, res.clone()).catch(() => {})); return res; } } catch {}
   const inner = new URL(url.origin + path);
   let r, m;
@@ -254,6 +254,17 @@ h1,h2,h3,.logo,.fl{font-family:"Poppins","Heebo",system-ui,sans-serif;letter-spa
 a.btn,.btn,button.go,.cta a,.bg,.bob{background:linear-gradient(135deg,#1fc28a,#0a8f86)!important;color:#fff!important;border:0!important;box-shadow:0 6px 18px #0fa37a40}
 .sg a,.bt a,.bo a,.hgr>a,.pc,.fq details{border-radius:18px!important;box-shadow:0 2px 14px #0000000d;border:1px solid var(--line)!important;background:var(--card)}
 .tag{background:#ffffffb3;color:#0e2a22;backdrop-filter:blur(8px);border-radius:999px}
+.logo{gap:0!important}.logo::before{margin-inline-end:9px!important}
+body{background:light-dark(#f6f1e9,#0a100e)!important}
+header.mk{background:linear-gradient(120deg,#0c241d,#12392d)!important}.mk2{background:#123328!important}
+section.sh{background:radial-gradient(900px 420px at 50% 0%,#dff5ea 0%,transparent 70%),linear-gradient(180deg,light-dark(#fbf8f3,#0f1a16),light-dark(#f6f1e9,#0a100e))!important;color:light-dark(#1a1f1c,#f2efe8)!important}
+section.sh h1,section.sh p,section.sh .shw>*:not(form){color:light-dark(#1a1f1c,#f2efe8)!important}
+section.sh h1{font-weight:700;letter-spacing:-.02em}
+section.sh button:not(.go),section.sh a.chip{background:#ffffffcc!important;color:#1a3a30!important;border:1px solid #d9eee4!important;box-shadow:0 2px 10px #0fa37a14;backdrop-filter:blur(8px)}
+.srch{border:1px solid #d9eee4!important;box-shadow:0 10px 30px #0fa37a22!important;border-radius:16px!important;overflow:hidden}
+button.go,.btn{background:linear-gradient(135deg,#1fc28a,#0a8f86)!important;color:#fff!important;font-weight:600}
+a.gfb{background:linear-gradient(90deg,#0fa37a,#14b8a6)!important;color:#fff!important}
+section.guides{background:linear-gradient(135deg,#0c241d,#12392d)!important}
 </style>`;
 let TAGS_JSON = "{}", SKIM = "", CFG_JSON = "{}", GEO_NOW = "";
 function shell(title, desc, url, body, extraHead = "", lang = "") {
