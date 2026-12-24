@@ -590,5 +590,86 @@
 ],
 "w": 3320,
 "h": 3597
+},
+{
+"s": "sister-of-the-bride",
+"t": "Sister of the Bride",
+"k": [
+"adult"
+],
+"d": "First to know, last to leave. A purple heart and bold letters for the bride's sister.",
+"tags": [
+"sister of the bride",
+"wedding",
+"bridal party",
+"wedding shirt"
+],
+"w": 3546,
+"h": 3155
+},
+{
+"s": "birthday-crew",
+"t": "Birthday Crew – Here for the Cake",
+"k": [
+"adult"
+],
+"d": "A candle-topped cake and big letters for everyone celebrating the birthday.",
+"tags": [
+"birthday",
+"birthday party",
+"birthday crew",
+"party shirt"
+],
+"w": 2866,
+"h": 3723
+},
+{
+"s": "mazal-tov-chatan-kallah-he",
+"t": "Mazal Tov to the Chatan and Kallah (Hebrew)",
+"k": [
+"adult"
+],
+"d": "'מזל טוב לחתן ולכלה'. Two raised glasses and Hebrew letters for the wedding celebration.",
+"tags": [
+"mazal tov",
+"hebrew",
+"jewish wedding",
+"chatan kallah",
+"sheva brachot"
+],
+"w": 2804,
+"h": 3362
+},
+{
+"s": "purim-costume-loading",
+"t": "Purim Costume Loading",
+"k": [
+"adult"
+],
+"d": "A festive mask and a loading bar for the one still deciding on a Purim costume.",
+"tags": [
+"purim",
+"jewish holiday",
+"costume",
+"purim party"
+],
+"w": 2542,
+"h": 3484
+},
+{
+"s": "certified-cuddle-expert",
+"t": "Certified Cuddle Expert",
+"k": [
+"baby"
+],
+"d": "A big pink heart for the little one who is a professional at cuddles.",
+"tags": [
+"baby",
+"newborn",
+"baby shower",
+"cuddles"
+],
+"w": 2261,
+"h": 3379
 }
 ]

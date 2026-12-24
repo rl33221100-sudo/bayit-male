@@ -106,6 +106,26 @@ D['still-dancing-anniversary']=svg(heart(670,560,'#d1477a',1.8)+heart(840,600,EV
 D['graduate-class-2027']=svg(grad_cap(750,600,INK,EV)+T(750,1060,'GRADUATE',220)+T(750,1270,'CLASS OF 2027',150,fill=EV)+T(750,1400,'NEXT STOP · EVERYWHERE',62,font='Montserrat',weight='bold',ls=8))
 D['tu-bishvat-he']=svg(tree(750,560,INK,'#3f8f4e')+T(750,1150,rtl('ט"ו בשבט'),250,font='Open Sans',weight='bold')+T(750,1360,rtl('שמח ופורח'),140,font='Open Sans',weight='bold',fill='#3f8f4e'))
 
+# ---- 2026-12-24 ----
+def cake(cx,cy,c,acc):
+    s=f'<rect x="{cx-260}" y="{cy}" width="520" height="200" rx="24" fill="{c}"/><rect x="{cx-200}" y="{cy-150}" width="400" height="150" rx="20" fill="{acc}"/>'
+    s+=f'<path d="M{cx-260} {cy+40} q65 50 130 0 t130 0 t130 0 t130 0" fill="none" stroke="#fff" stroke-width="18"/>'
+    for dx in (-110,0,110):
+        x=cx+dx
+        s+=f'<rect x="{x-14}" y="{cy-260}" width="28" height="110" rx="8" fill="{c}"/><path d="M{x} {cy-340} C{x+30} {cy-300},{x+20} {cy-270},{x} {cy-270} C{x-20} {cy-270},{x-30} {cy-300},{x} {cy-340}Z" fill="#f6a623"/>'
+    return s
+def mask(cx,cy,c,acc):
+    s=f'<path d="M{cx-300} {cy-80} Q{cx} {cy-150} {cx+300} {cy-80} Q{cx+300} {cy+140} {cx+80} {cy+120} Q{cx} {cy+40} {cx-80} {cy+120} Q{cx-300} {cy+140} {cx-300} {cy-80}Z" fill="{acc}"/>'
+    s+=f'<ellipse cx="{cx-140}" cy="{cy+10}" rx="80" ry="48" fill="#fff"/><ellipse cx="{cx+140}" cy="{cy+10}" rx="80" ry="48" fill="#fff"/>'
+    s+=f'<path d="M{cx+300} {cy-80} q80 -120 30 -240" fill="none" stroke="{c}" stroke-width="18" stroke-linecap="round"/>'
+    s+=''.join(f'<circle cx="{cx+x}" cy="{cy+y}" r="16" fill="{c}"/>' for x,y in [(-220,-110),(0,-125),(220,-110)])
+    return s
+D['sister-of-the-bride']=svg(heart(750,520,'#8e5bb5',2.4)+T(750,950,'SISTER',230)+T(750,1130,'OF THE BRIDE',150,fill='#8e5bb5')+T(750,1280,'FIRST TO KNOW · LAST TO LEAVE',56,font='Montserrat',weight='bold',ls=5))
+D['birthday-crew']=svg(cake(750,640,INK,'#e2574c')+T(750,1130,'BIRTHDAY',220)+T(750,1340,'CREW',220,fill='#e2574c')+T(750,1470,'HERE FOR THE CAKE',70,font='Montserrat',weight='bold',ls=8))
+D['mazal-tov-chatan-kallah-he']=svg(glasses(750,620,INK,EV)+T(750,1110,rtl('מזל טוב'),270,font='Open Sans',weight='bold')+T(750,1330,rtl('לחתן ולכלה'),150,font='Open Sans',weight='bold',fill=EV))
+D['purim-costume-loading']=svg(mask(750,660,INK,'#8e5bb5')+T(750,1080,'COSTUME',230)+T(750,1290,'LOADING...',200,fill='#8e5bb5')+'<rect x="420" y="1360" width="660" height="60" rx="30" fill="none" stroke="#1b1b1b" stroke-width="14"/><rect x="438" y="1378" width="440" height="24" rx="12" fill="#8e5bb5"/>')
+D['certified-cuddle-expert']=svg(heart(750,560,'#e98aa8',2.6)+T(750,980,'CERTIFIED',200)+T(750,1200,'CUDDLE',220,fill='#e98aa8')+T(750,1380,'EXPERT',180))
+
 for k,v in D.items():
     if os.path.exists(f'{OUT}/{k}.png'): continue
     cairosvg.svg2png(bytestring=v.encode(),write_to=f'{OUT}/{k}.png',output_width=4500,output_height=5400)
