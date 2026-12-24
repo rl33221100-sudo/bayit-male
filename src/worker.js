@@ -222,7 +222,7 @@ async function localized(req, env, url, lang, path, ctx) {
   for (let i = 0; i < list.length; i += 1000) {
     const chunk = list.slice(i, i + 1000), groups = [];
     for (let j = 0; j < chunk.length; j += 250) groups.push(chunk.slice(j, j + 250));
-    (await Promise.all(groups.map(g => translateStrings(env, lang, g).catch(() => ({}))))).forEach(o => Object.assign(map, o));
+    (await Promise.all(groups.map(g => translateStrings(env, lang, g, true).catch(() => ({}))))).forEach(o => Object.assign(map, o));
   }
   const missing = list.filter(t => map[t] == null).length;
   const tx = (raw, attr) => { const t = raw.trim(); const v = map[t]; if (v == null) return raw; const out = attr ? esc(v) : String(v).replace(/&(?![a-z#0-9]+;)/gi, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); return raw.replace(t, () => out); };
@@ -721,9 +721,11 @@ async function translate(req, env) {
   if (!LN[lang] && lang !== "he") return json({ error: "lang" }, 400);
   return json({ map: await translateStrings(env, lang, Array.isArray(b.items) ? b.items : []) });
 }
-async function translateStrings(env, lang, list) {
+// גיבוב מהיר (בלי crypto) למפתחות תרגום של דפים שלמים – חוסך זמן מעבד
+const fnv = t => { let a = 0x811c9dc5, b = 0x01000193 ^ t.length; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b ^ c, 2246822519); } return (a >>> 0).toString(36) + (b >>> 0).toString(36) + t.length.toString(36); };
+async function translateStrings(env, lang, list, fast = false) {
   const items = [...new Set(list.map(x => cut(x, 400).trim()).filter(Boolean))].slice(0, 300);
-  const keys = await Promise.all(items.map(t => sha(t).then(h => (lang === "he" ? "t2:" : "t:") + lang + ":" + h)));
+  const keys = fast ? items.map(t => "lx:" + lang + ":" + fnv(t)) : await Promise.all(items.map(t => sha(t).then(h => (lang === "he" ? "t2:" : "t:") + lang + ":" + h)));
   const map = {}, miss = [];
   for (let i = 0; i < items.length; i += 128) {
     const got = await doJSON(env, "tget", { keys: keys.slice(i, i + 128) });
