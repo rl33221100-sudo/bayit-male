@@ -104,7 +104,7 @@ export default {
     if (p === "/shop") return shopPage(url, env);
     { const mc = p.match(/^\/shop\/c\/([a-z-]{3,40})$/); if (mc && SHOPCATS[mc[1]]) return shopCat(url, env, mc[1]); }
     { const ms2 = p.match(/^\/shop\/([a-z0-9-]{3,90})$/); if (ms2 && ms2[1] !== "go") return shopItem(url, env, ms2[1]); }
-    { const mg = p.match(/^\/shop\/go\/((?:aop:)?[a-z0-9-]{2,60}:[a-z0-9]{2,12})$/); if (mg) { const st = await podState(env); const x = (st.ext || {})[mg[1]]; try { await doJSON(env, "cinc", { m: "shopclk", d: mg[1] }); } catch {} return x && x.u ? Response.redirect(x.u, 302) : Response.redirect(url.origin + "/shop", 302); } }
+    { const mg = p.match(/^\/shop\/go\/((?:aop:)?[a-z0-9-]{2,60}:[a-z0-9]{2,12})$/); if (mg) { const x = (await podExt(env))[mg[1]]; try { await doJSON(env, "cinc", { m: "shopclk", d: mg[1] }); } catch {} return x && x.u ? Response.redirect(x.u, 302) : Response.redirect(url.origin + "/shop", 302); } }
     if (p === "/price") return priceIndex(url);
     { const m = p.match(/^\/price\/([a-z0-9-]{2,80})$/); if (m) return priceCountry(url, env, m[1]); }
     if (p === "/trending") return trendingPage(url, env);
@@ -199,6 +199,8 @@ const LOC_PATHS = /^(?!shop\/go\/)(?:deals|stores|shop|best|vs|gifts|guide|seaso
 async function localized(req, env, url, lang, path, ctx) {
   const cache = caches.default, key = new Request(url.origin + "/__loc/v7/" + lang + path);
   try { const hit = await cache.match(key); if (hit) return hit; } catch {}
+  const dkey = "lph2:" + lang + path, ttl = path.startsWith("/deals") ? 3 * 3600e3 : path.startsWith("/shop") ? 6 * 3600e3 : 24 * 3600e3;
+  try { const g = await doJSON(env, "tget", { keys: [dkey] }); const v = g[dkey] && JSON.parse(g[dkey]); if (v && Date.now() - v.at < ttl) { const res = new Response(v.h, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=900", "content-language": lang } }); if (ctx) ctx.waitUntil(cache.put(key, res.clone()).catch(() => {})); return res; } } catch {}
   const inner = new URL(url.origin + path);
   let r, m;
   if (path === "/") r = await home(req, env, inner);
@@ -237,6 +239,7 @@ async function localized(req, env, url, lang, path, ctx) {
   const bad = list.length && missing / list.length > 0.2;
   if (bad) h = h.replace("</head>", '<meta name="robots" content="noindex"></head>');
   const res = new Response(h, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": `public, max-age=${missing ? 120 : 900}`, "content-language": lang } });
+  if (!missing && ctx) ctx.waitUntil(doJSON(env, "tput", { map: { [dkey]: JSON.stringify({ at: Date.now(), h }) } }).catch(() => {}));
   if (!missing && ctx) { const c2 = new Response(h, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": `public, max-age=${path.startsWith("/deals") ? 1800 : 21600}` } }); ctx.waitUntil(cache.put(key, c2).catch(() => {})); }
   return res;
 }
@@ -364,7 +367,7 @@ async function pingIndexNow(env, only) {
 }
 async function sitemap(url, env) {
   const cats = (await supShowcase(env, 500)).map(c => ["/c/" + c.id, new Date(c.created || Date.now()).toISOString().slice(0, 10)]);
-  let shopU = []; try { const st = await podState(env); shopU = Object.entries(st.ext || {}).filter(([k, v]) => v.u).map(([k]) => ["/shop/" + pslug(k), new Date().toISOString().slice(0, 10)]); } catch {}
+  let shopU = []; try { shopU = Object.entries(await podExt(env)).filter(([k, v]) => v.u).map(([k]) => ["/shop/" + pslug(k), new Date().toISOString().slice(0, 10)]); } catch {}
   const u = [["/", "2026-12-13"], ["/deals", new Date().toISOString().slice(0, 10)], ["/shop", new Date().toISOString().slice(0, 10)], ["/deals/50-plus", new Date().toISOString().slice(0, 10)], ...Object.keys(BCATS).map(c => ["/deals/" + c, new Date().toISOString().slice(0, 10)]), ["/price", "2026-12-20"], ...BEST.map(b => ["/price/" + b.slug, "2026-12-20"]), ["/trending", new Date().toISOString().slice(0, 10)], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date]), ["/en/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/en/maamar/" + a.slug, a.date]), ["/suppliers", "2026-12-13"], ["/pro", "2026-12-14"], ["/stores", "2026-12-14"], ["/deals", new Date().toISOString().slice(0, 10)], ...CATEG.map(c => ["/d/" + c.slug, "2026-12-14"]), ["/best", "2026-12-14"], ...BEST.map(b => ["/best/" + b.slug, "2026-12-14"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/best", "2026-12-15"], ...BEST.map(b => ["/" + l + "/best/" + b.slug, "2026-12-15"])]), ["/vs", "2026-12-15"], ["/season", "2026-12-20"], ...SEASON.map(g => ["/season/" + g.slug, "2026-12-20"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/season", "2026-12-20"], ...SEASON.map(g => ["/" + l + "/season/" + g.slug, "2026-12-20"])]), ["/under", "2026-12-20"], ...UNDER.map(u => ["/under/" + u.slug, "2026-12-20"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/under", "2026-12-20"], ...UNDER.map(u => ["/" + l + "/under/" + u.slug, "2026-12-20"])]), ["/guide", "2026-12-16"], ...GUIDES.map(g => ["/guide/" + g.slug, "2026-12-16"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/guide", "2026-12-16"], ...GUIDES.map(g => ["/" + l + "/guide/" + g.slug, "2026-12-16"])]), ["/gifts", "2026-12-16"], ...GIFTS.map(g => ["/gifts/" + g.slug, "2026-12-16"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/gifts", "2026-12-16"], ...GIFTS.map(g => ["/" + l + "/gifts/" + g.slug, "2026-12-16"])]), ["/car", "2026-12-15"], ["/car-vs", "2026-12-20"], ["/en/car-vs", "2026-12-20"], ...CARVS.flatMap(v => [["/car-vs/" + v.slug, "2026-12-20"], ["/en/car-vs/" + v.slug, "2026-12-20"]]), ["/en/car", "2026-12-15"], ...CARS.makes.flatMap(mk => ["", "/en"].flatMap(b => [[b + "/car/" + mk.s, "2026-12-15"], ...mk.models.map(md => [b + "/car/" + mk.s + "/" + md.s, "2026-12-15"])])), ...VS.map(v => ["/vs/" + v.slug, "2026-12-15"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/vs", "2026-12-15"], ...VS.map(v => ["/" + l + "/vs/" + v.slug, "2026-12-15"])]), ["/about", "2026-12-14"], ["/privacy", "2026-12-14"], ["/terms", "2026-12-14"], ["/contact", "2026-12-14"], ["/accessibility", "2026-12-14"], ...cats];
   u.push(...shopU, ...Object.keys(SHOPCATS).map(c => ["/shop/c/" + c, new Date().toISOString().slice(0, 10)]));
   // דפי פירוט בשפות זרות (מלבד אנגלית) יוצאים מהמפה: הם קיימים ומקושרים ב-hreflang, אבל המפה נשארת ממוקדת בדפים החזקים
@@ -1504,7 +1507,14 @@ const POD_TYPES = {
 };
 const LIGHT = /^(white|natural|sport grey|ash|light blue|light pink|heather grey|athletic heather|pink|baby blue|cream|soft cream|oatmeal)/i;
 async function podState(env) { try { const g = await doJSON(env, "tget", { keys: ["pod:state"] }); return JSON.parse(g["pod:state"] || "null") || {}; } catch { return {}; } }
-async function podSave(env, st) { await doJSON(env, "tput", { map: { "pod:state": JSON.stringify(st) } }); }
+async function podSave(env, st) {
+  st.err = (st.err || []).slice(0, 60);
+  const slim = {}; for (const [k, v] of Object.entries(st.ext || {})) if (v && v.u) slim[k] = { u: v.u, img: v.img || "", t: v.t || "", p: v.p || 0 };
+  await doJSON(env, "tput", { map: { "pod:state": JSON.stringify(st), "pod:ext": JSON.stringify(slim) } });
+}
+// עותק קל של רשימת המוצרים לדפי החנות (בלי הקטלוגים הכבדים) – חוסך זמן מעבד
+async function podExt(env) { try { const g = await doJSON(env, "tget", { keys: ["pod:ext"] }); if (g["pod:ext"]) return JSON.parse(g["pod:ext"]); } catch {} const st = await podState(env); return st.ext || {}; }
+function podIdx(E) { const I = new Map(); for (const [k, v] of Object.entries(E)) { if (!v || !v.u) continue; const a = k.split(":"); const base = a[0] === "aop" ? "aop:" + a[1] : a[0]; if (!I.has(base)) I.set(base, []); I.get(base).push([k, v]); } return I; }
 async function podCatalog(env, st, type) {
   st.cat = st.cat || {};
   if (st.cat[type] && (st.cat[type].none || st.cat[type].pw !== undefined)) return st.cat[type];
@@ -1627,7 +1637,7 @@ async function podInfo(env, st, max = 4) {
 
 const pslug = k => k.replace(/^aop:/, "").replace(/:/g, "-");
 async function shopItem(url, env, sl) {
-  const st = await podState(env); const E = st.ext || {};
+  const E = await podExt(env), IDX = podIdx(E);
   const k = Object.keys(E).find(x => pslug(x) === sl && E[x].u);
   if (!k) return new Response("Not found", { status: 404 });
   const v = E[k]; const isA = k.startsWith("aop:"); const ds = k.replace(/^aop:/, "").split(":")[0];
@@ -1639,17 +1649,17 @@ async function shopItem(url, env, sl) {
   return html(shell(`${v.t} | Findly Fashion`, `${v.t}: ${d.d || ""} ${price ? price + " ₪." : ""}`.slice(0, 160), url.origin + "/shop/" + sl, body, `<meta property="og:image" content="${esc(v.img)}"><script type="application/ld+json">${JSON.stringify(ld)}</script>`));
 }
 async function shopPage(url, env) {
-  const st = await podState(env); const E = st.ext || {};
+  const E = await podExt(env), IDX = podIdx(E);
   try { await doJSON(env, "cinc", { m: "shopview", d: new Date().toISOString().slice(0, 10) }); } catch {}
   const cards = POD.map(d => {
-    const items = Object.entries(E).filter(([k, v]) => k.startsWith(d.s + ":") && v.u);
+    const items = IDX.get(d.s) || [];
     if (!items.length) return "";
     const main = items[0][1];
     return `<div class="pc"><a href="/shop/${pslug(items[0][0])}"><img src="${esc(main.img || "/pod/" + d.s + ".png")}" alt="${esc(d.t)}" loading="lazy"></a><h3>${esc(d.t)}</h3><p>${esc(d.d)}</p><div class="pb">${items.map(([k, v]) => `<a href="/shop/go/${esc(k)}" rel="nofollow">${esc(v.t.split(" – ").pop())}${v.p ? " · " + (v.p / 100).toFixed(2) + " ₪" : ""}</a>`).join("")}</div></div>`;
   }).join("");
   const MEN = ["hawaii", "mbomber", "tie", "mpj"], SPORT = ["leggings", "sbra", "hoodie2", "joggers", "wsweat", "wshorts"], WARM = ["puffer", "varsity", "satinpj"];
   const aopCard = (d, keep) => {
-    const items = Object.entries(E).filter(([k, v]) => k.startsWith("aop:" + d.s + ":") && v.u && keep(k.split(":").pop()));
+    const items = (IDX.get("aop:" + d.s) || []).filter(([k]) => keep(k.split(":").pop()));
     if (!items.length) return "";
     const main = items[0][1];
     return `<div class="pc"><a href="/shop/${pslug(items[0][0])}"><img src="${esc(main.img)}" alt="${esc(d.t)}" loading="lazy"></a><h3>${esc(d.t)}</h3><p>${esc(d.d)}</p><div class="pb">${items.map(([k, v]) => `<a href="/shop/go/${esc(k)}" rel="nofollow">${esc(v.t.split(" – ").pop())}${v.p ? " · " + (v.p / 100).toFixed(2) + " ₪" : ""}</a>`).join("")}</div></div>`;
@@ -1682,7 +1692,7 @@ const SHOPCATS = {
   "mens": { t: ["hawaii", "tie", "mpj", "mbomber"], h: "Men's Button Shirts, Ties & Matching Sets", he: "לגברים: חולצות, עניבות ופיג׳מות", d: "Men's button-up shirts, neckties and pajama sets in the same prints as our dresses – so couples can match at weddings and events. Printed to order." }
 };
 async function shopCat(url, env, c) {
-  const C = SHOPCATS[c]; const st = await podState(env); const E = st.ext || {};
+  const C = SHOPCATS[c]; const E = await podExt(env);
   const items = Object.entries(E).filter(([k, v]) => v.u && C.t.includes(k.split(":").pop()) && (!C.tag || ((AOP.find(d => d.s === k.split(":")[1]) || {}).tags || []).includes(C.tag)));
   const css = `<style>.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin:16px 0}.pc{background:#fff;border:1px solid #e3e6e6;border-radius:12px;padding:8px;text-align:center;text-decoration:none;color:inherit}.pc img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#f3f3f3}.pc b{display:block;font-size:14px;margin:6px 0 2px}.cl{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.cl a{background:#f1ece3;padding:6px 12px;border-radius:20px;text-decoration:none;color:#333;font-size:13px}</style>`;
   const nav = `<div class="cl">${Object.entries(SHOPCATS).map(([k, x]) => `<a href="/shop/c/${k}"${k === c ? ' style="background:#febd69;font-weight:700"' : ""}>${esc(x.he)}</a>`).join("")}</div>`;
