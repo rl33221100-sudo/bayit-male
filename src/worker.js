@@ -197,7 +197,7 @@ async function home(req, env, url, reg = null) {
 // ===== גרסאות שפה מלאות בצד השרת: /en/, /en/deals, /en/stores, /en/shop ... (כל 16 השפות) =====
 const LOC_PATHS = /^(?!shop\/go\/)(?:deals|stores|shop|best|vs|gifts|guide|season|under|maamarim|maamar)(?:[\/?#]|$)/;
 async function localized(req, env, url, lang, path, ctx) {
-  const cache = caches.default, key = new Request(url.origin + "/__loc/v5/" + lang + path);
+  const cache = caches.default, key = new Request(url.origin + "/__loc/v6/" + lang + path);
   try { const hit = await cache.match(key); if (hit) return hit; } catch {}
   const inner = new URL(url.origin + path);
   let r, m;
@@ -718,11 +718,12 @@ async function translate(req, env) {
   if (!LN[lang] && lang !== "he") return json({ error: "lang" }, 400);
   return json({ map: await translateStrings(env, lang, Array.isArray(b.items) ? b.items : []) });
 }
+const heShare = t => { const L = (String(t).match(/[\p{L}]/gu) || []).length; return L ? (String(t).match(/[\u0590-\u05FF]/g) || []).length / L : 0; };
 // גיבוב מהיר (בלי crypto) למפתחות תרגום של דפים שלמים – חוסך זמן מעבד
 const fnv = t => { let a = 0x811c9dc5, b = 0x01000193 ^ t.length; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b ^ c, 2246822519); } return (a >>> 0).toString(36) + (b >>> 0).toString(36) + t.length.toString(36); };
 async function translateStrings(env, lang, list, fast = false, budget = null) {
   const items = [...new Set(list.map(x => cut(x, 400).trim()).filter(Boolean))].slice(0, 300);
-  const keys = fast ? items.map(t => "lx:" + lang + ":" + fnv(t)) : await Promise.all(items.map(t => sha(t).then(h => (lang === "he" ? "t2:" : "t:") + lang + ":" + h)));
+  const keys = fast ? items.map(t => "lx2:" + lang + ":" + fnv(t)) : await Promise.all(items.map(t => sha(t).then(h => (lang === "he" ? "t2:" : "t:") + lang + ":" + h)));
   const map = {}, miss = [];
   for (let i = 0; i < items.length; i += 128) {
     const got = await doJSON(env, "tget", { keys: keys.slice(i, i + 128) });
@@ -738,7 +739,7 @@ async function translateStrings(env, lang, list, fast = false, budget = null) {
         const arr = JSON.parse(t.slice(t.indexOf("["), t.lastIndexOf("]") + 1));
         if (Array.isArray(arr) && arr.length === part.length) {
           const put = {};
-          part.forEach((k, j) => { const src = items[k]; let v = cut(arr[j], 800); if (/findly/i.test(v) && !/findly|בית מלא/i.test(src)) v = src; map[src] = v; put[keys[k]] = v; });
+          part.forEach((k, j) => { const src = items[k]; let v = cut(arr[j], 800); if (/findly/i.test(v) && !/findly|בית מלא/i.test(src)) v = src; if (lang !== "he" && heShare(v) > 0.3) return; map[src] = v; put[keys[k]] = v; });
           await doJSON(env, "tput", { map: put });
         }
       } catch (e) {}
