@@ -37,7 +37,7 @@
   const ready = () => {
     for (const s of document.querySelectorAll('select[data-lang]')) {
       s.innerHTML = LANGS.map(l => '<option value="' + l[0] + '"' + (l[0] === L ? ' selected' : '') + '>' + l[1] + '</option>').join('');
-      s.addEventListener('change', e => { set('bm-lang', e.target.value); location.reload(); });
+      s.addEventListener('change', e => { const v = e.target.value; set('bm-lang', v); const m = location.pathname.match(/^\/([a-z]{2})(\/.*)?$/); if (m && LANGS.some(l => l[0] === m[1])) location.href = (v === 'he' ? '' : '/' + v) + (m[2] || '/') + location.search; else if (window.__LANG && v !== window.__LANG) location.href = '/' + (v === 'he' ? '' : v + '/'); else location.reload(); });
     }
     const HE = L === 'he';
     if (!HE) for (const e of document.querySelectorAll('[data-logo]')) e.innerHTML = '<b>Find</b>ly';

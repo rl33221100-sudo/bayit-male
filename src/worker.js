@@ -97,6 +97,7 @@ export default {
     if (p === "/api/admin/act" && req.method === "POST") return admin(req, env, "act");
     if (p === "/suppliers") return suppliersPage(url);
     if (p === "/pro") return proPage(url, req);
+    { const ml = p.match(/^\/([a-z]{2})(\/(?:deals(?:\/[a-z0-9-]{2,30})?|stores|shop|shop\/c\/[a-z-]{3,40}|shop\/[a-z0-9-]{3,90}))?$/); if (ml && LN[ml[1]] && !(ml[2] || "").startsWith("/shop/go")) return localized(req, env, url, ml[1], ml[2] || "/", ctx); }
     if (p === "/stores") return storesPage(url);
     if (p === "/deals") return dealsPage(url, env);
     { const m = p.match(/^\/deals\/([a-z0-9-]{2,30})$/); if (m) { if (m[1] === "50-plus" || BCATS[m[1]]) return dealsPage(url, env, m[1]); return Response.redirect(url.origin + "/deals", 301); } }
@@ -151,6 +152,7 @@ export default {
     if ((m = p.match(/^\/api\/proj\/([a-z0-9]{6,12})$/)) && req.method === "GET") return regDO(env, "pget", { id: m[1] });
     if ((m = p.match(/^\/api\/proj\/([a-z0-9]{6,12})\/update$/)) && req.method === "POST") return projWrite(req, env, "pupdate", m[1]);
     if ((m = p.match(/^\/api\/proj\/([a-z0-9]{6,12})\/mark$/)) && req.method === "POST") return projMark(req, env, m[1]);
+    if (p === "/" && LN[url.searchParams.get("lang")] && [...url.searchParams.keys()].length === 1) return Response.redirect(url.origin + "/" + url.searchParams.get("lang") + "/", 301);
     if (p === "/" || p === "/index.html") return home(req, env, url);
     if (p === "/maamarim") return list(url);
     if (p.startsWith("/maamar/")) return article(decodeURIComponent(p.slice(8)), env, url);
@@ -186,10 +188,59 @@ async function home(req, env, url, reg = null) {
        .replace("/*SUP*/[]", JSON.stringify(await supShowcase(env)).replace(/</g, "\\u003c"))
        .replace("/*GEO*/''", JSON.stringify(String(req.cf?.country || "").slice(0, 2)))
        .replace("</head>", `${SKIM}<script type="application/ld+json">${JSON.stringify([{ "@context": "https://schema.org", "@type": "WebSite", name: "Findly", url: url.origin + "/", potentialAction: { "@type": "SearchAction", target: url.origin + "/?q={search_term_string}", "query-input": "required name=search_term_string" } }, { "@context": "https://schema.org", "@type": "Organization", name: "Findly", url: url.origin + "/" }])}</script>
-${Object.keys(LN).concat("he").map(l => `<link rel="alternate" hreflang="${l}" href="${url.origin}/?lang=${l}">`).join("")}<link rel="alternate" hreflang="x-default" href="${url.origin}/">
+<link rel="alternate" hreflang="he" href="${url.origin}/">${Object.keys(LN).map(l => `<link rel="alternate" hreflang="${l === "zh" ? "zh-Hans" : l}" href="${url.origin}/${l}/">`).join("")}<link rel="alternate" hreflang="x-default" href="${url.origin}/en/">
 <link rel="canonical" href="${url.origin}/">\n<meta property="og:image" content="${url.origin}/brand/findly-cover.png">\n<meta property="og:image:width" content="1640">\n<meta property="og:image:height" content="624">\n</head>`);
   if (reg) h = h.replace("</head>", '<meta name="robots" content="noindex">\n</head>');
   return html(h);
+}
+
+// ===== גרסאות שפה מלאות בצד השרת: /en/, /en/deals, /en/stores, /en/shop ... (כל 16 השפות) =====
+const LOC_PATHS = /^(?:deals|stores|shop|best|vs|gifts|guide|season|under|maamarim|maamar)(?:[\/?#]|$)/;
+async function localized(req, env, url, lang, path, ctx) {
+  const cache = caches.default, key = new Request(url.origin + "/__loc/v4/" + lang + path);
+  try { const hit = await cache.match(key); if (hit) return hit; } catch {}
+  const inner = new URL(url.origin + path);
+  let r, m;
+  if (path === "/") r = await home(req, env, inner);
+  else if (path === "/stores") r = storesPage(inner);
+  else if (path === "/deals") r = await dealsPage(inner, env);
+  else if ((m = path.match(/^\/deals\/([a-z0-9-]+)$/))) { if (m[1] !== "50-plus" && !BCATS[m[1]]) return Response.redirect(url.origin + "/" + lang + "/deals", 301); r = await dealsPage(inner, env, m[1]); }
+  else if (path === "/shop") r = await shopPage(inner, env);
+  else if ((m = path.match(/^\/shop\/c\/([a-z-]+)$/))) { if (!SHOPCATS[m[1]]) return Response.redirect(url.origin + "/" + lang + "/shop", 301); r = await shopCat(inner, env, m[1]); }
+  else if ((m = path.match(/^\/shop\/([a-z0-9-]+)$/))) r = await shopItem(inner, env, m[1]);
+  if (!r || r.status !== 200 || !(r.headers.get("content-type") || "").includes("text/html")) return r || new Response("Not found", { status: 404 });
+  let h = await r.text();
+  h = h.replace(/<span class="il">[^<]*<\/span>/g, "");
+  const HE = /[\u0590-\u05FF]/;
+  const parts = h.split(/(<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->)/i);
+  const want = new Set();
+  parts.forEach((x, i) => { if (i % 2) return;
+    for (const mm of x.matchAll(/>([^<>]*)</g)) if (HE.test(mm[1])) want.add(mm[1].trim());
+    for (const mm of x.matchAll(/\s(?:content|alt|title|placeholder|aria-label)="([^"]*)"/g)) if (HE.test(mm[1])) want.add(mm[1].trim()); });
+  const list = [...want].filter(Boolean), map = {};
+  for (let i = 0; i < list.length; i += 1000) {
+    const chunk = list.slice(i, i + 1000), groups = [];
+    for (let j = 0; j < chunk.length; j += 250) groups.push(chunk.slice(j, j + 250));
+    (await Promise.all(groups.map(g => translateStrings(env, lang, g).catch(() => ({}))))).forEach(o => Object.assign(map, o));
+  }
+  const missing = list.filter(t => map[t] == null).length;
+  const tx = (raw, attr) => { const t = raw.trim(); const v = map[t]; if (v == null) return raw; const out = attr ? esc(v) : String(v).replace(/&(?![a-z#0-9]+;)/gi, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); return raw.replace(t, () => out); };
+  h = parts.map((x, i) => i % 2 ? x : x.replace(/>([^<>]*)</g, (all, t) => HE.test(t) ? ">" + tx(t) + "<" : all).replace(/(\s(?:content|alt|title|placeholder|aria-label)=")([^"]*)"/g, (all, a, t) => HE.test(t) ? a + tx(t, 1) + '"' : all)).join("");
+  const self = url.origin + "/" + lang + (path === "/" ? "/" : path);
+  const alts = `<link rel="alternate" hreflang="he" href="${url.origin}${path}">` + Object.keys(LN).map(l => `<link rel="alternate" hreflang="${l === "zh" ? "zh-Hans" : l}" href="${url.origin}/${l}${path === "/" ? "/" : path}">`).join("") + `<link rel="alternate" hreflang="x-default" href="${url.origin}/en${path === "/" ? "/" : path}">`;
+  h = h.replace(/<html[^>]*>/i, `<html lang="${lang === "zh" ? "zh-Hans" : lang}" dir="${lang === "ar" ? "rtl" : "ltr"}">`)
+       .replace(/<link rel="alternate" hreflang="[^"]*" href="[^"]*">/g, "")
+       .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${self}">${alts}`)
+       .replace(/<meta property="og:locale" content="[^"]*">/, "")
+       .replace(/href="\/(#[^"]*)?"/g, (a, hash) => `href="/${lang}/${hash || ""}"`)
+       .replace(/href="\/([^"\/][^"]*)"/g, (a, rest) => LOC_PATHS.test(rest) || (lang === "en" && /^car(?:-vs)?(?:[\/?#]|$)/.test(rest)) ? `href="/${lang}/${rest}"` : a);
+  if (!/window\.__LANG=/.test(h)) h = h.replace(/<head>/i, `<head><script>window.__LANG=${JSON.stringify(lang)};</script>`);
+  if (!/rel="canonical"/.test(h)) h = h.replace("</head>", `<link rel="canonical" href="${self}">${alts}</head>`);
+  const bad = list.length && missing / list.length > 0.2;
+  if (bad) h = h.replace("</head>", '<meta name="robots" content="noindex"></head>');
+  const res = new Response(h, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": `public, max-age=${missing ? 120 : 900}`, "content-language": lang } });
+  if (!missing && ctx) { const c2 = new Response(h, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": `public, max-age=${path.startsWith("/deals") ? 1800 : 21600}` } }); ctx.waitUntil(cache.put(key, c2).catch(() => {})); }
+  return res;
 }
 
 let TAGS_JSON = "{}", SKIM = "", CFG_JSON = "{}", GEO_NOW = "";
@@ -197,7 +248,7 @@ function shell(title, desc, url, body, extraHead = "", lang = "") {
   const dir = !lang || lang === "ar" ? "rtl" : "ltr";
   return `<!DOCTYPE html><html lang="${lang || "he"}" dir="${dir}"><head>${lang ? `<script>window.__LANG=${JSON.stringify(lang)};</script>` : ""}<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} | Findly</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(url)}">
-<script>window.__GEO=${JSON.stringify(GEO_NOW)};window.__CFG=${CFG_JSON};</script><script src="/tr.js?v=20261220"></script>${SKIM}<style>html.trw body{opacity:0}</style>
+<script>window.__GEO=${JSON.stringify(GEO_NOW)};window.__CFG=${CFG_JSON};</script><script src="/tr.js?v=20261224"></script>${SKIM}<style>html.trw body{opacity:0}</style>
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#131921"><meta property="og:site_name" content="Findly"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">${/og:image/.test(extraHead || "") ? "" : `<meta property="og:image" content="${(() => { try { return new URL(url).origin; } catch { return ""; } })()}/brand/findly-cover.png"><meta property="og:image:width" content="1640"><meta property="og:image:height" content="624"><meta name="twitter:card" content="summary_large_image">`}${extraHead}
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -318,6 +369,11 @@ async function sitemap(url, env) {
   let shopU = []; try { const st = await podState(env); shopU = Object.entries(st.ext || {}).filter(([k, v]) => v.u).map(([k]) => ["/shop/" + pslug(k), new Date().toISOString().slice(0, 10)]); } catch {}
   const u = [["/", "2026-12-13"], ["/deals", new Date().toISOString().slice(0, 10)], ["/shop", new Date().toISOString().slice(0, 10)], ["/deals/50-plus", new Date().toISOString().slice(0, 10)], ...Object.keys(BCATS).map(c => ["/deals/" + c, new Date().toISOString().slice(0, 10)]), ["/price", "2026-12-20"], ...BEST.map(b => ["/price/" + b.slug, "2026-12-20"]), ["/trending", new Date().toISOString().slice(0, 10)], ["/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/maamar/" + a.slug, a.date]), ["/en/maamarim", sorted()[0]?.date || "2026-12-13"], ...ARTICLES.map(a => ["/en/maamar/" + a.slug, a.date]), ["/suppliers", "2026-12-13"], ["/pro", "2026-12-14"], ["/stores", "2026-12-14"], ["/deals", new Date().toISOString().slice(0, 10)], ...CATEG.map(c => ["/d/" + c.slug, "2026-12-14"]), ["/best", "2026-12-14"], ...BEST.map(b => ["/best/" + b.slug, "2026-12-14"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/best", "2026-12-15"], ...BEST.map(b => ["/" + l + "/best/" + b.slug, "2026-12-15"])]), ["/vs", "2026-12-15"], ["/season", "2026-12-20"], ...SEASON.map(g => ["/season/" + g.slug, "2026-12-20"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/season", "2026-12-20"], ...SEASON.map(g => ["/" + l + "/season/" + g.slug, "2026-12-20"])]), ["/under", "2026-12-20"], ...UNDER.map(u => ["/under/" + u.slug, "2026-12-20"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/under", "2026-12-20"], ...UNDER.map(u => ["/" + l + "/under/" + u.slug, "2026-12-20"])]), ["/guide", "2026-12-16"], ...GUIDES.map(g => ["/guide/" + g.slug, "2026-12-16"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/guide", "2026-12-16"], ...GUIDES.map(g => ["/" + l + "/guide/" + g.slug, "2026-12-16"])]), ["/gifts", "2026-12-16"], ...GIFTS.map(g => ["/gifts/" + g.slug, "2026-12-16"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/gifts", "2026-12-16"], ...GIFTS.map(g => ["/" + l + "/gifts/" + g.slug, "2026-12-16"])]), ["/car", "2026-12-15"], ["/car-vs", "2026-12-20"], ["/en/car-vs", "2026-12-20"], ...CARVS.flatMap(v => [["/car-vs/" + v.slug, "2026-12-20"], ["/en/car-vs/" + v.slug, "2026-12-20"]]), ["/en/car", "2026-12-15"], ...CARS.makes.flatMap(mk => ["", "/en"].flatMap(b => [[b + "/car/" + mk.s, "2026-12-15"], ...mk.models.map(md => [b + "/car/" + mk.s + "/" + md.s, "2026-12-15"])])), ...VS.map(v => ["/vs/" + v.slug, "2026-12-15"]), ...Object.keys(LN).flatMap(l => [["/" + l + "/vs", "2026-12-15"], ...VS.map(v => ["/" + l + "/vs/" + v.slug, "2026-12-15"])]), ["/about", "2026-12-14"], ["/privacy", "2026-12-14"], ["/terms", "2026-12-14"], ["/contact", "2026-12-14"], ["/accessibility", "2026-12-14"], ...cats];
   u.push(...shopU, ...Object.keys(SHOPCATS).map(c => ["/shop/c/" + c, new Date().toISOString().slice(0, 10)]));
+  // דפי פירוט בשפות זרות (מלבד אנגלית) יוצאים מהמפה: הם קיימים ומקושרים ב-hreflang, אבל המפה נשארת ממוקדת בדפים החזקים
+  const today = new Date().toISOString().slice(0, 10);
+  for (let i = u.length - 1; i >= 0; i--) { const mm = u[i][0].match(/^\/([a-z]{2})\/(best|guide|under|vs|gifts|season)\/./); if (mm && LN[mm[1]] && mm[1] !== "en") u.splice(i, 1); }
+  for (const l of Object.keys(LN)) u.push(["/" + l + "/", today], ["/" + l + "/deals", today], ["/" + l + "/stores", "2026-12-24"], ["/" + l + "/shop", today], ...Object.keys(SHOPCATS).map(c => ["/" + l + "/shop/c/" + c, today]));
+  { const seen = new Set(); for (let i = u.length - 1; i >= 0; i--) { if (seen.has(u[i][0])) u.splice(i, 1); else seen.add(u[i][0]); } }
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${u.map(([p, d]) => `<url><loc>${url.origin}${encodeURI(p)}</loc><lastmod>${d}</lastmod></url>`).join("\n")}\n</urlset>`, { headers: { "content-type": "application/xml" } });
 }
 
@@ -1316,6 +1372,7 @@ async function runDeals(env) {
         const price = parseFloat(x.price?.value), was = parseFloat(mp?.originalPrice?.value);
         const fb = parseFloat(x.seller?.feedbackPercentage);
         if (!(pct >= 25 && pct <= 85 && price > 5 && was > price && (!fb || fb >= 97))) continue;
+        if (!dealSane(x.title, q, price)) continue;
         const url = ebayItem(env, x.itemAffiliateWebUrl || x.itemWebUrl); if (!url) continue;
         found.push({ id: "e" + cut(x.itemId, 60).replace(/[^\w|-]/g, ""), title: cut(x.title, 140), store: "eBay", url, img: okUrl(x.image?.imageUrl || x.thumbnailImages?.[0]?.imageUrl), price: x.price.currency === "USD" ? "$" + price.toFixed(2) : price.toFixed(2) + " " + cut(x.price.currency, 3), was: x.price.currency === "USD" ? "$" + was.toFixed(2) : was.toFixed(2), pct: Math.round(pct), p: price, cur: cut(x.price.currency, 3), q, at: Date.now() });
       }
@@ -1840,7 +1897,16 @@ function ebayItem(env, u) {
   const v = (x.searchParams.get("var") || "").replace(/\D/g, "");
   return x.origin + "/itm/" + id[1] + "?" + (v ? "var=" + v + "&" : "") + aff.slice(1);
 }
-const ebayDeals = async env => (await doJSON(env, "dget", {})).map(d => d.store === "eBay" ? { ...d, url: ebayItem(env, d.url) } : d);
+// מסנן מחירים חשודים: אביזר/חלק חילוף שמופיע בחיפוש של מוצר גדול (למשל "שואב רובוטי" ב-$9)
+const ACC_RE = /\b(replacement|replace|spare|parts?|accessor(?:y|ies)|filters?|brush(?:es)?|mop pads?|bags?|cover|case|skin|sticker|decal|charger|charging (?:dock|cable)|cable|adapter|mount|holder|stand|strap|band|remote|battery|batteries|screen protector|tempered glass|compatible|fits?|for use with|kit for|refill|cartridge|nozzle|wheel|belt|hose|blade|pad|tips?|manual)\b/i;
+const BIG_RE = /vacuum|laptop|notebook|\btv\b|television|monitor|iphone|ipad|tablet|phone|drone|camera|console|ps5|xbox|switch|refrigerator|fridge|washer|dryer|air fryer|espresso|coffee machine|blender|mixer|smartwatch|watch|headphones|earbuds|speaker|projector|printer|router|scooter|bike|e-?bike|treadmill|mattress|sofa|chair|desk|stroller|car seat|robot/i;
+function dealSane(title, q, price) {
+  const t = String(title || ""), qq = String(q || "");
+  if (ACC_RE.test(t) && !ACC_RE.test(qq) && BIG_RE.test(qq)) return false;
+  if (BIG_RE.test(qq) && /vacuum|laptop|\btv\b|television|monitor|tablet|drone|console|refrigerator|washer|projector|treadmill|mattress|scooter|e-?bike|robot/i.test(qq) && price < 40) return false;
+  return true;
+}
+const ebayDeals = async env => (await doJSON(env, "dget", {})).filter(d => d.store !== "eBay" || dealSane(d.title, d.q, d.p || parseFloat(String(d.price || "").replace(/[^0-9.]/g, "")))).map(d => d.store === "eBay" ? { ...d, url: ebayItem(env, d.url) } : d);
 function bestLinks(env, q, cat) {
   const E = encodeURIComponent;
   const ak = String(env.ALI_SHORTKEY || "").replace(/[^A-Za-z0-9_-]/g, "");
