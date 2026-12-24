@@ -195,9 +195,9 @@ async function home(req, env, url, reg = null) {
 }
 
 // ===== גרסאות שפה מלאות בצד השרת: /en/, /en/deals, /en/stores, /en/shop ... (כל 16 השפות) =====
-const LOC_PATHS = /^(?:deals|stores|shop|best|vs|gifts|guide|season|under|maamarim|maamar)(?:[\/?#]|$)/;
+const LOC_PATHS = /^(?!shop\/go\/)(?:deals|stores|shop|best|vs|gifts|guide|season|under|maamarim|maamar)(?:[\/?#]|$)/;
 async function localized(req, env, url, lang, path, ctx) {
-  const cache = caches.default, key = new Request(url.origin + "/__loc/v4/" + lang + path);
+  const cache = caches.default, key = new Request(url.origin + "/__loc/v5/" + lang + path);
   try { const hit = await cache.match(key); if (hit) return hit; } catch {}
   const inner = new URL(url.origin + path);
   let r, m;
@@ -211,6 +211,7 @@ async function localized(req, env, url, lang, path, ctx) {
   if (!r || r.status !== 200 || !(r.headers.get("content-type") || "").includes("text/html")) return r || new Response("Not found", { status: 404 });
   let h = await r.text();
   h = h.replace(/<span class="il">[^<]*<\/span>/g, "");
+  { let fx = null; try { fx = await fxRates(env); } catch {} const ils = fx && fx.ILS; if (ils) h = h.replace(/(\d[\d,]*(?:\.\d+)?)\s*₪/g, (a, n) => "≈ $" + Math.round(parseFloat(n.replace(/,/g, "")) / ils)).replace(/₪\s*(\d[\d,]*(?:\.\d+)?)/g, (a, n) => "≈ $" + Math.round(parseFloat(n.replace(/,/g, "")) / ils)); }
   const HE = /[\u0590-\u05FF]/;
   const parts = h.split(/(<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->)/i);
   const want = new Set();
