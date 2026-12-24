@@ -197,9 +197,9 @@ async function home(req, env, url, reg = null) {
 // ===== גרסאות שפה מלאות בצד השרת: /en/, /en/deals, /en/stores, /en/shop ... (כל 16 השפות) =====
 const LOC_PATHS = /^(?!shop\/go\/)(?:deals|stores|shop|best|vs|gifts|guide|season|under|maamarim|maamar)(?:[\/?#]|$)/;
 async function localized(req, env, url, lang, path, ctx) {
-  const cache = caches.default, key = new Request(url.origin + "/__loc/v10/" + lang + path);
+  const cache = caches.default, key = new Request(url.origin + "/__loc/v11/" + lang + path);
   try { const hit = await cache.match(key); if (hit) return hit; } catch {}
-  const dkey = "lph5:" + lang + path, ttl = path.startsWith("/deals") ? 3 * 3600e3 : path.startsWith("/shop") ? 6 * 3600e3 : 24 * 3600e3;
+  const dkey = "lph6:" + lang + path, ttl = path.startsWith("/deals") ? 3 * 3600e3 : path.startsWith("/shop") ? 6 * 3600e3 : 24 * 3600e3;
   try { const g = await doJSON(env, "tget", { keys: [dkey] }); const v = g[dkey] && JSON.parse(g[dkey]); if (v && Date.now() - v.at < ttl) { const res = new Response(v.h, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=900", "content-language": lang } }); if (ctx) ctx.waitUntil(cache.put(key, res.clone()).catch(() => {})); return res; } } catch {}
   const inner = new URL(url.origin + path);
   let r, m;
@@ -246,7 +246,7 @@ async function localized(req, env, url, lang, path, ctx) {
 
 // ===== שפת עיצוב Findly (בהשראת סרטון המותג): שמנת, ירוק אמרלד, זכוכית רכה, פונט Poppins/Heebo =====
 const THEME = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
-<style id="fl-theme">:root{--acc:#0fa37a;--hi:#0fa37a;--plum:#0e2a22;--bg:light-dark(#fbf8f3,#0c1311);--page:light-dark(#f6f1e9,#0a100e);--panel:light-dark(#fffdf9,#131b18);--card:light-dark(#ffffff,#17211d);--line:light-dark(#ece4d6,#25322c);--ink:light-dark(#1a1f1c,#f2efe8);--mut:light-dark(#6a6860,#a6ada7);--sup:light-dark(#eef8f3,#10211b)}
+<style id="fl-theme">html:root{--acc:#0fa37a;--srch:#1fc28a;--hi:#0fa37a;--plum:#0e2a22;--bg:light-dark(#fbf8f3,#0c1311);--page:light-dark(#f6f1e9,#0a100e);--panel:light-dark(#fffdf9,#131b18);--card:light-dark(#ffffff,#17211d);--line:light-dark(#ece4d6,#25322c);--ink:light-dark(#1a1f1c,#f2efe8);--mut:light-dark(#6a6860,#a6ada7);--sup:light-dark(#eef8f3,#10211b)}
 body{font-family:"Heebo","Poppins",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 h1,h2,h3,.logo,.fl{font-family:"Poppins","Heebo",system-ui,sans-serif;letter-spacing:-.01em}
 .logo{font-weight:600!important;gap:8px!important}.logo b,.fl b{background:none!important;color:inherit!important;padding:0!important;font-weight:inherit}
@@ -265,6 +265,8 @@ section.sh button:not(.go),section.sh a.chip{background:#ffffffcc!important;colo
 button.go,.btn{background:linear-gradient(135deg,#1fc28a,#0a8f86)!important;color:#fff!important;font-weight:600}
 a.gfb{background:linear-gradient(90deg,#0fa37a,#14b8a6)!important;color:#fff!important}
 section.guides{background:linear-gradient(135deg,#0c241d,#12392d)!important}
+header.mk button.go,form.srch button,section.sh form button{background:linear-gradient(135deg,#1fc28a,#0a8f86)!important;color:#fff!important;border:0!important}
+.di{color:#0fa37a!important;border-color:#cfeee0!important;background:light-dark(#f3fbf7,#12241e)!important}
 </style>`;
 let TAGS_JSON = "{}", SKIM = "", CFG_JSON = "{}", GEO_NOW = "";
 function shell(title, desc, url, body, extraHead = "", lang = "") {
