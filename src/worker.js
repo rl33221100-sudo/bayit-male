@@ -197,9 +197,9 @@ async function home(req, env, url, reg = null) {
 // ===== גרסאות שפה מלאות בצד השרת: /en/, /en/deals, /en/stores, /en/shop ... (כל 16 השפות) =====
 const LOC_PATHS = /^(?!shop\/go\/)(?:deals|stores|shop|best|vs|gifts|guide|season|under|maamarim|maamar)(?:[\/?#]|$)/;
 async function localized(req, env, url, lang, path, ctx) {
-  const cache = caches.default, key = new Request(url.origin + "/__loc/v12/" + lang + path);
+  const cache = caches.default, key = new Request(url.origin + "/__loc/v13/" + lang + path);
   try { const hit = await cache.match(key); if (hit) return hit; } catch {}
-  const dkey = "lph7:" + lang + path, ttl = path.startsWith("/deals") ? 3 * 3600e3 : path.startsWith("/shop") ? 6 * 3600e3 : 24 * 3600e3;
+  const dkey = "lph8:" + lang + path, ttl = path.startsWith("/deals") ? 3 * 3600e3 : path.startsWith("/shop") ? 6 * 3600e3 : 24 * 3600e3;
   try { const g = await doJSON(env, "tget", { keys: [dkey] }); const v = g[dkey] && JSON.parse(g[dkey]); if (v && Date.now() - v.at < ttl) { const res = new Response(v.h, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=900", "content-language": lang } }); if (ctx) ctx.waitUntil(cache.put(key, res.clone()).catch(() => {})); return res; } } catch {}
   const inner = new URL(url.origin + path);
   let r, m;
@@ -266,6 +266,9 @@ button.go,.btn{background:linear-gradient(135deg,#1fc28a,#0a8f86)!important;colo
 a.gfb{background:linear-gradient(90deg,#0fa37a,#14b8a6)!important;color:#fff!important}
 section.guides{background:linear-gradient(135deg,#0c241d,#12392d)!important}
 header.mk button.go,form.srch button,section.sh form button{background:linear-gradient(135deg,#1fc28a,#0a8f86)!important;color:#fff!important;border:0!important}
+html body,html body main,html body section{--acc:#0fa37a;--hi:#0fa37a;--srch:#1fc28a}
+html body .dg .di{color:#0fa37a!important;background:linear-gradient(135deg,#effaf5,#e6f6f3)!important;border:1px solid #cfeee0!important}
+form.shf button,#shf button{background:linear-gradient(135deg,#1fc28a,#0a8f86)!important;color:#fff!important;font-weight:600;border:0!important}
 .slide.s1{background:linear-gradient(120deg,#0c3b2e,#0fa37a)!important}.slide.s2{background:linear-gradient(120deg,#123c30,#14b8a6)!important}.slide.s3{background:linear-gradient(120deg,#1b4d3e,#2fb98d)!important}.slide.s4{background:linear-gradient(120deg,#0c241d,#2d5a4a)!important}
 .di{color:#0fa37a!important;border-color:#cfeee0!important;background:light-dark(#f3fbf7,#12241e)!important}
 </style>`;
