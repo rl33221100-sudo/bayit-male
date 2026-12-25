@@ -126,6 +126,18 @@ D['mazal-tov-chatan-kallah-he']=svg(glasses(750,620,INK,EV)+T(750,1110,rtl('מז
 D['purim-costume-loading']=svg(mask(750,660,INK,'#8e5bb5')+T(750,1080,'COSTUME',230)+T(750,1290,'LOADING...',200,fill='#8e5bb5')+'<rect x="420" y="1360" width="660" height="60" rx="30" fill="none" stroke="#1b1b1b" stroke-width="14"/><rect x="438" y="1378" width="440" height="24" rx="12" fill="#8e5bb5"/>')
 D['certified-cuddle-expert']=svg(heart(750,560,'#e98aa8',2.6)+T(750,980,'CERTIFIED',200)+T(750,1200,'CUDDLE',220,fill='#e98aa8')+T(750,1380,'EXPERT',180))
 
+# ---- 2026-12-25 ----
+def bouquet(cx,cy,c,acc):
+    s=f'<path d="M{cx-170} {cy+20} L{cx} {cy+330} L{cx+170} {cy+20}Z" fill="{c}"/>'
+    s+=''.join(f'<circle cx="{cx+x}" cy="{cy+y}" r="78" fill="{acc}"/><circle cx="{cx+x}" cy="{cy+y}" r="26" fill="#fff"/>' for x,y in [(-150,-10),(150,-10),(-75,-130),(75,-130),(0,-20)])
+    s+=f'<path d="M{cx-60} {cy+190} q60 -40 120 0 M{cx} {cy+175} l-50 110 M{cx} {cy+175} l50 110" fill="none" stroke="{acc}" stroke-width="20" stroke-linecap="round"/>'
+    return s
+D['maid-of-honor-ready']=svg(bouquet(750,520,INK,'#d1477a')+T(750,1040,'MAID OF HONOR',180)+T(750,1250,'READY',220,fill='#d1477a')+T(750,1380,'TISSUES · LIPSTICK · SPEECH',58,font='Montserrat',weight='bold',ls=5))
+D['mother-of-the-groom']=svg(rings(750,560,INK,'#2f5d9e')+T(750,970,'MOTHER',230)+T(750,1150,'OF THE GROOM',150,fill='#2f5d9e')+T(750,1300,'I RAISED THIS ONE',66,font='Montserrat',weight='bold',ls=6))
+D['engaged-he']=svg(rings(750,580,INK,EV)+T(750,1120,rtl('מאורסים'),260,font='Open Sans',weight='bold')+T(750,1320,rtl('ומחכים לחופה'),130,font='Open Sans',weight='bold',fill=EV))
+D['cozy-season']=svg(mug(750,660,INK)+heart(735,670,'#c96b2b',1.1)+T(750,1110,'COZY',240)+T(750,1330,'SEASON',220,fill='#c96b2b')+T(750,1460,'BLANKET · TEA · REPEAT',64,font='Montserrat',weight='bold',ls=6))
+D['saba-best-he']=svg(heart(750,520,'#2f5d9e',2.2)+T(750,950,rtl('סבא'),300,font='Open Sans',weight='bold')+T(750,1180,rtl('הכי אהוב בעולם'),130,font='Open Sans',weight='bold',fill='#2f5d9e'))
+
 for k,v in D.items():
     if os.path.exists(f'{OUT}/{k}.png'): continue
     cairosvg.svg2png(bytestring=v.encode(),write_to=f'{OUT}/{k}.png',output_width=4500,output_height=5400)

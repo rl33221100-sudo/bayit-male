@@ -671,5 +671,87 @@
 ],
 "w": 2261,
 "h": 3379
+},
+{
+"s": "maid-of-honor-ready",
+"t": "Maid of Honor Ready",
+"k": [
+"adult"
+],
+"d": "A pink bouquet and a checklist of tissues, lipstick and the big speech for the bride's right hand.",
+"tags": [
+"maid of honor",
+"wedding",
+"bridal party",
+"bachelorette"
+],
+"w": 3268,
+"h": 3399
+},
+{
+"s": "mother-of-the-groom",
+"t": "Mother of the Groom",
+"k": [
+"adult"
+],
+"d": "Two wedding rings for the proud mother who raised the groom.",
+"tags": [
+"mother of the groom",
+"wedding",
+"wedding party",
+"mom"
+],
+"w": 2548,
+"h": 3134
+},
+{
+"s": "engaged-he",
+"t": "Engaged – Hebrew (Meorasim)",
+"k": [
+"adult"
+],
+"d": "Hebrew engagement design with golden rings: engaged and waiting for the chuppah.",
+"tags": [
+"engagement",
+"hebrew",
+"jewish wedding",
+"chuppah",
+"just engaged"
+],
+"w": 2960,
+"h": 3135
+},
+{
+"s": "cozy-season",
+"t": "Cozy Season",
+"k": [
+"adult"
+],
+"d": "A warm mug with a heart for blanket, tea and repeat winter days.",
+"tags": [
+"winter",
+"cozy",
+"tea lover",
+"holiday season"
+],
+"w": 3060,
+"h": 3717
+},
+{
+"s": "saba-best-he",
+"t": "Saba – Best in the World (Hebrew)",
+"k": [
+"adult"
+],
+"d": "A big blue heart and the Hebrew words for the most loved grandpa in the world.",
+"tags": [
+"saba",
+"grandpa",
+"hebrew",
+"grandparents",
+"gift for grandpa"
+],
+"w": 2782,
+"h": 2766
 }
 ]
