@@ -197,9 +197,9 @@ async function home(req, env, url, reg = null) {
 // ===== גרסאות שפה מלאות בצד השרת: /en/, /en/deals, /en/stores, /en/shop ... (כל 16 השפות) =====
 const LOC_PATHS = /^(?!shop\/go\/)(?:deals|stores|shop|best|vs|gifts|guide|season|under|maamarim|maamar)(?:[\/?#]|$)/;
 async function localized(req, env, url, lang, path, ctx) {
-  const cache = caches.default, key = new Request(url.origin + "/__loc/v14/" + lang + path);
+  const cache = caches.default, key = new Request(url.origin + "/__loc/v15/" + lang + path);
   try { const hit = await cache.match(key); if (hit) return hit; } catch {}
-  const dkey = "lph9:" + lang + path, ttl = path.startsWith("/deals") ? 3 * 3600e3 : path.startsWith("/shop") ? 6 * 3600e3 : 24 * 3600e3;
+  const dkey = "lph10:" + lang + path, ttl = path.startsWith("/deals") ? 3 * 3600e3 : path.startsWith("/shop") ? 6 * 3600e3 : 24 * 3600e3;
   try { const g = await doJSON(env, "tget", { keys: [dkey] }); const v = g[dkey] && JSON.parse(g[dkey]); if (v && Date.now() - v.at < ttl) { const res = new Response(v.h, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=900", "content-language": lang } }); if (ctx) ctx.waitUntil(cache.put(key, res.clone()).catch(() => {})); return res; } } catch {}
   const inner = new URL(url.origin + path);
   let r, m;
@@ -246,19 +246,18 @@ async function localized(req, env, url, lang, path, ctx) {
 
 // ===== "מחלקת יוקרה": חנות האופנה בכחול כהה וזהב =====
 const COUTURE = `<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Cormorant+Garamond:wght@500&display=swap" rel="stylesheet"><style id="couture-theme">
-html:root,html body,html body main,html body section{--bg:#0a1226;--page:#0a1226;--panel:#0f1a35;--card:#111d3b;--line:#2a3a63;--ink:#f3ecdd;--mut:#b9b2a3;--acc:#d4af6a;--hi:#d4af6a;--sup:#13214a}
+html:root,html body{--bg:#0a1226;--page:#0a1226;--panel:#0f1a35;--card:#111d3b;--line:#2a3a63;--ink:#f3ecdd;--mut:#b9b2a3;--acc:#d4af6a;--hi:#d4af6a;--sup:#13214a}
 html body{background:radial-gradient(1200px 600px at 50% -10%,#1b2b57 0%,transparent 60%),#0a1226!important;color:#f3ecdd!important}
-html body main{color:#f3ecdd}
-html body main h1,html body main h2,html body main h3{font-family:"Playfair Display",Georgia,serif!important;color:#e9cf8f!important;font-weight:500;letter-spacing:.01em}
-html body main h1{font-size:clamp(30px,5vw,46px)}
-html body main a{color:#e9cf8f}
-html body main p,html body main li,html body main span{color:inherit}
-html body main [class] a:has(img),html body main .pc,html body main article,html body main .card{background:#111d3b!important;border:1px solid #3a4a75!important;border-radius:18px!important;box-shadow:0 10px 30px #0006}
-html body main img{background:#f6f1e7;border-radius:14px}
-html body main button,html body main .btn,html body main a.btn,html body main .pb a,html body main .chips a{background:linear-gradient(135deg,#b8892f,#f0d48c 50%,#b8892f)!important;color:#1a1305!important;border:0!important;font-weight:600;box-shadow:0 6px 18px #d4af6a33}
-html body main .pb a{border-radius:999px!important;padding:8px 14px}
-html body footer{background:#081022!important;color:#b9b2a3!important;border-top:1px solid #2a3a63}
-header.mk,header{background:linear-gradient(120deg,#081022,#13214a)!important}
+html body h1,html body h2,html body h3{font-family:"Playfair Display",Georgia,serif!important;color:#e9cf8f!important;font-weight:500!important;letter-spacing:.01em}
+html body h1{font-size:clamp(32px,5vw,48px)!important}
+html body .pc{background:linear-gradient(180deg,#14224a,#0f1a35)!important;border:1px solid #3a4a75!important;border-radius:18px!important;box-shadow:0 12px 30px #0007;color:#f3ecdd!important}
+html body .pc h3,html body .pc b{color:#f0d48c!important}
+html body .pc p{color:#c9c1b0!important}
+html body .pc img{background:#f6f1e7!important;border-radius:14px}
+html body .pb a{background:linear-gradient(135deg,#b8892f,#f0d48c 50%,#b8892f)!important;color:#1a1305!important;border:0!important;border-radius:999px!important;font-weight:600;box-shadow:0 4px 14px #d4af6a33}
+html body a[href^="/shop/c/"],html body a[href^="/en/shop/c/"],html body .chips a{background:#13214a!important;color:#f0d48c!important;border:1px solid #3a4a75!important;border-radius:999px!important}
+html body footer,html body .ft{background:#081022!important;color:#b9b2a3!important}
+html body header.mk,html body .mk2{background:linear-gradient(120deg,#081022,#13214a)!important}
 </style>`;
 // ===== שפת עיצוב Findly (בהשראת סרטון המותג): שמנת, ירוק אמרלד, זכוכית רכה, פונט Poppins/Heebo =====
 const THEME = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
