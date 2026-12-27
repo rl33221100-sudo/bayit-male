@@ -753,5 +753,90 @@
 ],
 "w": 2782,
 "h": 2766
+},
+{
+"s": "father-of-the-groom",
+"t": "Father of the Groom",
+"k": [
+"adult"
+],
+"d": "Two golden rings over bold type for the proud father of the groom.",
+"tags": [
+"wedding",
+"father of the groom",
+"wedding party",
+"groom family",
+"wedding gift"
+],
+"w": 2958,
+"h": 3134
+},
+{
+"s": "bar-mitzvah-chatan-he",
+"t": "Bar Mitzvah Boy (Hebrew)",
+"k": [
+"adult"
+],
+"d": "Tallit stripes and Hebrew lettering celebrating the bar mitzvah boy.",
+"tags": [
+"bar mitzvah",
+"hebrew",
+"jewish celebration",
+"simcha",
+"bar mitzvah gift"
+],
+"w": 2862,
+"h": 2715
+},
+{
+"s": "still-choosing-you",
+"t": "Anniversary – Still Choosing You",
+"k": [
+"adult"
+],
+"d": "Two hearts and a sweet anniversary line for couples who keep choosing each other.",
+"tags": [
+"anniversary",
+"couples",
+"wedding anniversary",
+"love",
+"gift for spouse"
+],
+"w": 2976,
+"h": 3050
+},
+{
+"s": "hello-2027",
+"t": "Hello 2027",
+"k": [
+"adult"
+],
+"d": "Gold sparkles and bold type to welcome the new year.",
+"tags": [
+"new year",
+"2027",
+"new year party",
+"celebration",
+"winter"
+],
+"w": 3226,
+"h": 3405
+},
+{
+"s": "snack-inspector",
+"t": "Snack Inspector",
+"k": [
+"baby"
+],
+"d": "A magnifier over a cookie for the little one who tastes everything first.",
+"tags": [
+"baby",
+"toddler",
+"funny baby",
+"snack lover",
+"baby gift"
+],
+"w": 3240,
+"h": 3245
 }
 ]

@@ -138,6 +138,15 @@ D['engaged-he']=svg(rings(750,580,INK,EV)+T(750,1120,rtl('מאורסים'),260,f
 D['cozy-season']=svg(mug(750,660,INK)+heart(735,670,'#c96b2b',1.1)+T(750,1110,'COZY',240)+T(750,1330,'SEASON',220,fill='#c96b2b')+T(750,1460,'BLANKET · TEA · REPEAT',64,font='Montserrat',weight='bold',ls=6))
 D['saba-best-he']=svg(heart(750,520,'#2f5d9e',2.2)+T(750,950,rtl('סבא'),300,font='Open Sans',weight='bold')+T(750,1180,rtl('הכי אהוב בעולם'),130,font='Open Sans',weight='bold',fill='#2f5d9e'))
 
+# ---- 2026-12-27 ----
+def sparkle(cx,cy,r,c):
+    return f'<path d="M{cx} {cy-r} Q{cx+r*0.18} {cy-r*0.18} {cx+r} {cy} Q{cx+r*0.18} {cy+r*0.18} {cx} {cy+r} Q{cx-r*0.18} {cy+r*0.18} {cx-r} {cy} Q{cx-r*0.18} {cy-r*0.18} {cx} {cy-r}Z" fill="{c}"/>'
+D['father-of-the-groom']=svg(rings(750,560,INK,EV)+T(750,970,'FATHER',230)+T(750,1150,'OF THE GROOM',150,fill=EV)+T(750,1300,'PROUD SINCE DAY ONE',66,font='Montserrat',weight='bold',ls=6))
+D['bar-mitzvah-chatan-he']=svg(tallit_stripes(480,'#2f5d9e')+T(750,900,rtl('חתן'),300,font='Open Sans',weight='bold')+T(750,1160,rtl('בר מצווה'),220,font='Open Sans',weight='bold',fill='#2f5d9e')+T(750,1330,rtl('גדל לנו בחור'),110,font='Open Sans',weight='bold'))
+D['still-choosing-you']=svg(heart(670,560,'#d1477a',1.8)+heart(840,600,INK,1.5)+T(750,1000,'ANNIVERSARY',190)+T(750,1210,'STILL CHOOSING YOU',120,fill='#d1477a')+T(750,1350,'EVERY SINGLE YEAR',66,font='Montserrat',weight='bold',ls=8))
+D['hello-2027']=svg(sparkle(750,560,190,'#c9a227')+sparkle(520,460,70,INK)+sparkle(990,660,80,INK)+T(750,1040,'HELLO',230)+T(750,1310,'2027',300,font='Archivo Black',fill='#c9a227')+T(750,1440,'NEW YEAR · NEW PLANS',66,font='Montserrat',weight='bold',ls=8))
+D['snack-inspector']=svg(magnifier(700,620,INK)+'<circle cx="700" cy="620" r="70" fill="#f68b1e"/><circle cx="680" cy="600" r="12" fill="#fff"/><circle cx="725" cy="640" r="10" fill="#fff"/>'+T(750,1120,'SNACK',240)+T(750,1350,'INSPECTOR',200,fill='#f68b1e')+T(750,1470,'TASTES EVERYTHING FIRST',62,font='Montserrat',weight='bold',ls=6))
+
 for k,v in D.items():
     if os.path.exists(f'{OUT}/{k}.png'): continue
     cairosvg.svg2png(bytestring=v.encode(),write_to=f'{OUT}/{k}.png',output_width=4500,output_height=5400)
