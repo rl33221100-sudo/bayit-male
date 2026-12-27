@@ -198,9 +198,9 @@ async function home(req, env, url, reg = null) {
 // ===== גרסאות שפה מלאות בצד השרת: /en/, /en/deals, /en/stores, /en/shop ... (כל 16 השפות) =====
 const LOC_PATHS = /^(?!shop\/go\/)(?:deals|stores|shop|best|vs|gifts|guide|season|under|maamarim|maamar)(?:[\/?#]|$)/;
 async function localized(req, env, url, lang, path, ctx) {
-  const cache = caches.default, key = new Request(url.origin + "/__loc/v21/" + lang + path);
+  const cache = caches.default, key = new Request(url.origin + "/__loc/v22/" + lang + path);
   try { const hit = await cache.match(key); if (hit) return hit; } catch {}
-  const dkey = "lph16:" + lang + path, ttl = path.startsWith("/deals") ? 3 * 3600e3 : path.startsWith("/shop") ? 6 * 3600e3 : 24 * 3600e3;
+  const dkey = "lph17:" + lang + path, ttl = path.startsWith("/deals") ? 3 * 3600e3 : path.startsWith("/shop") ? 6 * 3600e3 : 24 * 3600e3;
   try { const g = await doJSON(env, "tget", { keys: [dkey] }); const v = g[dkey] && JSON.parse(g[dkey]); if (v && Date.now() - v.at < ttl) { const res = new Response(v.h, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=900", "content-language": lang } }); if (ctx) ctx.waitUntil(cache.put(key, res.clone()).catch(() => {})); return res; } } catch {}
   const inner = new URL(url.origin + path);
   let r, m;
@@ -1622,6 +1622,7 @@ async function podSync(env, max = 3) {
     let n = 0;
     const COUT = AOP.filter(x => (x.tags || []).includes("couture print"));
     const jobs = [];
+    for (const d of AOP.filter(x => (x.tags || []).includes("studio print"))) for (const ty of STUDIO_T) jobs.push([ty, d]);
     for (const ty of ["dance", "dress", "skirt", "kimono", "pencil", "tdress"]) for (const d of COUT) jobs.push([ty, d]);
     const RES = AOP.filter(x => (x.tags || []).includes("resort print"));
     for (const ty of ["kimono", "tdress", "hawaii", "wshorts", "mshorts", "skirt", "tote", "scarf"]) for (const d of RES) jobs.push([ty, d]);
@@ -1729,7 +1730,7 @@ async function shopPage(url, env) {
     const main = items[0][1];
     return `<div class="pc"><a href="/shop/${pslug(items[0][0])}"><img src="${esc(main.img || "/pod/" + d.s + ".png")}" alt="${esc(d.t)}" loading="lazy"></a><h3>${esc(d.t)}</h3><p>${esc(d.d)}</p><div class="pb">${items.map(([k, v]) => `<a href="/shop/go/${esc(k)}" rel="nofollow">${esc(v.t.split(" – ").pop())}${v.p ? " · " + (v.p / 100).toFixed(2) + " ₪" : ""}</a>`).join("")}</div></div>`;
   }).join("");
-  const MEN = ["hawaii", "mbomber", "tie", "mpj"], SPORT = ["leggings", "sbra", "hoodie2", "joggers", "wsweat", "wshorts"], WARM = ["puffer", "varsity", "satinpj"];
+  const MEN = ["hawaii", "mbomber", "tie", "mpj"], SPORT = ["leggings", "sbra", "hoodie2", "joggers", "wsweat", "wshorts", "biker", "capri", "yogapants", "plusleg", "workout", "wlounge", "mlounge", "mjshorts"], WARM = ["puffer", "varsity", "satinpj"];
   const aopCard = (d, keep) => {
     const items = (IDX.get("aop:" + d.s) || []).filter(([k]) => keep(k.split(":").pop()));
     if (!items.length) return "";
@@ -1738,15 +1739,18 @@ async function shopPage(url, env) {
   };
   const isCout = d => (d.tags || []).includes("couture print");
   const isRes = d => (d.tags || []).includes("resort print");
+  const isStu = d => (d.tags || []).includes("studio print");
+  const studio = AOP.filter(isStu).map(d => aopCard(d, () => true)).join("");
   const women = t => !MEN.includes(t) && !SPORT.includes(t) && !WARM.includes(t);
-  const couture = AOP.filter(isCout).map(d => aopCard(d, women)).join("");
+  const couture = AOP.filter(d => isCout(d) && !isStu(d)).map(d => aopCard(d, women)).join("");
   const resort = AOP.filter(isRes).map(d => aopCard(d, () => true)).join("");
-  const aop = AOP.filter(d => !isCout(d) && !isRes(d)).map(d => aopCard(d, women)).join("");
-  const men = AOP.filter(d => !isRes(d)).map(d => aopCard(d, t => MEN.includes(t))).join("");
-  const sport = AOP.map(d => aopCard(d, t => SPORT.includes(t))).join("");
-  const warm = AOP.map(d => aopCard(d, t => WARM.includes(t))).join("");
+  const aop = AOP.filter(d => !isCout(d) && !isRes(d) && !isStu(d)).map(d => aopCard(d, women)).join("");
+  const men = AOP.filter(d => !isRes(d) && !isStu(d)).map(d => aopCard(d, t => MEN.includes(t))).join("");
+  const sport = AOP.filter(d => !isStu(d)).map(d => aopCard(d, t => SPORT.includes(t))).join("");
+  const warm = AOP.filter(d => !isStu(d)).map(d => aopCard(d, t => WARM.includes(t))).join("");
+  const stuBan = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:14px 0">${[["studio-set", "סט אומברה מרווה", "טייץ וחזיית ספורט באומברה ירוק־מרווה לקרם"], ["studio-marble", "שיש זורם", "ג׳קט בומבר והדפס שיש במרווה, טאופ וקרם"], ["studio-essentials", "Essentials", "קפוצ׳ונים, ג׳וגרים וסווטשירטים בצבעים אחידים"]].map(([f, t, x]) => `<a href="/shop/c/studio" style="position:relative;display:block;border-radius:16px;overflow:hidden;text-decoration:none;color:#fff;aspect-ratio:3/4"><img src="/studio/${f}.jpg" alt="${t} – תמונת השראה" loading="lazy" style="width:100%;height:100%;object-fit:cover"><span style="position:absolute;top:10px;left:10px;background:rgba(0,0,0,.55);font-size:11px;padding:3px 8px;border-radius:10px">תמונת השראה (AI)</span><span style="position:absolute;inset:auto 0 0 0;padding:16px;background:linear-gradient(transparent,rgba(0,0,0,.65))"><b style="display:block;font-size:20px">${t}</b><span style="font-size:13px">${x}</span></span></a>`).join("")}</div><p style="font-size:12px;color:var(--mut)">תמונות ההשראה נוצרו ב-AI. המוצרים עצמם, עם תמונות המוצר האמיתיות, מופיעים מתחת.</p>`;
   const css = `<style>.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:16px 0}.pc{background:#fff;border:1px solid #e3e6e6;border-radius:12px;padding:10px;text-align:center}.pc img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#f3f3f3}.pc h3{margin:8px 0 4px;font-size:17px}.pc p{font-size:13px;color:#555;margin:0 0 8px}.pb{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.pb a{background:#febd69;color:#111;padding:6px 10px;border-radius:20px;font-size:13px;text-decoration:none;font-weight:700}</style>`;
-  const body = `${css}<p><a href="/" style="font-weight:700">→ חזרה לחנות Findly הרגילה</a> · <a href="/deals">מבצעים</a></p><h1>👗 Findly Fashion</h1><div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0">${Object.entries(SHOPCATS).map(([k, x]) => `<a href="/shop/c/${k}" style="background:#f1ece3;padding:6px 12px;border-radius:20px;text-decoration:none;color:#333;font-size:13px">${esc(x.he)}</a>`).join("")}</div>${luxeBanner()}<p>שמלות ערב, חצאיות, קימונו, חלוקי כלה, ועוד חולצות וספלים, בעיצובים מקוריים. כל פריט מודפס במיוחד לפי הזמנה ונשלח אליכם ישירות.</p>${couture ? `<h2>✨ Findly Couture – קולקציית ערב חדשה</h2><p>הדפסי פרחים בצבעי מים, פיוניות על שחור ועיטורי זהב מלכותיים, על שמלות ארוכות, שמלות סקייטר, חצאיות וקימונו.</p><div class="pg">${couture}</div>` : ""}${resort ? `<h2>🏝️ קולקציית נופש – טרופי, הדרים, אריחים וים</h2><p>קימונו לחוף, שמלות קיץ, חולצות הוואי, מכנסונים, תיקים וצעיפים בהדפסים מקוריים.</p><div class="pg">${resort}</div>` : ""}${aop ? `<h2>👗 שמלות, חצאיות, חלוקי כלה ועוד לאירועים</h2><div class="pg">${aop}</div>` : ""}${sport ? `<h2>🧘 ספורט ונוחות – טייצים, קפוצ׳ונים, ג׳וגרים ומכנסונים</h2><div class="pg">${sport}</div>` : ""}${warm ? `<h2>🧥 ג׳קטים ופיג׳מות סאטן</h2><div class="pg">${warm}</div>` : ""}${men ? `<h2>🤵 לגברים – חולצות מכופתרות, ג׳קטים, עניבות ופיג׳מות</h2><div class="pg">${men}</div>` : ""}${cards ? `<h2>👕 חולצות, ספלים ובגדי תינוקות</h2><div class="pg">${cards}</div>` : "<p>המוצרים עולים ממש עכשיו. חזרו בעוד כמה שעות.</p>"}`;
+  const body = `${css}<p><a href="/" style="font-weight:700">→ חזרה לחנות Findly הרגילה</a> · <a href="/deals">מבצעים</a></p><h1>👗 Findly Fashion</h1><div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0">${Object.entries(SHOPCATS).map(([k, x]) => `<a href="/shop/c/${k}" style="background:#f1ece3;padding:6px 12px;border-radius:20px;text-decoration:none;color:#333;font-size:13px">${esc(x.he)}</a>`).join("")}</div>${luxeBanner()}<p>שמלות ערב, חצאיות, קימונו, חלוקי כלה, ועוד חולצות וספלים, בעיצובים מקוריים. כל פריט מודפס במיוחד לפי הזמנה ונשלח אליכם ישירות.</p>${studio ? `<h2>🧘‍♀️ Findly Studio – אומברה, שיש ובייסיק</h2><p>סטים תואמים: טייצים, חזיות ספורט, מכנסי יוגה, ג׳וגרים, קפוצ׳ונים, סווטשירטים ובומבר, בהדפסי אומברה, שיש זורם וצבעים אחידים.</p>${stuBan}<div class="pg">${studio}</div>` : ""}${couture ? `<h2>✨ Findly Couture – קולקציית ערב חדשה</h2><p>הדפסי פרחים בצבעי מים, פיוניות על שחור ועיטורי זהב מלכותיים, על שמלות ארוכות, שמלות סקייטר, חצאיות וקימונו.</p><div class="pg">${couture}</div>` : ""}${resort ? `<h2>🏝️ קולקציית נופש – טרופי, הדרים, אריחים וים</h2><p>קימונו לחוף, שמלות קיץ, חולצות הוואי, מכנסונים, תיקים וצעיפים בהדפסים מקוריים.</p><div class="pg">${resort}</div>` : ""}${aop ? `<h2>👗 שמלות, חצאיות, חלוקי כלה ועוד לאירועים</h2><div class="pg">${aop}</div>` : ""}${sport ? `<h2>🧘 ספורט ונוחות – טייצים, קפוצ׳ונים, ג׳וגרים ומכנסונים</h2><div class="pg">${sport}</div>` : ""}${warm ? `<h2>🧥 ג׳קטים ופיג׳מות סאטן</h2><div class="pg">${warm}</div>` : ""}${men ? `<h2>🤵 לגברים – חולצות מכופתרות, ג׳קטים, עניבות ופיג׳מות</h2><div class="pg">${men}</div>` : ""}${cards ? `<h2>👕 חולצות, ספלים ובגדי תינוקות</h2><div class="pg">${cards}</div>` : "<p>המוצרים עולים ממש עכשיו. חזרו בעוד כמה שעות.</p>"}`;
   return html(shell("Findly Fashion – שמלות ערב, חלוקי כלה ובגדים מעוצבים", "שמלות ערב ואירועים, חצאיות, קימונו, חלוקי סאטן לכלה וחולצות בעיצובים מקוריים של Findly. מודפס לפי הזמנה.", url.origin + "/shop", body));
 }
 
@@ -1761,6 +1765,8 @@ const SHOPCATS = {
   "hoodies-sweatshirts": { t: ["hoodie2", "wsweat", "hoodie"], h: "All-Over Print Hoodies & Sweatshirts", he: "קפוצ׳ונים וסווטשירטים", d: "Cozy pullover hoodies and crewneck sweatshirts covered edge to edge in Findly's floral and baroque prints. Printed to order." },
   "jackets": { t: ["puffer", "varsity", "bomber", "mbomber"], h: "Puffer, Varsity & Bomber Jackets", he: "ג׳קטים: פאפר, קולג׳ ובומבר", d: "Statement jackets – women's puffer, varsity and bomber jackets plus men's bombers – in original all-over prints. Printed to order." },
   "resort": { t: ["kimono", "tdress", "hawaii", "wshorts", "mshorts", "skirt", "tote", "scarf"], tag: "resort print", h: "Resort & Vacation Wear", he: "קולקציית נופש", d: "Beach kimonos, summer T-shirt dresses, Hawaiian shirts, shorts, totes and scarves in original tropical, citrus, Mediterranean tile and ocean prints. Printed to order in all sizes and shipped worldwide." },
+  "studio": { t: ["leggings", "sbra", "biker", "capri", "yogapants", "plusleg", "joggers", "workout", "wshorts", "wlounge", "mlounge", "mjshorts", "hoodie2", "wsweat", "bomber", "puffer"], tag: "studio print", h: "Findly Studio – Ombre, Marble & Essentials", he: "Findly Studio – אומברה, שיש ובייסיק", d: "Matching sets in sage ombre, flowing marble and solid essentials: leggings, sports bras, yoga pants, joggers, hoodies, sweatshirts and bombers. Printed to order." },
+  "pants": { t: ["leggings", "capri", "plusleg", "yogapants", "joggers", "wlounge", "mlounge", "biker", "workout", "wshorts", "mjshorts", "mshorts"], h: "Pants, Leggings & Shorts", he: "מכנסיים, טייצים ומכנסונים", d: "Every kind of pants in original Findly prints: high-waisted leggings, capri and plus-size leggings, yoga pants, joggers, lounge pants, biker shorts and more. Printed to order." },
   "mens": { t: ["hawaii", "tie", "mpj", "mbomber"], h: "Men's Button Shirts, Ties & Matching Sets", he: "לגברים: חולצות, עניבות ופיג׳מות", d: "Men's button-up shirts, neckties and pajama sets in the same prints as our dresses – so couples can match at weddings and events. Printed to order." }
 };
 async function shopCat(url, env, c) {
@@ -1802,8 +1808,17 @@ const AOPT = {
   wshorts: { bp: 925, label: "Women's Relaxed Shorts", img: "sq", for: "none" },
   satinpj: { bp: 1037, label: "Satin Pajamas", img: "sq", for: "none" },
   mpj: { bp: 1490, label: "Men's Pajama Set", img: "sq", for: "none" },
-  mshorts: { bp: 856, label: "Men's Board Shorts", img: "sq", for: "none" }
+  mshorts: { bp: 856, label: "Men's Board Shorts", img: "sq", for: "none" },
+  capri: { bp: 1050, label: "Capri Leggings", img: "sq", for: "none" },
+  biker: { bp: 1132, label: "Biker Shorts", img: "sq", for: "none" },
+  yogapants: { bp: 1696, label: "Yoga Pants", img: "sq", for: "none" },
+  plusleg: { bp: 1174, label: "Plus Size Leggings", img: "sq", for: "none" },
+  workout: { bp: 1290, label: "Women's Workout Shorts", img: "sq", for: "none" },
+  wlounge: { bp: 1251, label: "Women's Lounge Pants", img: "sq", for: "none" },
+  mlounge: { bp: 1254, label: "Men's Lounge Pants", img: "sq", for: "none" },
+  mjshorts: { bp: 757, label: "Men's Jogger Shorts", img: "sq", for: "none" }
 };
+const STUDIO_T = ["leggings", "sbra", "biker", "capri", "yogapants", "plusleg", "joggers", "workout", "wshorts", "wlounge", "mlounge", "mjshorts", "hoodie2", "wsweat", "bomber", "puffer"];
 async function aopCatalog(env, st, ty) {
   st.acat = st.acat || {};
   if (st.acat[ty]) return st.acat[ty];

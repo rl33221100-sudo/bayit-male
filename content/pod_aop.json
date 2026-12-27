@@ -2578,5 +2578,115 @@
 "event"
 ],
 "k": "fashion"
+},
+{
+"s": "sage-ombre",
+"t": "Sage Ombre",
+"d": "A soft sage-green to cream ombre that fades from the waist down. Calm, clean and made for the studio and the street. Designed by Findly.",
+"tags": [
+"studio print",
+"activewear",
+"loungewear"
+],
+"k": "studio"
+},
+{
+"s": "sand-ombre",
+"t": "Sand Ombre",
+"d": "A warm sand-to-cream ombre with a gentle fade. Easy to pair with neutrals, from yoga to weekend coffee. Designed by Findly.",
+"tags": [
+"studio print",
+"activewear",
+"loungewear"
+],
+"k": "studio"
+},
+{
+"s": "charcoal-ombre",
+"t": "Charcoal Ombre",
+"d": "A deep charcoal that fades into soft grey. Sleek, minimal and easy to wear every day. Designed by Findly.",
+"tags": [
+"studio print",
+"activewear",
+"loungewear"
+],
+"k": "studio"
+},
+{
+"s": "marble-sage",
+"t": "Sage Marble",
+"d": "Flowing painted marble swirls in sage green, taupe and cream. Inspired by Parisian mornings. Designed by Findly.",
+"tags": [
+"studio print",
+"activewear",
+"loungewear"
+],
+"k": "studio"
+},
+{
+"s": "marble-sand",
+"t": "Sand Marble",
+"d": "Soft flowing marble swirls in sand, latte and cream. A quiet luxury print for every day. Designed by Findly.",
+"tags": [
+"studio print",
+"activewear",
+"loungewear"
+],
+"k": "studio"
+},
+{
+"s": "marble-noir",
+"t": "Noir Marble",
+"d": "Flowing black marble with soft grey and gold veins. Bold, elegant and made to stand out. Designed by Findly.",
+"tags": [
+"studio print",
+"activewear",
+"loungewear"
+],
+"k": "studio"
+},
+{
+"s": "solid-sage",
+"t": "Sage",
+"d": "A soft solid sage green from the Findly Essentials line. Simple, calm and easy to match. Designed by Findly.",
+"tags": [
+"studio print",
+"activewear",
+"loungewear"
+],
+"k": "studio"
+},
+{
+"s": "solid-sand",
+"t": "Sand",
+"d": "A warm solid sand tone from the Findly Essentials line. Pairs with cream, sage and black. Designed by Findly.",
+"tags": [
+"studio print",
+"activewear",
+"loungewear"
+],
+"k": "studio"
+},
+{
+"s": "solid-cream",
+"t": "Cream",
+"d": "A soft solid cream from the Findly Essentials line. Clean, light and timeless. Designed by Findly.",
+"tags": [
+"studio print",
+"activewear",
+"loungewear"
+],
+"k": "studio"
+},
+{
+"s": "solid-black",
+"t": "Black",
+"d": "A deep solid black from the Findly Essentials line. The basic that goes with everything. Designed by Findly.",
+"tags": [
+"studio print",
+"activewear",
+"loungewear"
+],
+"k": "studio"
 }
 ]
