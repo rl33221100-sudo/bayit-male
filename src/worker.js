@@ -157,6 +157,7 @@ export default {
     if (p === "/maamarim") return list(url);
     if (p.startsWith("/maamar/")) return article(decodeURIComponent(p.slice(8)), env, url);
     if (p === "/sitemap.xml") return sitemap(url, env);
+    if (p === "/feeds/pinterest.tsv") return productFeed(url, env);
     if (p === "/" + INDEXNOW_KEY + ".txt") return new Response(INDEXNOW_KEY, { headers: { "content-type": "text/plain" } });
     if (p === "/robots.txt") return new Response(robots(url), { headers: { "content-type": "text/plain" } });
     if (p === "/llms.txt") return llms(url, env);
@@ -1573,6 +1574,16 @@ async function podSave(env, st) {
   await doJSON(env, "tput", { map: { "pod:state": JSON.stringify(st), "pod:ext": JSON.stringify(slim) } });
 }
 // עותק קל של רשימת המוצרים לדפי החנות (בלי הקטלוגים הכבדים) – חוסך זמן מעבד
+async function productFeed(url, env) {
+  const E = await podExt(env), cl = x => String(x || "").replace(/[\t\r\n]+/g, " ").trim();
+  const rows = [["id", "title", "description", "link", "image_link", "price", "availability", "condition", "brand", "item_group_id"].join("\t")];
+  for (const [k, v] of Object.entries(E)) {
+    if (!v || !v.u || !v.img || !v.p || !v.t) continue;
+    const ds = k.replace(/^aop:/, "").split(":")[0], d = (k.startsWith("aop:") ? AOP : POD).find(x => x.s === ds) || {};
+    rows.push([pslug(k).slice(0, 120), cl(v.t).slice(0, 500), cl(d.d || v.t).slice(0, 2000), url.origin + "/shop/" + pslug(k), v.img, (v.p / 100).toFixed(2) + " ILS", "in stock", "new", "Findly", ds].join("\t"));
+  }
+  return new Response(rows.join("\n"), { headers: { "content-type": "text/tab-separated-values; charset=utf-8", "cache-control": "public, max-age=3600" } });
+}
 async function podExt(env) { try { const g = await doJSON(env, "tget", { keys: ["pod:ext"] }); if (g["pod:ext"]) return JSON.parse(g["pod:ext"]); } catch {} const st = await podState(env); return st.ext || {}; }
 function podIdx(E) { const I = new Map(); for (const [k, v] of Object.entries(E)) { if (!v || !v.u) continue; const a = k.split(":"); const base = a[0] === "aop" ? "aop:" + a[1] : a[0]; if (!I.has(base)) I.set(base, []); I.get(base).push([k, v]); } return I; }
 async function podCatalog(env, st, type) {
