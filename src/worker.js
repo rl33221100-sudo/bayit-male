@@ -197,9 +197,9 @@ async function home(req, env, url, reg = null) {
 // ===== גרסאות שפה מלאות בצד השרת: /en/, /en/deals, /en/stores, /en/shop ... (כל 16 השפות) =====
 const LOC_PATHS = /^(?!shop\/go\/)(?:deals|stores|shop|best|vs|gifts|guide|season|under|maamarim|maamar)(?:[\/?#]|$)/;
 async function localized(req, env, url, lang, path, ctx) {
-  const cache = caches.default, key = new Request(url.origin + "/__loc/v13/" + lang + path);
+  const cache = caches.default, key = new Request(url.origin + "/__loc/v14/" + lang + path);
   try { const hit = await cache.match(key); if (hit) return hit; } catch {}
-  const dkey = "lph8:" + lang + path, ttl = path.startsWith("/deals") ? 3 * 3600e3 : path.startsWith("/shop") ? 6 * 3600e3 : 24 * 3600e3;
+  const dkey = "lph9:" + lang + path, ttl = path.startsWith("/deals") ? 3 * 3600e3 : path.startsWith("/shop") ? 6 * 3600e3 : 24 * 3600e3;
   try { const g = await doJSON(env, "tget", { keys: [dkey] }); const v = g[dkey] && JSON.parse(g[dkey]); if (v && Date.now() - v.at < ttl) { const res = new Response(v.h, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=900", "content-language": lang } }); if (ctx) ctx.waitUntil(cache.put(key, res.clone()).catch(() => {})); return res; } } catch {}
   const inner = new URL(url.origin + path);
   let r, m;
@@ -244,6 +244,22 @@ async function localized(req, env, url, lang, path, ctx) {
   return res;
 }
 
+// ===== "מחלקת יוקרה": חנות האופנה בכחול כהה וזהב =====
+const COUTURE = `<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Cormorant+Garamond:wght@500&display=swap" rel="stylesheet"><style id="couture-theme">
+html:root,html body,html body main,html body section{--bg:#0a1226;--page:#0a1226;--panel:#0f1a35;--card:#111d3b;--line:#2a3a63;--ink:#f3ecdd;--mut:#b9b2a3;--acc:#d4af6a;--hi:#d4af6a;--sup:#13214a}
+html body{background:radial-gradient(1200px 600px at 50% -10%,#1b2b57 0%,transparent 60%),#0a1226!important;color:#f3ecdd!important}
+html body main{color:#f3ecdd}
+html body main h1,html body main h2,html body main h3{font-family:"Playfair Display",Georgia,serif!important;color:#e9cf8f!important;font-weight:500;letter-spacing:.01em}
+html body main h1{font-size:clamp(30px,5vw,46px)}
+html body main a{color:#e9cf8f}
+html body main p,html body main li,html body main span{color:inherit}
+html body main [class] a:has(img),html body main .pc,html body main article,html body main .card{background:#111d3b!important;border:1px solid #3a4a75!important;border-radius:18px!important;box-shadow:0 10px 30px #0006}
+html body main img{background:#f6f1e7;border-radius:14px}
+html body main button,html body main .btn,html body main a.btn,html body main .pb a,html body main .chips a{background:linear-gradient(135deg,#b8892f,#f0d48c 50%,#b8892f)!important;color:#1a1305!important;border:0!important;font-weight:600;box-shadow:0 6px 18px #d4af6a33}
+html body main .pb a{border-radius:999px!important;padding:8px 14px}
+html body footer{background:#081022!important;color:#b9b2a3!important;border-top:1px solid #2a3a63}
+header.mk,header{background:linear-gradient(120deg,#081022,#13214a)!important}
+</style>`;
 // ===== שפת עיצוב Findly (בהשראת סרטון המותג): שמנת, ירוק אמרלד, זכוכית רכה, פונט Poppins/Heebo =====
 const THEME = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style id="fl-theme">html:root{--acc:#0fa37a;--srch:#1fc28a;--hi:#0fa37a;--plum:#0e2a22;--bg:light-dark(#fbf8f3,#0c1311);--page:light-dark(#f6f1e9,#0a100e);--panel:light-dark(#fffdf9,#131b18);--card:light-dark(#ffffff,#17211d);--line:light-dark(#ece4d6,#25322c);--ink:light-dark(#1a1f1c,#f2efe8);--mut:light-dark(#6a6860,#a6ada7);--sup:light-dark(#eef8f3,#10211b)}
@@ -277,7 +293,7 @@ function shell(title, desc, url, body, extraHead = "", lang = "") {
   const dir = !lang || lang === "ar" ? "rtl" : "ltr";
   return `<!DOCTYPE html><html lang="${lang || "he"}" dir="${dir}"><head>${lang ? `<script>window.__LANG=${JSON.stringify(lang)};</script>` : ""}<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} | Findly</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(url)}">
-${THEME}<script>window.__GEO=${JSON.stringify(GEO_NOW)};window.__CFG=${CFG_JSON};</script><script src="/tr.js?v=20261224b"></script>${SKIM}<style>html.trw body{opacity:0}</style>
+${THEME}${/\/shop(\/|$)/.test(url) ? COUTURE : ""}<script>window.__GEO=${JSON.stringify(GEO_NOW)};window.__CFG=${CFG_JSON};</script><script src="/tr.js?v=20261224b"></script>${SKIM}<style>html.trw body{opacity:0}</style>
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#131921"><meta property="og:site_name" content="Findly"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">${/og:image/.test(extraHead || "") ? "" : `<meta property="og:image" content="${(() => { try { return new URL(url).origin; } catch { return ""; } })()}/brand/findly-cover.png"><meta property="og:image:width" content="1640"><meta property="og:image:height" content="624"><meta name="twitter:card" content="summary_large_image">`}${extraHead}
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
