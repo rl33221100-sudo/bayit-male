@@ -197,9 +197,9 @@ async function home(req, env, url, reg = null) {
 // ===== גרסאות שפה מלאות בצד השרת: /en/, /en/deals, /en/stores, /en/shop ... (כל 16 השפות) =====
 const LOC_PATHS = /^(?!shop\/go\/)(?:deals|stores|shop|best|vs|gifts|guide|season|under|maamarim|maamar)(?:[\/?#]|$)/;
 async function localized(req, env, url, lang, path, ctx) {
-  const cache = caches.default, key = new Request(url.origin + "/__loc/v15/" + lang + path);
+  const cache = caches.default, key = new Request(url.origin + "/__loc/v16/" + lang + path);
   try { const hit = await cache.match(key); if (hit) return hit; } catch {}
-  const dkey = "lph10:" + lang + path, ttl = path.startsWith("/deals") ? 3 * 3600e3 : path.startsWith("/shop") ? 6 * 3600e3 : 24 * 3600e3;
+  const dkey = "lph11:" + lang + path, ttl = path.startsWith("/deals") ? 3 * 3600e3 : path.startsWith("/shop") ? 6 * 3600e3 : 24 * 3600e3;
   try { const g = await doJSON(env, "tget", { keys: [dkey] }); const v = g[dkey] && JSON.parse(g[dkey]); if (v && Date.now() - v.at < ttl) { const res = new Response(v.h, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=900", "content-language": lang } }); if (ctx) ctx.waitUntil(cache.put(key, res.clone()).catch(() => {})); return res; } } catch {}
   const inner = new URL(url.origin + path);
   let r, m;
@@ -257,7 +257,8 @@ html body .pc img{background:#f6f1e7!important;border-radius:14px}
 html body .pb a{background:linear-gradient(135deg,#b8892f,#f0d48c 50%,#b8892f)!important;color:#1a1305!important;border:0!important;border-radius:999px!important;font-weight:600;box-shadow:0 4px 14px #d4af6a33}
 html body a[href^="/shop/c/"],html body a[href^="/en/shop/c/"],html body .chips a{background:#13214a!important;color:#f0d48c!important;border:1px solid #3a4a75!important;border-radius:999px!important}
 html body footer,html body .ft{background:#081022!important;color:#b9b2a3!important}
-html body header.mk,html body .mk2{background:linear-gradient(120deg,#081022,#13214a)!important}
+html body header,html body header.mk,html body .mk2,html body nav{background:linear-gradient(120deg,#081022,#13214a)!important;border-color:#d4af6a55!important}
+html body header .hs button,html body header button[type=submit]{background:linear-gradient(135deg,#b8892f,#f0d48c 50%,#b8892f)!important;color:#1a1305!important;border:0!important}
 </style>`;
 // ===== שפת עיצוב Findly (בהשראת סרטון המותג): שמנת, ירוק אמרלד, זכוכית רכה, פונט Poppins/Heebo =====
 const THEME = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -280,6 +281,7 @@ section.sh button:not(.go),section.sh a.chip{background:#ffffffcc!important;colo
 button.go,.btn{background:linear-gradient(135deg,#1fc28a,#0a8f86)!important;color:#fff!important;font-weight:600}
 a.gfb{background:linear-gradient(90deg,#0fa37a,#14b8a6)!important;color:#fff!important}
 section.guides{background:linear-gradient(135deg,#0c241d,#12392d)!important}
+header:not(.mk){background:linear-gradient(120deg,#0c241d,#12392d)!important;border-bottom-color:#1fc28a!important}header .hs button,header form[role=search] button{background:linear-gradient(135deg,#1fc28a,#0a8f86)!important;color:#fff!important;border:0!important}
 header.mk button.go,form.srch button,section.sh form button{background:linear-gradient(135deg,#1fc28a,#0a8f86)!important;color:#fff!important;border:0!important}
 html body,html body main,html body section{--acc:#0fa37a;--hi:#0fa37a;--srch:#1fc28a}
 html body .dg .di{color:#0fa37a!important;background:linear-gradient(135deg,#effaf5,#e6f6f3)!important;border:1px solid #cfeee0!important}
