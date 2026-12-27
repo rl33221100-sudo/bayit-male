@@ -197,9 +197,9 @@ async function home(req, env, url, reg = null) {
 // ===== גרסאות שפה מלאות בצד השרת: /en/, /en/deals, /en/stores, /en/shop ... (כל 16 השפות) =====
 const LOC_PATHS = /^(?!shop\/go\/)(?:deals|stores|shop|best|vs|gifts|guide|season|under|maamarim|maamar)(?:[\/?#]|$)/;
 async function localized(req, env, url, lang, path, ctx) {
-  const cache = caches.default, key = new Request(url.origin + "/__loc/v18/" + lang + path);
+  const cache = caches.default, key = new Request(url.origin + "/__loc/v19/" + lang + path);
   try { const hit = await cache.match(key); if (hit) return hit; } catch {}
-  const dkey = "lph13:" + lang + path, ttl = path.startsWith("/deals") ? 3 * 3600e3 : path.startsWith("/shop") ? 6 * 3600e3 : 24 * 3600e3;
+  const dkey = "lph14:" + lang + path, ttl = path.startsWith("/deals") ? 3 * 3600e3 : path.startsWith("/shop") ? 6 * 3600e3 : 24 * 3600e3;
   try { const g = await doJSON(env, "tget", { keys: [dkey] }); const v = g[dkey] && JSON.parse(g[dkey]); if (v && Date.now() - v.at < ttl) { const res = new Response(v.h, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=900", "content-language": lang } }); if (ctx) ctx.waitUntil(cache.put(key, res.clone()).catch(() => {})); return res; } } catch {}
   const inner = new URL(url.origin + path);
   let r, m;
@@ -1517,6 +1517,12 @@ const LUXE_EV = [
 function luxeBanner() {
   return `<section class="lxb" style="margin:18px 0"><h2 style="margin:0 0 10px">✨ מבצעי יוקרה</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">${LUXE_EV.map(x => `<a href="${x.u}" target="_blank" rel="nofollow sponsored noopener" style="display:flex;gap:14px;align-items:center;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,#0b1d3a,#13294f);color:#f3e6c4;text-decoration:none;border:1px solid #c9a24a"><span style="font-size:34px">${x.e}</span><span><b style="display:block;font-size:18px;color:#e9c46a">${x.t}</b><span style="font-size:14px">${x.d} · לצפייה במבצע ←</span></span></a>`).join("")}</div><p style="font-size:12px;color:var(--mut);margin:6px 0 0">קישורי שותפים. תנאי המבצע, המחיר והמלאי נקבעים ב-eBay.</p></section>`;
 }
+// דפי המבצעים הרשמיים של eBay לפי קטגוריה (הכתובות נלקחו מהתפריט של ebay.com/deals)
+const EBAY_DEALS = { "": "", baby: "home-garden/baby", home: "home-garden", sport: "sporting-goods", tools: "home-garden/tools", electronics: "tech", phones: "tech/cell-phones", computers: "tech/laptops-netbooks", gaming: "tech/video-games-consoles", appliances: "home-garden/major-appliances", kitchen: "home-garden/kitchen-dining-bar", beauty: "fashion/beauty", health: "fashion/health", toys: "other-deals/toys", pets: "home-garden/pet-supplies", garden: "home-garden/yard-garden-outdoor-living", office: "other-deals/office-furniture-supplies", travel: "other-deals/luggage-travel", car: "automotive", restaurant: "other-deals/restaurant-catering", jewelry: "fashion/fine-jewelry", crafts: "home-garden/crafts", industrial: "other-deals/light-equipment-tools" };
+function ebayDealsLink(env, c = "") {
+  const aff = ebayAff(env, "com"), path = EBAY_DEALS[c] || "";
+  return "https://www.ebay.com/deals" + (path ? "/" + path : "") + (aff ? "?" + aff.slice(1) + "&siteid=0&customid=findly-deals" + (c ? "-" + c : "") : "");
+}
 async function dealsPage(url, env, sub = "", intl = false) {
   const L = sub ? [] : liveDeals();
   let H = []; try { H = await ebayDeals(env); } catch {}
@@ -1527,10 +1533,12 @@ async function dealsPage(url, env, sub = "", intl = false) {
   const name = sub === "50-plus" ? "הנחות של 50% ומעלה" : sub ? "מבצעים ב" + BCATS[sub] : "";
   const nav = `<nav class="dcat"><a href="/deals"${sub ? "" : ' aria-current="page"'}>הכול (${H.length})</a>${n50 ? `<a href="/deals/50-plus"${sub === "50-plus" ? ' aria-current="page"' : ""}>🔥 50%+ (${n50})</a>` : ""}${Object.keys(BCATS).filter(c => cnt[c] || c === sub).map(c => `<a href="/deals/${c}"${sub === c ? ' aria-current="page"' : ""}>${esc(BCATS[c])} (${cnt[c] || 0})</a>`).join("")}</nav>`;
   const hot = F.length ? `<h2>🔥 ${sub ? esc(name) : "הנחות חמות עכשיו"} <small style="font-size:15px;color:var(--mut);font-weight:400">מתעדכן כל שעה</small></h2><div class="hgr">${F.map(d => dealCard(d, fx, S)).join("")}</div>${DEAL_CSS}` : `<p class="lead">אין כרגע מבצעים ${sub ? "בקטגוריה הזו" : "חדשים"}. הבדיקה הבאה בעוד פחות משעה. <a href="/deals">לכל המבצעים</a></p>`;
+  const ebCats = sub && sub !== "50-plus" ? [sub] : ["", "electronics", "home", "sport", "car", "toys"];
+  const ebBox = `<section style="margin:26px 0 0;padding:18px;background:var(--card);border:1px solid var(--line);border-radius:16px"><h2 style="margin:0 0 10px;font-size:20px">עוד מבצעים בחנות eBay</h2><nav class="dcat" style="flex-wrap:wrap;margin:0;padding:0">${ebCats.map(c => `<a href="${esc(ebayDealsLink(env, c))}" target="_blank" rel="nofollow sponsored noopener">${c ? esc(BCATS[c]) : "כל המבצעים"} ↗</a>`).join("")}</nav><p style="margin:10px 0 0;font-size:13px;color:var(--mut)">קישורי שותפים: ייתכן שנקבל עמלה על קנייה, בלי תוספת מחיר.</p></section>${F.length ? "" : DEAL_CSS}`;
   const day = new Date().toLocaleDateString("he-IL");
   const h1 = sub ? `${name} היום` : "מבצעי היום: הנחות חמות מכל העולם";
   const body = `<section class="hero" style="min-height:280px"><div><span class="tag">מתעדכן כל שעה · ${day}</span><h1>${esc(h1)}</h1><p>${intl ? "מוצרים חדשים בהנחה אמיתית מחנויות בכל העולם, עם מעקב מחיר והתראה כשהמחיר יורד." : "מוצרים חדשים בהנחה אמיתית, עם מחיר משוער בשקלים כולל מע״מ, מעקב מחיר והתראה כשהמחיר יורד."}</p></div></section>
-<main style="max-width:1100px">${nav}${sub ? "" : luxeBanner()}${hot}${L.length ? `<div class="grid" style="padding:0;margin-top:24px">${L.map(d => `<a href="${esc(d.url)}" target="_blank" rel="nofollow sponsored noopener"><div class="t"><span class="tag">${esc(CN[d.country] || d.country || "")}</span><b>${esc(d.title)}</b>${d.until ? `<p>עד ${esc(d.until)}</p>` : ""}${d.note ? `<p>${esc(d.note)}</p>` : ""}</div></a>`).join("")}</div>` : ""}
+<main style="max-width:1100px">${nav}${sub ? "" : luxeBanner()}${hot}${L.length ? `<div class="grid" style="padding:0;margin-top:24px">${L.map(d => `<a href="${esc(d.url)}" target="_blank" rel="nofollow sponsored noopener"><div class="t"><span class="tag">${esc(CN[d.country] || d.country || "")}</span><b>${esc(d.title)}</b>${d.until ? `<p>עד ${esc(d.until)}</p>` : ""}${d.note ? `<p>${esc(d.note)}</p>` : ""}</div></a>`).join("")}</div>` : ""}${ebBox}
 <p style="color:var(--mut);font-size:14px;margin-top:24px">${intl ? "המחירים בדולרים, לפני משלוח ומסים מקומיים. תנאי המבצע, המחיר והמלאי נקבעים בחנות." : "המחיר בשקלים משוער: לפי השער היומי, עם מע״מ 18% על הזמנה מעל 75$ (ומעל 500$ ייתכן גם מכס), לפני משלוח. תנאי המבצע, המחיר והמלאי נקבעים בחנות."}</p></main>`;
   const t = sub ? (intl ? `${name} היום ${day}` : `${name} היום ${day}: מחירים בשקלים כולל מע״מ`) : "מבצעי היום " + day + ": הנחות חמות שמתעדכנות כל שעה";
   const ld = { "@context": "https://schema.org", "@type": "ItemList", name: t, itemListElement: F.slice(0, 30).map((d, i) => { const pr = d.p || (/^\$[\d.]+$/.test(d.price || "") ? parseFloat(d.price.slice(1)) : 0); return { "@type": "ListItem", position: i + 1, item: { "@type": "Product", name: d.title, ...(d.img ? { image: d.img } : {}), ...(pr ? { offers: { "@type": "Offer", price: pr.toFixed(2), priceCurrency: d.cur || "USD", availability: "https://schema.org/InStock", url: d.url } } : {}) } }; }) };
