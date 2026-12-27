@@ -1581,7 +1581,7 @@ async function productFeed(url, env) {
   for (const [k, v] of Object.entries(E)) {
     if (!v || !v.u || !v.img || !v.p || !v.t) continue;
     const ds = k.replace(/^aop:/, "").split(":")[0], d = (k.startsWith("aop:") ? AOP : POD).find(x => x.s === ds) || {};
-    rows.push([pslug(k).slice(0, 120), cl(v.t).slice(0, 500), cl(d.d || v.t).slice(0, 2000), url.origin + "/shop/" + pslug(k), v.img, (v.p / 100).toFixed(2) + " ILS", "in stock", "new", "Findly", ds].join("\t"));
+    rows.push([pslug(k).slice(0, 120), cl(v.t).slice(0, 500), cl(d.d || v.t).slice(0, 2000), v.u, v.img, (v.p / 100).toFixed(2) + " ILS", "in stock", "new", "Findly", ds].join("\t"));
   }
   return new Response(rows.join("\n"), { headers: { "content-type": "text/tab-separated-values; charset=utf-8", "cache-control": "public, max-age=3600" } });
 }
