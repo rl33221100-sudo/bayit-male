@@ -2619,7 +2619,8 @@
 "tags": [
 "studio print",
 "activewear",
-"loungewear"
+"loungewear",
+"bag print"
 ],
 "k": "studio"
 },
@@ -2630,7 +2631,8 @@
 "tags": [
 "studio print",
 "activewear",
-"loungewear"
+"loungewear",
+"bag print"
 ],
 "k": "studio"
 },
@@ -2641,7 +2643,8 @@
 "tags": [
 "studio print",
 "activewear",
-"loungewear"
+"loungewear",
+"bag print"
 ],
 "k": "studio"
 },
@@ -2652,7 +2655,8 @@
 "tags": [
 "studio print",
 "activewear",
-"loungewear"
+"loungewear",
+"bag print"
 ],
 "k": "studio"
 },
@@ -2663,7 +2667,8 @@
 "tags": [
 "studio print",
 "activewear",
-"loungewear"
+"loungewear",
+"bag print"
 ],
 "k": "studio"
 },
@@ -2674,7 +2679,8 @@
 "tags": [
 "studio print",
 "activewear",
-"loungewear"
+"loungewear",
+"bag print"
 ],
 "k": "studio"
 },
@@ -2685,7 +2691,8 @@
 "tags": [
 "studio print",
 "activewear",
-"loungewear"
+"loungewear",
+"bag print"
 ],
 "k": "studio"
 },
@@ -2928,5 +2935,77 @@
 "event"
 ],
 "k": "fashion"
+},
+{
+"s": "botanical-sage",
+"t": "Sage Botanical",
+"d": "Fine sage-green line-art leaves and wildflowers on warm cream. Printed edge to edge on the fabric of the bag. Designed by Findly.",
+"tags": [
+"bag print"
+],
+"k": "bags"
+},
+{
+"s": "botanical-noir",
+"t": "Noir Botanical",
+"d": "Ivory line-art leaves and wildflowers on deep charcoal black. Printed edge to edge on the fabric of the bag. Designed by Findly.",
+"tags": [
+"bag print"
+],
+"k": "bags"
+},
+{
+"s": "botanical-sand",
+"t": "Sand Botanical",
+"d": "Taupe line-art leaves and wildflowers on soft sand. Printed edge to edge on the fabric of the bag. Designed by Findly.",
+"tags": [
+"bag print"
+],
+"k": "bags"
+},
+{
+"s": "solid-cognac",
+"t": "Cognac",
+"d": "A rich cognac-brown solid with a quiet, classic feel. Printed edge to edge on the fabric of the bag. Designed by Findly.",
+"tags": [
+"bag print"
+],
+"k": "bags"
+},
+{
+"s": "solid-taupe",
+"t": "Taupe",
+"d": "A soft warm taupe solid that goes with everything. Printed edge to edge on the fabric of the bag. Designed by Findly.",
+"tags": [
+"bag print"
+],
+"k": "bags"
+},
+{
+"s": "solid-olive",
+"t": "Olive",
+"d": "A muted olive-green solid, earthy and easy to wear. Printed edge to edge on the fabric of the bag. Designed by Findly.",
+"tags": [
+"bag print"
+],
+"k": "bags"
+},
+{
+"s": "solid-camel",
+"t": "Camel",
+"d": "A warm camel solid, the timeless travel colour. Printed edge to edge on the fabric of the bag. Designed by Findly.",
+"tags": [
+"bag print"
+],
+"k": "bags"
+},
+{
+"s": "solid-navy",
+"t": "Midnight Navy",
+"d": "A deep midnight-navy solid, clean and sharp. Printed edge to edge on the fabric of the bag. Designed by Findly.",
+"tags": [
+"bag print"
+],
+"k": "bags"
 }
 ]
