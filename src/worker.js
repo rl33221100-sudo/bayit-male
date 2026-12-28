@@ -904,6 +904,7 @@ async function admin(req, env, act) {
         out.push({ k, ty, prem: podMult(k) > 2, n: vs.length, cost: [Math.min(...vs.map(v => v.cost)), Math.max(...vs.map(v => v.cost))], price: [Math.min(...vs.map(v => v.price)), Math.max(...vs.map(v => v.price))], ship }); } catch (e) { out.push({ k, err: e.message }); }
       if (out.length >= (b.max || 14)) break; }
     return json({ fx, out }); }
+  if (act === "act" && b.act === "trtest") { try { const k = "lx2:en:" + fnv("מבצעים"); const g = await doJSON(env, "tget", { keys: [k] }); let m = null, e2 = null; try { m = await translateStrings(env, "en", ["מבצעים", "כל המחלקות"], true, { n: 5 }); } catch (e) { e2 = String(e); } return json({ g, m, e2 }); } catch (e) { return json({ err: String(e && e.stack || e).slice(0, 800) }); } }
   if (act === "act" && b.act === "podsync") return json(await podSync(env, Math.min(6, parseInt(b.max) || 3)));
   if (act === "list" && b.what === "pod") { const st = await podState(env);
     const clk = {}; for (const k of Object.keys(st.done || {})) { try { const r = await doJSON(env, "cget", { months: ["shopclk"], d: k }); if (r.shopclk) clk[k] = r.shopclk; } catch {} }
