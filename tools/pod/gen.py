@@ -147,6 +147,24 @@ D['still-choosing-you']=svg(heart(670,560,'#d1477a',1.8)+heart(840,600,INK,1.5)+
 D['hello-2027']=svg(sparkle(750,560,190,'#c9a227')+sparkle(520,460,70,INK)+sparkle(990,660,80,INK)+T(750,1040,'HELLO',230)+T(750,1310,'2027',300,font='Archivo Black',fill='#c9a227')+T(750,1440,'NEW YEAR · NEW PLANS',66,font='Montserrat',weight='bold',ls=8))
 D['snack-inspector']=svg(magnifier(700,620,INK)+'<circle cx="700" cy="620" r="70" fill="#f68b1e"/><circle cx="680" cy="600" r="12" fill="#fff"/><circle cx="725" cy="640" r="10" fill="#fff"/>'+T(750,1120,'SNACK',240)+T(750,1350,'INSPECTOR',200,fill='#f68b1e')+T(750,1470,'TASTES EVERYTHING FIRST',62,font='Montserrat',weight='bold',ls=6))
 
+# ---- 2026-12-28 ----
+def bowtie(cx,cy,c,acc):
+    return f'<path d="M{cx-40} {cy} L{cx-230} {cy-120} Q{cx-260} {cy} {cx-230} {cy+120}Z" fill="{c}"/><path d="M{cx+40} {cy} L{cx+230} {cy-120} Q{cx+260} {cy} {cx+230} {cy+120}Z" fill="{c}"/><rect x="{cx-50}" y="{cy-60}" width="100" height="120" rx="24" fill="{acc}"/>'
+def challah(cx,cy,c,acc):
+    s=''.join(f'<ellipse cx="{cx+x}" cy="{cy+y}" rx="95" ry="70" fill="{acc}" stroke="{c}" stroke-width="14" transform="rotate({r} {cx+x} {cy+y})"/>' for x,y,r in [(-240,20,-20),(-120,-20,20),(0,20,-20),(120,-20,20),(240,20,-20)])
+    s+=''.join(f'<ellipse cx="{cx+x}" cy="{cy+y}" rx="10" ry="5" fill="{c}"/>' for x,y in [(-250,0),(-130,-40),(-10,0),(110,-40),(230,0),(-60,-60),(60,10)])
+    return s
+def star6(cx,cy,r,c,w=26):
+    import math
+    a=[(cx+r*math.sin(math.radians(i)),cy-r*math.cos(math.radians(i))) for i in range(0,360,60)]
+    t1=' '.join(f'{a[i][0]:.0f},{a[i][1]:.0f}' for i in (0,2,4));t2=' '.join(f'{a[i][0]:.0f},{a[i][1]:.0f}' for i in (1,3,5))
+    return f'<polygon points="{t1}" fill="none" stroke="{c}" stroke-width="{w}" stroke-linejoin="round"/><polygon points="{t2}" fill="none" stroke="{c}" stroke-width="{w}" stroke-linejoin="round"/>'
+D['brother-of-the-bride']=svg(bowtie(750,580,INK,EV)+T(750,970,'BROTHER',230)+T(750,1150,'OF THE BRIDE',150,fill=EV)+T(750,1300,'HERE FOR THE DANCE FLOOR',62,font='Montserrat',weight='bold',ls=5))
+D['bat-mitzvah-he']=svg(sparkle(750,520,170,'#d1477a')+sparkle(540,440,60,INK)+sparkle(960,610,70,INK)+T(750,980,rtl('בת מצווה'),250,font='Open Sans',weight='bold')+T(750,1200,rtl('גדלה לנו נסיכה'),140,font='Open Sans',weight='bold',fill='#d1477a'))
+D['brit-welcome-he']=svg(star6(750,560,230,'#2f5d9e')+heart(750,575,'#2f5d9e',0.9)+T(750,1060,rtl('ברוך הבא'),260,font='Open Sans',weight='bold')+T(750,1270,rtl('מזל טוב לברית'),140,font='Open Sans',weight='bold',fill='#2f5d9e'))
+D['challah-baker']=svg(challah(750,640,INK,'#d99a4e')+T(750,1000,'CHALLAH',240)+T(750,1220,'BAKER',220,fill='#c96b2b')+T(750,1360,'FRIDAY IS MY FAVORITE DAY',60,font='Montserrat',weight='bold',ls=5))
+D['little-mensch']=svg(heart(750,560,'#3f8f4f',2.4)+T(750,980,'LITTLE',220)+T(750,1210,'MENSCH',240,fill='#3f8f4f')+T(750,1350,'BIG HEART · SMALL SHOES',62,font='Montserrat',weight='bold',ls=6))
+
 for k,v in D.items():
     if os.path.exists(f'{OUT}/{k}.png'): continue
     cairosvg.svg2png(bytestring=v.encode(),write_to=f'{OUT}/{k}.png',output_width=4500,output_height=5400)

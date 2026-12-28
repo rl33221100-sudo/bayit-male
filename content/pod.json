@@ -838,5 +838,94 @@
 ],
 "w": 3240,
 "h": 3245
+},
+{
+"s": "brother-of-the-bride",
+"t": "Brother of the Bride",
+"k": [
+"adult"
+],
+"d": "A gold-knotted bow tie for the brother who owns the dance floor at the wedding.",
+"tags": [
+"wedding",
+"brother of the bride",
+"wedding party",
+"bridal party",
+"wedding gift"
+],
+"w": 3458,
+"h": 2717
+},
+{
+"s": "bat-mitzvah-he",
+"t": "Bat Mitzvah Hebrew",
+"k": [
+"adult",
+"kids"
+],
+"d": "Hebrew 'Bat Mitzvah' with pink sparkles for the girl of honor and her family.",
+"tags": [
+"bat mitzvah",
+"hebrew",
+"jewish celebration",
+"bat mitzvah gift",
+"party"
+],
+"w": 3193,
+"h": 2735
+},
+{
+"s": "brit-welcome-he",
+"t": "Welcome Baby Brit Hebrew",
+"k": [
+"baby"
+],
+"d": "A Star of David and heart with Hebrew 'Welcome' and mazel tov for the brit.",
+"tags": [
+"brit",
+"bris",
+"hebrew",
+"new baby",
+"jewish baby",
+"baby gift"
+],
+"w": 3322,
+"h": 3051
+},
+{
+"s": "challah-baker",
+"t": "Challah Baker",
+"k": [
+"adult"
+],
+"d": "A braided challah for the one who bakes every Friday before Shabbat.",
+"tags": [
+"challah",
+"shabbat",
+"jewish",
+"baking",
+"kitchen",
+"gift for mom"
+],
+"w": 3292,
+"h": 2651
+},
+{
+"s": "little-mensch",
+"t": "Little Mensch",
+"k": [
+"baby"
+],
+"d": "A green heart and bold type for the sweetest little mensch.",
+"tags": [
+"baby",
+"mensch",
+"jewish baby",
+"baby gift",
+"yiddish",
+"newborn"
+],
+"w": 3174,
+"h": 3228
 }
 ]
