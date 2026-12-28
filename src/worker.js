@@ -227,6 +227,10 @@ async function localized(req, env, url, lang, path, ctx) {
   const budget = { n: 180 };
   for (let i = 0; i < list.length; i += 250) { try { Object.assign(map, await translateStrings(env, lang, list.slice(i, i + 250), true, budget)); } catch {} }
   const missing = list.filter(t => map[t] == null).length;
+  if (list.length > 5 && missing === list.length) {
+    const back = url.origin + (path === "/" ? "/" : path);
+    return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Findly – back soon</title></head><body style="font-family:system-ui,sans-serif;max-width:560px;margin:60px auto;padding:0 20px;text-align:center"><h1>Findly</h1><p>This language version is being updated and will be back shortly.</p><p><a href="${back}">Continue to the site</a></p></body></html>`, { status: 503, headers: { "content-type": "text/html; charset=utf-8", "retry-after": "3600", "cache-control": "no-store" } });
+  }
   const tx = (raw, attr) => { const t = raw.trim(); const v = map[t]; if (v == null) return raw; const out = attr ? esc(v) : String(v).replace(/&(?![a-z#0-9]+;)/gi, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); return raw.replace(t, () => out); };
   h = parts.map((x, i) => i % 2 ? x : x.replace(/>([^<>]*)</g, (all, t) => HE.test(t) ? ">" + tx(t) + "<" : all).replace(/(\s(?:content|alt|title|placeholder|aria-label)=")([^"]*)"/g, (all, a, t) => HE.test(t) ? a + tx(t, 1) + '"' : all)).join("");
   const self = url.origin + "/" + lang + (path === "/" ? "/" : path);
@@ -904,7 +908,6 @@ async function admin(req, env, act) {
         out.push({ k, ty, prem: podMult(k) > 2, n: vs.length, cost: [Math.min(...vs.map(v => v.cost)), Math.max(...vs.map(v => v.cost))], price: [Math.min(...vs.map(v => v.price)), Math.max(...vs.map(v => v.price))], ship }); } catch (e) { out.push({ k, err: e.message }); }
       if (out.length >= (b.max || 14)) break; }
     return json({ fx, out }); }
-  if (act === "act" && b.act === "trtest") { try { const k = "lx2:en:" + fnv("מבצעים"); const g = await doJSON(env, "tget", { keys: [k] }); let m = null, e2 = null; try { m = await translateStrings(env, "en", ["מבצעים", "כל המחלקות"], true, { n: 5 }); } catch (e) { e2 = String(e); } return json({ g, m, e2 }); } catch (e) { return json({ err: String(e && e.stack || e).slice(0, 800) }); } }
   if (act === "act" && b.act === "podsync") return json(await podSync(env, Math.min(6, parseInt(b.max) || 3)));
   if (act === "list" && b.what === "pod") { const st = await podState(env);
     const clk = {}; for (const k of Object.keys(st.done || {})) { try { const r = await doJSON(env, "cget", { months: ["shopclk"], d: k }); if (r.shopclk) clk[k] = r.shopclk; } catch {} }
