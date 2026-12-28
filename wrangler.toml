@@ -24,6 +24,7 @@ tag = "v1"
 new_sqlite_classes = ["Registry"]
 
 [vars]
+SOVRN_KEY = "b05a4e6ef386244a5835994953280dbf"
 CANONICAL_HOST = "fin-dly.com"
 AMAZON_TAG = "bayitmale-20"
 ALI_SHORTKEY = "_c3Csr2nC"
