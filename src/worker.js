@@ -101,10 +101,10 @@ export default {
     if (p === "/stores") return storesPage(url);
     if (p === "/deals") return dealsPage(url, env);
     { const m = p.match(/^\/deals\/([a-z0-9-]{2,30})$/); if (m) { if (m[1] === "50-plus" || BCATS[m[1]]) return dealsPage(url, env, m[1]); return Response.redirect(url.origin + "/deals", 301); } }
-    if (p === "/shop") return shopPage(url, env);
-    { const mc = p.match(/^\/shop\/c\/([a-z-]{3,40})$/); if (mc && SHOPCATS[mc[1]]) return shopCat(url, env, mc[1]); }
+    if (p === "/shop") return trResp(env, await shopPage(url, env), "he");
+    { const mc = p.match(/^\/shop\/c\/([a-z-]{3,40})$/); if (mc && SHOPCATS[mc[1]]) return trResp(env, await shopCat(url, env, mc[1]), "he"); }
     { const lk = luxKey(p); if (lk) return luxPage(url, env, lk); }
-    { const ms2 = p.match(/^\/shop\/([a-z0-9-]{3,90})$/); if (ms2 && ms2[1] !== "go") return shopItem(url, env, ms2[1]); }
+    { const ms2 = p.match(/^\/shop\/([a-z0-9-]{3,90})$/); if (ms2 && ms2[1] !== "go") return trResp(env, await shopItem(url, env, ms2[1]), "he"); }
     { const mg = p.match(/^\/shop\/go\/((?:aop:)?[a-z0-9-]{2,60}:[a-z0-9]{2,12})$/); if (mg) { const x = (await podExt(env))[mg[1]]; try { await doJSON(env, "cinc", { m: "shopclk", d: mg[1] }); } catch {} return x && x.u ? Response.redirect(x.u, 302) : Response.redirect(url.origin + "/shop", 302); } }
     if (p === "/price") return priceIndex(url);
     { const m = p.match(/^\/price\/([a-z0-9-]{2,80})$/); if (m) return priceCountry(url, env, m[1]); }
@@ -198,6 +198,18 @@ async function home(req, env, url, reg = null) {
 
 // ===== גרסאות שפה מלאות בצד השרת: /en/, /en/deals, /en/stores, /en/shop ... (כל 16 השפות) =====
 const LOC_PATHS = /^(?!shop\/go\/)(?:deals|stores|shop|best|vs|gifts|guide|season|under|maamarim|maamar)(?:[\/?#]|$)/;
+// ===== תרגום טקסטים מסומנים (תיאורי מוצרים ושמות סוגים באנגלית) =====
+async function trMarked(env, h, lang, budget = { n: 120 }) {
+  if (!lang || lang === "en") return h;
+  const want = [...new Set([...h.matchAll(/data-tr>([^<]{2,600})</g)].map(m => m[1].trim()).filter(t => /[a-z]{3}/i.test(t)))];
+  if (!want.length) return h;
+  let map = {};
+  try { map = await translateStrings(env, lang, want, true, budget); } catch { return h; }
+  return h.replace(/data-tr>([^<]{2,600})</g, (a, t) => { const v = map[t.trim()]; return v ? "data-tr>" + String(v).replace(/&(?![a-z#0-9]+;)/gi, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") + "<" : a; });
+}
+async function trResp(env, r, lang) {
+  try { if (!r || r.status !== 200 || !(r.headers.get("content-type") || "").includes("text/html")) return r; const h = await trMarked(env, await r.text(), lang); const n = new Response(h, r); return n; } catch { return r; }
+}
 async function localized(req, env, url, lang, path, ctx) {
   const cache = caches.default, key = new Request(url.origin + "/__loc/v26/" + lang + path);
   try { const hit = await cache.match(key); if (hit) return hit; } catch {}
@@ -216,6 +228,7 @@ async function localized(req, env, url, lang, path, ctx) {
   if (!r || r.status !== 200 || !(r.headers.get("content-type") || "").includes("text/html")) return r || new Response("Not found", { status: 404 });
   let h = await r.text();
   h = h.replace(/<span class="il">[^<]*<\/span>/g, "");
+  h = await trMarked(env, h, lang);
   { let fx = null; try { fx = await fxRates(env); } catch {} const ils = fx && fx.ILS; if (ils) h = h.replace(/(\d[\d,]*(?:\.\d+)?)\s*₪/g, (a, n) => "≈ $" + Math.round(parseFloat(n.replace(/,/g, "")) / ils)).replace(/₪\s*(\d[\d,]*(?:\.\d+)?)/g, (a, n) => "≈ $" + Math.round(parseFloat(n.replace(/,/g, "")) / ils)); }
   const HE = /[\u0590-\u05FF]/;
   const parts = h.split(/(<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->)/i);
@@ -1726,7 +1739,7 @@ async function shopItem(url, env, sl) {
   const sib = Object.entries(E).filter(([x, y]) => x !== k && y.u && x.replace(/^aop:/, "").split(":")[0] === ds).slice(0, 8);
   const price = v.p ? (v.p / 100).toFixed(2) : "";
   const ld = { "@context": "https://schema.org", "@type": "Product", name: v.t, image: v.img, description: d.d || v.t, brand: { "@type": "Brand", name: "Findly" }, offers: price ? { "@type": "Offer", price, priceCurrency: "ILS", availability: "https://schema.org/InStock", url: url.origin + "/shop/go/" + k } : undefined };
-  const body = `<p><a href="/shop">→ Findly Fashion</a> · <a href="/">חזרה לחנות Findly</a></p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;align-items:start"><img src="${esc(v.img)}" alt="${esc(v.t)}" style="width:100%;border-radius:12px;background:#f3f3f3"><div><h1 style="margin-top:0">${esc(v.t)}</h1><p>${esc(d.d || "")}</p>${price ? `<p style="font-size:24px;font-weight:700">${price} ₪</p>` : ""}<p><a href="/shop/go/${esc(k)}" rel="nofollow" style="display:inline-block;background:#febd69;color:#111;padding:12px 22px;border-radius:24px;font-weight:700;text-decoration:none">לרכישה בחנות ←</a></p><p class="note">מודפס במיוחד לפי הזמנה ונשלח אליכם. ${(d.tags || []).map(t => "#" + esc(t.replace(/\s+/g, ""))).join(" ")}</p></div></div>${sib.length ? `<h2>באותו עיצוב</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px">${sib.map(([x, y]) => `<a href="/shop/${pslug(x)}" style="text-decoration:none;color:inherit"><img src="${esc(y.img)}" alt="${esc(y.t)}" loading="lazy" style="width:100%;border-radius:8px;background:#f3f3f3"><div style="font-size:13px">${esc(y.t)}</div></a>`).join("")}</div>` : ""}`;
+  const body = `<p><a href="/shop">→ Findly Fashion</a> · <a href="/">חזרה לחנות Findly</a></p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;align-items:start"><img src="${esc(v.img)}" alt="${esc(v.t)}" style="width:100%;border-radius:12px;background:#f3f3f3"><div><h1 style="margin-top:0" data-tr>${esc(v.t)}</h1><p data-tr>${esc(d.d || "")}</p>${price ? `<p style="font-size:24px;font-weight:700">${price} ₪</p>` : ""}<p><a href="/shop/go/${esc(k)}" rel="nofollow" style="display:inline-block;background:#febd69;color:#111;padding:12px 22px;border-radius:24px;font-weight:700;text-decoration:none">לרכישה בחנות ←</a></p><p class="note">מודפס במיוחד לפי הזמנה ונשלח אליכם. ${(d.tags || []).map(t => "#" + esc(t.replace(/\s+/g, ""))).join(" ")}</p></div></div>${sib.length ? `<h2>באותו עיצוב</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px">${sib.map(([x, y]) => `<a href="/shop/${pslug(x)}" style="text-decoration:none;color:inherit"><img src="${esc(y.img)}" alt="${esc(y.t)}" loading="lazy" style="width:100%;border-radius:8px;background:#f3f3f3"><div style="font-size:13px" data-tr>${esc(y.t)}</div></a>`).join("")}</div>` : ""}`;
   return html(shell(`${v.t} | Findly Fashion`, `${v.t}: ${d.d || ""} ${price ? price + " ₪." : ""}`.slice(0, 160), url.origin + "/shop/" + sl, body, `<meta property="og:image" content="${esc(v.img)}"><script type="application/ld+json">${JSON.stringify(ld)}</script>`));
 }
 const LUX = {
@@ -1760,14 +1773,14 @@ async function shopPage(url, env) {
     const items = IDX.get(d.s) || [];
     if (!items.length) return "";
     const main = items[0][1];
-    return `<div class="pc"><a href="/shop/${pslug(items[0][0])}"><img src="${esc(main.img || "/pod/" + d.s + ".png")}" alt="${esc(d.t)}" loading="lazy"></a><h3>${esc(d.t)}</h3><p>${esc(d.d)}</p><div class="pb">${items.map(([k, v]) => `<a href="/shop/go/${esc(k)}" rel="nofollow">${esc(v.t.split(" – ").pop())}${v.p ? " · " + (v.p / 100).toFixed(2) + " ₪" : ""}</a>`).join("")}</div></div>`;
+    return `<div class="pc"><a href="/shop/${pslug(items[0][0])}"><img src="${esc(main.img || "/pod/" + d.s + ".png")}" alt="${esc(d.t)}" loading="lazy"></a><h3>${esc(d.t)}</h3><p data-tr>${esc(d.d)}</p><div class="pb">${items.map(([k, v]) => `<a href="/shop/go/${esc(k)}" rel="nofollow"><span data-tr>${esc(v.t.split(" – ").pop())}</span>${v.p ? " · " + (v.p / 100).toFixed(2) + " ₪" : ""}</a>`).join("")}</div></div>`;
   }).join("");
   const MEN = ["hawaii", "mbomber", "tie", "mpj"], SPORT = ["leggings", "sbra", "hoodie2", "joggers", "wsweat", "wshorts", "biker", "capri", "yogapants", "plusleg", "workout", "wlounge", "mlounge", "mjshorts"], WARM = ["puffer", "varsity", "satinpj"];
   const aopCard = (d, keep) => {
     const items = (IDX.get("aop:" + d.s) || []).filter(([k]) => keep(k.split(":").pop()));
     if (!items.length) return "";
     const main = items[0][1];
-    return `<div class="pc"><a href="/shop/${pslug(items[0][0])}"><img src="${esc(main.img)}" alt="${esc(d.t)}" loading="lazy"></a><h3>${esc(d.t)}</h3><p>${esc(d.d)}</p><div class="pb">${items.map(([k, v]) => `<a href="/shop/go/${esc(k)}" rel="nofollow">${esc(v.t.split(" – ").pop())}${v.p ? " · " + (v.p / 100).toFixed(2) + " ₪" : ""}</a>`).join("")}</div></div>`;
+    return `<div class="pc"><a href="/shop/${pslug(items[0][0])}"><img src="${esc(main.img)}" alt="${esc(d.t)}" loading="lazy"></a><h3>${esc(d.t)}</h3><p data-tr>${esc(d.d)}</p><div class="pb">${items.map(([k, v]) => `<a href="/shop/go/${esc(k)}" rel="nofollow"><span data-tr>${esc(v.t.split(" – ").pop())}</span>${v.p ? " · " + (v.p / 100).toFixed(2) + " ₪" : ""}</a>`).join("")}</div></div>`;
   };
   const isCout = d => (d.tags || []).includes("couture print");
   const isRes = d => (d.tags || []).includes("resort print");
@@ -1806,9 +1819,9 @@ async function shopCat(url, env, c) {
   const items = Object.entries(E).filter(([k, v]) => v.u && C.t.includes(k.split(":").pop()) && (!C.tag || ((AOP.find(d => d.s === k.split(":")[1]) || {}).tags || []).includes(C.tag)));
   const css = `<style>.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin:16px 0}.pc{background:#fff;border:1px solid #e3e6e6;border-radius:12px;padding:8px;text-align:center;text-decoration:none;color:inherit}.pc img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#f3f3f3}.pc b{display:block;font-size:14px;margin:6px 0 2px}.cl{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.cl a{background:#f1ece3;padding:6px 12px;border-radius:20px;text-decoration:none;color:#333;font-size:13px}</style>`;
   const nav = `<div class="cl">${Object.entries(SHOPCATS).map(([k, x]) => `<a href="/shop/c/${k}"${k === c ? ' style="background:#febd69;font-weight:700"' : ""}>${esc(x.he)}</a>`).join("")}</div>`;
-  const grid = items.map(([k, v]) => `<a class="pc" href="/shop/${pslug(k)}"><img src="${esc(v.img)}" alt="${esc(v.t)}" loading="lazy"><b>${esc(v.t)}</b>${v.p ? (v.p / 100).toFixed(2) + " ₪" : ""}</a>`).join("");
+  const grid = items.map(([k, v]) => `<a class="pc" href="/shop/${pslug(k)}"><img src="${esc(v.img)}" alt="${esc(v.t)}" loading="lazy"><b data-tr>${esc(v.t)}</b>${v.p ? (v.p / 100).toFixed(2) + " ₪" : ""}</a>`).join("");
   const ld = { "@context": "https://schema.org", "@type": "ItemList", name: C.h, itemListElement: items.slice(0, 60).map(([k, v], i) => ({ "@type": "ListItem", position: i + 1, url: url.origin + "/shop/" + pslug(k), name: v.t })) };
-  const body = `${css}<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script><p><a href="/shop">→ Findly Fashion</a></p><h1>${esc(C.h)}</h1><p dir="rtl"><b>${esc(C.he)}</b></p><p>${esc(C.d)}</p>${nav}${grid ? `<div class="pg">${grid}</div>` : "<p>New items are being added right now – check back in a few hours.</p>"}`;
+  const body = `${css}<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script><p><a href="/shop">→ Findly Fashion</a></p><h1 data-tr>${esc(C.h)}</h1><p dir="rtl"><b>${esc(C.he)}</b></p><p data-tr>${esc(C.d)}</p>${nav}${grid ? `<div class="pg">${grid}</div>` : "<p>New items are being added right now – check back in a few hours.</p>"}`;
   return html(shell(C.h + " | Findly Fashion", C.d.slice(0, 155), url.origin + "/shop/c/" + c, body));
 }
 
