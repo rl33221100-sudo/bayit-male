@@ -165,6 +165,12 @@ D['brit-welcome-he']=svg(star6(750,560,230,'#2f5d9e')+heart(750,575,'#2f5d9e',0.
 D['challah-baker']=svg(challah(750,640,INK,'#d99a4e')+T(750,1000,'CHALLAH',240)+T(750,1220,'BAKER',220,fill='#c96b2b')+T(750,1360,'FRIDAY IS MY FAVORITE DAY',60,font='Montserrat',weight='bold',ls=5))
 D['little-mensch']=svg(heart(750,560,'#3f8f4f',2.4)+T(750,980,'LITTLE',220)+T(750,1210,'MENSCH',240,fill='#3f8f4f')+T(750,1350,'BIG HEART · SMALL SHOES',62,font='Montserrat',weight='bold',ls=6))
 
+D['groomsman-suit-up']=svg(bowtie(750,580,INK,'#2f5d9e')+T(750,970,'GROOMSMAN',220)+T(750,1160,'SUIT UP · SHOW UP',130,fill='#2f5d9e')+T(750,1300,'RINGS · TOASTS · DANCE MOVES',58,font='Montserrat',weight='bold',ls=5))
+D['grandma-of-the-bride']=svg(bouquet(750,470,INK,'#d1477a')+T(750,1100,'GRANDMA',240)+T(750,1290,'OF THE BRIDE',150,fill='#d1477a')+T(750,1430,'FRONT ROW · TISSUES READY',62,font='Montserrat',weight='bold',ls=5))
+D['one-year-down']=svg(rings(750,580,INK,EV)+T(750,1000,'ONE YEAR',230)+T(750,1210,'DOWN',200,fill=EV)+T(750,1350,'FOREVER TO GO',74,font='Montserrat',weight='bold',ls=10))
+D['tel-aviv-sun-sea']=svg(sun(750,460,'#f6a623')+waves(820,'#2b8fc7')+T(750,1280,'TEL AVIV',230)+T(750,1420,'SUN · SEA · CITY',74,font='Montserrat',weight='bold',ls=10,fill='#2b8fc7'))
+D['tiny-miracle']=svg(heart(750,580,'#e48aa8',2.6)+sparkle(530,430,60,INK)+sparkle(980,470,70,INK)+T(750,1020,'TINY',240)+T(750,1250,'MIRACLE',230,fill='#e48aa8')+T(750,1390,'BRAND NEW · MUCH LOVED',62,font='Montserrat',weight='bold',ls=6))
+
 for k,v in D.items():
     if os.path.exists(f'{OUT}/{k}.png'): continue
     cairosvg.svg2png(bytestring=v.encode(),write_to=f'{OUT}/{k}.png',output_width=4500,output_height=5400)
