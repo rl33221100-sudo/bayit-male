@@ -625,7 +625,7 @@ export class Registry {
       await s.put("l:" + id, { title: b.title, name: b.name, occasion: b.occasion, key, created: Date.now(), items: b.items.map(q => ({ q, t: 0 })) });
       return json({ id, key });
     }
-    if (["qinc", "qtop", "hinc", "rlinc", "ptall", "ptset", "tget", "tput", "screate", "sget", "slist", "sact", "ssearch", "madd", "mlist", "pcreate", "pget", "pupdate", "pmark", "cinc", "cget", "ctop", "uadd", "uconf", "uget", "uset", "ulist", "useen", "unl", "ustats", "ycreate", "ysync", "vinc", "vstats", "eadd", "elist", "eget", "edel", "eunread", "oadd", "cfgget", "cfgset", "uall", "dput", "dget"].includes(op)) return this.more(op, b);
+    if (["qinc", "qtop", "hinc", "rlinc", "ptall", "ptset", "tget", "tput", "screate", "sget", "slist", "sact", "ssearch", "madd", "mlist", "pcreate", "pget", "pupdate", "pmark", "cinc", "cget", "ctop", "uadd", "uconf", "uget", "uset", "ulist", "useen", "unl", "ustats", "ycreate", "ysync", "vinc", "vstats", "eadd", "elist", "eget", "eupd", "edel", "eunread", "oadd", "cfgget", "cfgset", "uall", "dput", "dget"].includes(op)) return this.more(op, b);
     const L = await s.get("l:" + b.id);
     if (!L) return json({ error: "not found" }, 404);
     if (op === "get") return json({ title: L.title, name: L.name, occasion: L.occasion, items: L.items.map(i => ({ q: i.q, t: !!i.t })) });
@@ -698,8 +698,9 @@ export class Registry {
       return json({ human: days.map(d => [d, hm.get("h:" + d) || { h: 0, u: 0, s: {} }]), days: days.map(d => [d, m.get("v:" + d) || { v: 0, f: 0, q: 0 }]), pages: pages.sort((a, c) => c[1] - a[1]).slice(0, 25) });
     }
     if (op === "eadd") { const k = "e:" + String(9e15 - Date.now()).padStart(16, "0") + ":" + b.m.id; await s.put(k, b.m); await s.put("ei:" + b.m.id, k); return json({ ok: true }); }
-    if (op === "elist") { const out = []; for (const [, m] of await s.list({ prefix: b.sent ? "o:" : "e:", limit: 200 })) out.push({ id: m.id, from: m.from, to: m.to, subject: m.subject, date: m.date, read: !!m.read, snip: (m.text || "").slice(0, 140) }); return json(out); }
+    if (op === "elist") { const out = []; for (const [, m] of await s.list({ prefix: b.sent ? "o:" : "e:", limit: 200 })) out.push({ id: m.id, from: m.from, to: m.to, subject: m.subject, date: m.date, read: !!m.read, snip: (m.text || "").slice(0, 140), hs: m.he ? m.he.s : "", hsum: m.he ? m.he.sum : "" }); return json(out); }
     if (op === "eget") { const k = await s.get((b.sent ? "oi:" : "ei:") + b.id); if (!k) return json({ error: "nf" }); const m = await s.get(k); if (m && !b.sent && !m.read) { m.read = true; await s.put(k, m); } return json(m || { error: "nf" }); }
+    if (op === "eupd") { const k = await s.get("ei:" + b.id); if (!k) return json({ error: "nf" }); const m = await s.get(k); if (m) { m.he = b.he; await s.put(k, m); } return json({ ok: true }); }
     if (op === "edel") { const ik = (b.sent ? "oi:" : "ei:") + b.id; const k = await s.get(ik); if (k) await s.delete([k, ik]); return json({ ok: true }); }
     if (op === "eunread") { let n = 0; for (const [, m] of await s.list({ prefix: "e:", limit: 300 })) if (!m.read) n++; return json({ n }); }
     if (op === "oadd") { const k = "o:" + String(9e15 - Date.now()).padStart(16, "0") + ":" + b.m.id; await s.put(k, b.m); await s.put("oi:" + b.m.id, k); return json({ ok: true }); }
@@ -872,7 +873,14 @@ async function admin(req, env, act) {
   if (!ak || String(b.key || "").trim() !== ak) return json({ error: "denied" }, 403);
   if (act === "list" && b.what === "msgs") return json(await doJSON(env, "mlist", {}));
   if (act === "list" && b.what === "mails") return json(await doJSON(env, "elist", { sent: !!b.sent }));
-  if (act === "list" && b.what === "mail") return json(await doJSON(env, "eget", { id: cut(b.id, 12), sent: !!b.sent }));
+  if (act === "list" && b.what === "mail") {
+    const m = await doJSON(env, "eget", { id: cut(b.id, 12), sent: !!b.sent });
+    if (m && !m.error && !b.sent && m.he === undefined) {
+      const txt = m.text || String(m.html || "").replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/gi, "").replace(/<br\s*\/?>|<\/p>|<\/div>|<\/tr>/gi, "\n").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/[ \t]+/g, " ");
+      try { m.he = await heMail(env, m.subject || "", txt); await doJSON(env, "eupd", { id: m.id, he: m.he }); } catch {}
+    }
+    return json(m);
+  }
   if (act === "list" && b.what === "subs") return json(await doJSON(env, "uall", {}));
   if (act === "list" && b.what === "cfg") { const c = await doJSON(env, "cfgget", {}); const u = await doJSON(env, "eunread", {}); return json({ ...c, unread: u.n, mail: mailOn(env), ebay: !!env.EBAY_CLIENT_ID, amazon: env.AMAZON_TAG || "", skim: env.SKIMLINKS_ID || "", sovrn: !!env.SOVRN_KEY, ali: !!env.ALI_SHORTKEY, ai: !!env.ANTHROPIC_API_KEY }); }
   if (act === "act" && b.act === "maildel") return json(await doJSON(env, "edel", { id: cut(b.id, 12), sent: !!b.sent }));
@@ -1379,15 +1387,28 @@ async function syncApi(req, env, id) {
 async function inboundEmail(message, env) {
   let cfg = {}; try { cfg = await doJSON(env, "cfgget", {}); } catch {}
   const fwd = okEmail(String(cfg.fwd || env.FORWARD_TO || "")) ? (cfg.fwd || env.FORWARD_TO) : "";
+  const fw = [...new Set([fwd, env.FORWARD_TO].map(x => String(x || "").trim().toLowerCase()).filter(okEmail))];
+  let raw = null; try { raw = await new Response(message.raw).arrayBuffer(); } catch {}
+  for (const f of fw) { try { await message.forward(f); } catch {} }
+  if (!raw) return;
   try {
-    const raw = await new Response(message.raw).arrayBuffer();
     const { default: PostalMime } = await import("postal-mime");
     const e = await new PostalMime().parse(raw);
     const addr = a => a ? (a.name ? a.name + " <" + a.address + ">" : a.address) : "";
-    await doJSON(env, "eadd", { m: { id: rid(10), from: cut(addr(e.from) || message.from, 200), to: cut(message.to, 200), subject: cut(e.subject || "(ללא נושא)", 300), date: Date.now(), text: cut(e.text || "", 20000), html: cut(e.html || "", 60000), att: (e.attachments || []).slice(0, 10).map(a => cut(a.filename || "קובץ", 120)), read: false } });
+    const sub = e.subject || "(ללא נושא)", txt = e.text || (e.html ? String(e.html).replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/gi, "").replace(/<br\s*\/?>|<\/p>|<\/div>|<\/tr>/gi, "\n").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/[ \t]+/g, " ") : "");
+    let he; try { he = await heMail(env, sub, txt); } catch {}
+    await doJSON(env, "eadd", { m: { id: rid(10), he, from: cut(addr(e.from) || message.from, 200), to: cut(message.to, 200), subject: cut(e.subject || "(ללא נושא)", 300), date: Date.now(), text: cut(e.text || "", 20000), html: cut(e.html || "", 60000), att: (e.attachments || []).slice(0, 10).map(a => cut(a.filename || "קובץ", 120)), read: false } });
   } catch {}
-  const fw = [...new Set([fwd, env.FORWARD_TO].map(x => String(x || "").trim().toLowerCase()).filter(okEmail))];
-  for (const f of fw) { try { await message.forward(f); } catch {} }
+}
+// תרגום אוטומטי של מייל נכנס לעברית: נושא, תקציר קצר ותרגום מלא. מייל שכבר בעברית לא מתורגם.
+async function heMail(env, subject, text) {
+  if (!env.ANTHROPIC_API_KEY) return null;
+  const body = cut(String(text || "").replace(/\n{3,}/g, "\n\n"), 8000);
+  if (heShare(subject + " " + body.slice(0, 2000)) > 0.4) return null;
+  if (!(subject + body).trim()) return null;
+  const t = await claude(env, { max_tokens: 3500, system: "You translate incoming business emails for an Israeli site owner who reads only Hebrew. Return JSON only: {\"s\":\"subject in Hebrew\",\"sum\":\"1-2 short plain Hebrew sentences: who wrote, what they want, and whether action is needed\",\"t\":\"full natural Hebrew translation of the email body, keep names, emails, links, codes and numbers exactly, keep line breaks, drop long legal footers and unsubscribe text\"}", messages: [{ role: "user", content: "Subject: " + subject + "\n\n" + body }] });
+  const j = pickJSON(t);
+  return j && j.t ? { s: cut(j.s || "", 300), sum: cut(j.sum || "", 500), t: cut(j.t, 20000) } : null;
 }
 const MAIL_BOXES = ["contact", "partners", "support", "orders", "info", "hello"];
 async function adminSend(env, b) {
