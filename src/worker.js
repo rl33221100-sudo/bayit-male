@@ -57,9 +57,11 @@ export default {
     {
       const sk = /^[0-9]{3,8}X[0-9]{3,10}$/.test(env.SKIMLINKS_ID || "") ? env.SKIMLINKS_ID : "";
       const sv = /^[a-f0-9]{32}$/.test(env.SOVRN_KEY || "") ? env.SOVRN_KEY : "";
-      const aff = sv ? { src: "https://cdn.viglink.com/api/vglnk.js", vg: sv } : sk ? { src: `https://s.skimresources.com/js/${sk}.skimlinks.js` } : null;
+      const aw = /^[0-9]{4,10}$/.test(env.AWIN_ID || "") ? env.AWIN_ID : "";
+      let aff = sv ? { src: "https://cdn.viglink.com/api/vglnk.js", vg: sv } : sk ? { src: `https://s.skimresources.com/js/${sk}.skimlinks.js` } : null;
+      if (aw) aff = { ...(aff || {}), aw: `https://www.dwin2.com/pub.${aw}.min.js` };
       // סקריפטים של רשתות שותפים נטענים רק לפי הסכמה לעוגיות (באירופה: רק אחרי אישור)
-      SKIM = (aff ? `<script>window.__AFF=${JSON.stringify(aff)};(function(){var c;try{c=JSON.parse(localStorage.getItem('fl-consent'))}catch(e){}var eu=/^(AT|BE|BG|HR|CY|CZ|DK|EE|FI|FR|DE|GR|HU|IE|IT|LV|LT|LU|MT|NL|PL|PT|RO|SK|SI|ES|SE|GB|IS|LI|NO|CH)$/.test(window.__GEO||'');window.__EU=eu;window.flLoadAff=function(){if(window.__affOn)return;window.__affOn=1;var a=window.__AFF;if(a.vg)window.vglnk={key:a.vg};var s=document.createElement('script');s.async=true;s.src=a.src;document.head.appendChild(s);};if(c==='no'||(eu&&c!=='yes'))return;window.flLoadAff();})();</script>` : "")
+      SKIM = (aff ? `<script>window.__AFF=${JSON.stringify(aff)};(function(){var c;try{c=JSON.parse(localStorage.getItem('fl-consent'))}catch(e){}var eu=/^(AT|BE|BG|HR|CY|CZ|DK|EE|FI|FR|DE|GR|HU|IE|IT|LV|LT|LU|MT|NL|PL|PT|RO|SK|SI|ES|SE|GB|IS|LI|NO|CH)$/.test(window.__GEO||'');window.__EU=eu;window.flLoadAff=function(){if(window.__affOn)return;window.__affOn=1;var a=window.__AFF;if(a.aw){var w=document.createElement('script');w.async=true;w.src=a.aw;document.head.appendChild(w);}if(!a.src)return;if(a.vg)window.vglnk={key:a.vg};var s=document.createElement('script');s.async=true;s.src=a.src;document.head.appendChild(s);};if(c==='no'||(eu&&c!=='yes'))return;window.flLoadAff();})();</script>` : "")
         + (/^[a-f0-9]{32}$/.test(env.CF_BEACON || "") ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${env.CF_BEACON}"}'></script>` : "");
     }
     const url = new URL(req.url);
