@@ -159,7 +159,12 @@ export default {
     if (p === "/" || p === "/index.html") return home(req, env, url);
     if (p === "/maamarim") return list(url);
     if (p.startsWith("/maamar/")) return article(decodeURIComponent(p.slice(8)), env, url);
-    if (p === "/sitemap.xml") return sitemap(url, env);
+    if (p === "/sitemap.xml") {
+      const sk = new Request(url.origin + "/__sm/v1"); try { const hit = await caches.default.match(sk); if (hit) return hit; } catch {}
+      const r = await sitemap(url, env); if (r.status !== 200) return r;
+      const body = await r.text(); const out = new Response(body, { headers: { "content-type": r.headers.get("content-type") || "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" } });
+      ctx.waitUntil(caches.default.put(sk, out.clone()).catch(() => {})); return out;
+    }
     if (p === "/feeds/pinterest.tsv") return productFeed(url, env);
     if (p === "/" + INDEXNOW_KEY + ".txt") return new Response(INDEXNOW_KEY, { headers: { "content-type": "text/plain" } });
     if (p === "/robots.txt") return new Response(robots(url), { headers: { "content-type": "text/plain" } });
@@ -212,11 +217,24 @@ async function trMarked(env, h, lang, budget = { n: 120 }) {
 async function trResp(env, r, lang) {
   try { if (!r || r.status !== 200 || !(r.headers.get("content-type") || "").includes("text/html")) return r; const h = await trMarked(env, await r.text(), lang); const n = new Response(h, r); return n; } catch { return r; }
 }
+// דף שפה: קודם מהמטמון. דף שפג תוקפו מוגש מיד ומתעדכן ברקע. דף חדש שהתרגום שלו לוקח יותר מ-7 שניות מקבל 503 זמני (גוגל חוזר אחר כך), והתרגום ממשיך ברקע ונשמר.
 async function localized(req, env, url, lang, path, ctx) {
   const cache = caches.default, key = new Request(url.origin + "/__loc/v26/" + lang + path);
   try { const hit = await cache.match(key); if (hit) return hit; } catch {}
   const dkey = "lph21:" + lang + path, ttl = path.startsWith("/deals") ? 3 * 3600e3 : path.startsWith("/shop") ? 6 * 3600e3 : 24 * 3600e3;
-  try { const g = await doJSON(env, "tget", { keys: [dkey] }); const v = g[dkey] && JSON.parse(g[dkey]); if (v && Date.now() - v.at < ttl) { const res = new Response(v.h, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=900", "content-language": lang } }); if (ctx) ctx.waitUntil(cache.put(key, res.clone()).catch(() => {})); return res; } } catch {}
+  const mk = (h, age) => new Response(h, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=" + age, "content-language": lang } });
+  let stale = null;
+  try { const g = await doJSON(env, "tget", { keys: [dkey] }); const v = g[dkey] && JSON.parse(g[dkey]); if (v && v.h) { if (Date.now() - v.at < ttl) { const res = mk(v.h, 900); if (ctx) ctx.waitUntil(cache.put(key, res.clone()).catch(() => {})); return res; } stale = v.h; } } catch {}
+  const job = localizedBuild(req, env, url, lang, path, ctx);
+  if (stale) { if (ctx) ctx.waitUntil(job.catch(() => {})); return mk(stale, 300); }
+  let to; const r = await Promise.race([job.catch(() => null), new Promise(ok => { to = setTimeout(() => ok("slow"), 7000); })]); clearTimeout(to);
+  if (r && r !== "slow") return r;
+  if (ctx) ctx.waitUntil(job.catch(() => {}));
+  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="20"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Findly</title></head><body style="font-family:system-ui,sans-serif;max-width:520px;margin:60px auto;padding:0 20px;text-align:center"><h1>One moment…</h1><p>This page is being prepared in your language. It will open by itself in a few seconds.</p><p><a href="${url.origin}${path}">Open it now</a></p></body></html>`, { status: 503, headers: { "content-type": "text/html; charset=utf-8", "retry-after": "120", "cache-control": "no-store" } });
+}
+async function localizedBuild(req, env, url, lang, path, ctx) {
+  const cache = caches.default, key = new Request(url.origin + "/__loc/v26/" + lang + path);
+  const dkey = "lph21:" + lang + path;
   const inner = new URL(url.origin + path);
   let r, m;
   if (path === "/") r = await home(req, env, inner);
