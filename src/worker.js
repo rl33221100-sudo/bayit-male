@@ -1365,7 +1365,7 @@ async function sendMail(env, to, subject, inner, offUrl, bcc, fromBox) {
   const body = `<!DOCTYPE html><html dir="rtl" lang="he"><body style="margin:0;background:#f2f3f5;font-family:Arial,Helvetica,sans-serif;color:#111"><div style="max-width:600px;margin:0 auto;background:#fff">
 <div style="background:#131921;padding:18px 22px"><a href="${SITE(env)}" style="color:#fff;font-size:24px;font-weight:800;text-decoration:none">Find<span style="color:#febd69">ly</span></a></div>
 <div style="padding:22px;font-size:16px;line-height:1.6">${inner}</div>
-<div style="padding:16px 22px;background:#f7f7f8;color:#666;font-size:12px;line-height:1.6">קיבלתם את המייל כי נרשמתם ב-Findly. ${offUrl ? `<a href="${offUrl}" style="color:#666">להסרה מכל המיילים בלחיצה אחת</a>.` : ""} Findly לא מוכר מוצרים. המחיר הקובע הוא המחיר בחנות.</div></div></body></html>`;
+<div style="padding:16px 22px;background:#f7f7f8;color:#666;font-size:12px;line-height:1.6">${offUrl ? `קיבלתם את המייל כי נרשמתם ב-Findly. <a href="${offUrl}" style="color:#666">להסרה מכל המיילים בלחיצה אחת</a>. Findly לא מוכר מוצרים. המחיר הקובע הוא המחיר בחנות.` : `Findly Designs · <a href="https://shop.fin-dly.com" style="color:#666">shop.fin-dly.com</a> · contact@fin-dly.com`}</div></div></body></html>`;
   const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: "Bearer " + env.RESEND_API_KEY, "content-type": "application/json" }, body: JSON.stringify({ from, to: [to], ...(bcc && bcc.length ? { bcc } : {}), reply_to: fromBox ? `${fromBox}@${dom}` : "contact@" + SITE(env).slice(8), subject, html: body, headers: offUrl ? { "List-Unsubscribe": `<${offUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } : undefined }) });
   return r.ok;
 }
