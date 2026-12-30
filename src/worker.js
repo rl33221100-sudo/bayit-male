@@ -910,7 +910,7 @@ async function admin(req, env, act) {
   }
   if (act === "act" && b.act === "send") return json(await adminSend(env, b));
   if (act === "act" && b.act === "campaign") return json(await adminCampaign(env, b));
-  if (act === "act" && b.act === "cfg") { const f = cut(b.fwd, 200).trim().toLowerCase(); if (f && !okEmail(f)) return json({ error: "email" }, 400); return json(await doJSON(env, "cfgset", { cfg: { fwd: f } })); }
+  if (act === "act" && b.act === "cfg") { const f = cut(b.fwd, 200).trim().toLowerCase(); if (f && !okEmail(f)) return json({ error: "email" }, 400); const c = { fwd: f }; if (typeof b.autoreply === "boolean") c.autoreply = b.autoreply; return json(await doJSON(env, "cfgset", { cfg: c })); }
   if (act === "list" && b.what === "stats") { const [v, u] = await Promise.all([doJSON(env, "vstats", {}), doJSON(env, "ustats", {})]); return json({ ...v, subs: u, mail: mailOn(env) }); }
   if (act === "list" && b.what === "social") {
     let log = []; try { const g = await doJSON(env, "tget", { keys: ["social:log"] }); log = JSON.parse(g["social:log"] || "null") || SOCIAL_SEED; } catch { log = SOCIAL_SEED; }
@@ -941,6 +941,7 @@ async function admin(req, env, act) {
   if (act === "act" && b.act === "podredo") { const st = await podState(env); let n = 0; for (const [k, id] of Object.entries(st.done || {})) { if (!k.endsWith(":" + b.type)) continue; if (id && id !== "skip") { try { await pf(env, `/shops/${st.shop}/products/${id}.json`, "DELETE"); n++; } catch {} } delete st.done[k]; if (st.ext) delete st.ext[k]; } if (st.cat) delete st.cat[b.type]; await podSave(env, st); return json({ ok: true, deleted: n }); }
   if (act === "act" && b.act === "podreset") { const st = await podState(env); let n = 0; for (const [k, id] of Object.entries(st.done || {})) { if (id && id !== "skip") { try { await pf(env, `/shops/${st.shop}/products/${id}.json`, "DELETE"); n++; } catch {} } } await podSave(env, { shop: st.shop, shopName: st.shopName, bps: st.bps }); return json({ ok: true, deleted: n }); }
   if (act === "act" && b.act === "podreprice") { const st = await podState(env); const out = []; const keys = Object.entries(st.done || {}).filter(([k, id]) => id && id !== "skip" && (!b.premium || podMult(k) > 2)).slice(b.from || 0, (b.from || 0) + 8); for (const [k, id] of keys) { try { const p0 = await podReprice(env, st, id, k); out.push(k + ": " + (p0 / 100)); if (st.ext && st.ext[k]) st.ext[k].p = p0; } catch (e) { out.push(k + ": ✗ " + e.message.slice(0, 120)); } } await podSave(env, st); return json({ ok: true, out, total: Object.entries(st.done || {}).filter(([k, id]) => id && id !== "skip" && (!b.premium || podMult(k) > 2)).length }); }
+  if (act === "act" && b.act === "artest") return json(await autoReply(env, { from: cut(b.from, 200), to: "contact@" + SITE(env).slice(8), subject: cut(b.subject, 200), text: cut(b.text, 4000) }, new Uint8Array(0), {}, true) || { skipped: true });
   if (act === "act" && b.act === "podfixdesc") {
     // מתקן תיאורי מוצרים ישנים: מוריד "כולל מע״מ" וזמני משלוח שלא תואמים למדיניות, ושם נוסח אחד שתואם ל-Merchant Center
     const st = await podState(env); if (!st.shop) return json({ error: "no shop" });
@@ -1439,7 +1440,39 @@ async function inboundEmail(message, env) {
     const addr = a => a ? (a.name ? a.name + " <" + a.address + ">" : a.address) : "";
     const sub = e.subject || "(ללא נושא)", txt = e.text || (e.html ? String(e.html).replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/gi, "").replace(/<br\s*\/?>|<\/p>|<\/div>|<\/tr>/gi, "\n").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/[ \t]+/g, " ") : "");
     let he; try { he = await heMail(env, sub, txt); } catch {}
-    await doJSON(env, "eadd", { m: { id: rid(10), he, from: cut(addr(e.from) || message.from, 200), to: cut(message.to, 200), subject: cut(e.subject || "(ללא נושא)", 300), date: Date.now(), text: cut(e.text || "", 20000), html: cut(e.html || "", 60000), att: (e.attachments || []).slice(0, 10).map(a => cut(a.filename || "קובץ", 120)), read: false } });
+    const mm = { id: rid(10), he, from: cut(addr(e.from) || message.from, 200), to: cut(message.to, 200), subject: cut(e.subject || "(ללא נושא)", 300), date: Date.now(), text: cut(e.text || "", 20000), html: cut(e.html || "", 60000), att: (e.attachments || []).slice(0, 10).map(a => cut(a.filename || "קובץ", 120)), read: false };
+    await doJSON(env, "eadd", { m: mm });
+    await autoReply(env, mm, new Uint8Array(raw), cfg);
+  } catch {}
+}
+// מענה אוטומטי: רק ללקוחות ששואלים שאלה שיש לה תשובה קבועה (משלוח, החזרות, מידות, מעקב, יצירת קשר). כל השאר נשאר לבעלים.
+const AR_SKIP = /no-?reply|mailer-daemon|postmaster|notifications?@|newsletter|bounce|@(?:[a-z0-9-]+\.)*(?:shopify|google|googlemail|awin|awin1|judge\.me|printify|facebook|facebookmail|meta|instagram|pinterest|linkedin|cloudflare|resend|github|paypal|stripe|amazon|ebay|sovrn|viglink|skimlinks|customer\.io|mailchimp|sendgrid|klaviyo)\.[a-z.]+$/i;
+async function autoReply(env, m, raw, cfg, dry) {
+  try {
+    if (cfg.autoreply === false || !env.ANTHROPIC_API_KEY || !mailOn(env)) return;
+    const addr = ((m.from.match(/<([^>]+)>/) || [0, m.from])[1] || "").trim().toLowerCase();
+    if (!okEmail(addr) || AR_SKIP.test(addr)) return;
+    const own = SITE(env).slice(8).toLowerCase(); if (addr.endsWith("@" + own)) return;
+    const hdr = new TextDecoder().decode(raw.slice(0, 20000)).toLowerCase();
+    if (/^(auto-submitted: auto|precedence: (bulk|list|junk)|list-unsubscribe:|list-id:|x-autoreply|x-auto-response-suppress)/m.test(hdr)) return;
+    const box = String(m.to || "").toLowerCase().split("@")[0]; if (!["contact", "support", "orders", "info", "hello"].includes(box)) return;
+    const seen = dry ? {} : await doJSON(env, "tget", { keys: ["ar:" + addr] }); if (seen["ar:" + addr] && Date.now() - Number(seen["ar:" + addr]) < 86400e3) return;
+    const t = await claude(env, { max_tokens: 1200, system: `You answer customer emails for Findly Designs (shop.fin-dly.com), an online store of original print-on-demand clothing, bags and gifts, run by a small team in Jerusalem, Israel. Facts you may use, and nothing else:
+- Every item is printed to order. Production takes about 2-5 business days. Shipping then takes about 5-15 days to the US and about 12-35 days to Israel and other countries.
+- The exact shipping cost is shown at checkout before payment. We ship worldwide.
+- Damaged, defective or wrong item: contact us within 30 days with the order number and a photo, and we replace it or refund it. Because items are made to order, we do not accept returns for change of mind or wrong size, unless the consumer law in the customer's country gives a right to cancel.
+- Size charts are on each product page.
+- Order tracking: a tracking link is emailed when the order ships.
+- Contact: contact@fin-dly.com, phone +972 58-514-8244, Sunday-Thursday 09:00-17:00 Israel time.
+Return JSON only: {"reply": true or false, "subject": "...", "body": "..."}.
+Set reply to true ONLY if the email is from a real customer or shopper asking a question that these facts fully answer. Set reply to false for anything else: business offers, partnerships, advertising, SEO or marketing pitches, invoices, legal or press matters, complaints that need a decision, requests about a specific order's status or changes, refunds already requested, anything you are not sure about, and any email that is not a question.
+When reply is true: write in the same language as the customer, be short, warm and plain, never invent anything beyond the facts, never promise a refund or a date for a specific order, and end with: "A member of our team will also read your message and follow up if needed." followed by "Findly Designs". Subject: "Re: " + the original subject.`, messages: [{ role: "user", content: "From: " + m.from + "\nSubject: " + m.subject + "\n\n" + cut(m.text || "", 6000) }] });
+    const j = pickJSON(t); if (dry) return j || { error: "parse" }; if (!j || j.reply !== true || !j.body) return;
+    const body = cut(String(j.body), 4000), subject = cut(String(j.subject || "Re: " + m.subject), 200);
+    const ok = await sendMail(env, addr, subject, `<div style="font-size:16px;line-height:1.7">${esc(body).replace(/\n/g, "<br>")}</div>`, null, [], box).catch(() => false);
+    if (!ok) return;
+    await doJSON(env, "tput", { map: { ["ar:" + addr]: String(Date.now()) } });
+    await doJSON(env, "oadd", { m: { id: rid(10), from: box + "@" + own, to: addr, subject: "🤖 " + subject, text: body, date: Date.now(), read: true, auto: true } });
   } catch {}
 }
 // תרגום אוטומטי של מייל נכנס לעברית: נושא, תקציר קצר ותרגום מלא. מייל שכבר בעברית לא מתורגם.
