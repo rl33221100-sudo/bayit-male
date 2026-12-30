@@ -941,6 +941,22 @@ async function admin(req, env, act) {
   if (act === "act" && b.act === "podredo") { const st = await podState(env); let n = 0; for (const [k, id] of Object.entries(st.done || {})) { if (!k.endsWith(":" + b.type)) continue; if (id && id !== "skip") { try { await pf(env, `/shops/${st.shop}/products/${id}.json`, "DELETE"); n++; } catch {} } delete st.done[k]; if (st.ext) delete st.ext[k]; } if (st.cat) delete st.cat[b.type]; await podSave(env, st); return json({ ok: true, deleted: n }); }
   if (act === "act" && b.act === "podreset") { const st = await podState(env); let n = 0; for (const [k, id] of Object.entries(st.done || {})) { if (id && id !== "skip") { try { await pf(env, `/shops/${st.shop}/products/${id}.json`, "DELETE"); n++; } catch {} } } await podSave(env, { shop: st.shop, shopName: st.shopName, bps: st.bps }); return json({ ok: true, deleted: n }); }
   if (act === "act" && b.act === "podreprice") { const st = await podState(env); const out = []; const keys = Object.entries(st.done || {}).filter(([k, id]) => id && id !== "skip" && (!b.premium || podMult(k) > 2)).slice(b.from || 0, (b.from || 0) + 8); for (const [k, id] of keys) { try { const p0 = await podReprice(env, st, id, k); out.push(k + ": " + (p0 / 100)); if (st.ext && st.ext[k]) st.ext[k].p = p0; } catch (e) { out.push(k + ": ✗ " + e.message.slice(0, 120)); } } await podSave(env, st); return json({ ok: true, out, total: Object.entries(st.done || {}).filter(([k, id]) => id && id !== "skip" && (!b.premium || podMult(k) > 2)).length }); }
+  if (act === "act" && b.act === "podfixdesc") {
+    // מתקן תיאורי מוצרים ישנים: מוריד "כולל מע״מ" וזמני משלוח שלא תואמים למדיניות, ושם נוסח אחד שתואם ל-Merchant Center
+    const st = await podState(env); if (!st.shop) return json({ error: "no shop" });
+    const page = Math.max(1, Math.min(2000, b.page | 0 || 1));
+    const l = await pf(env, `/shops/${st.shop}/products.json?limit=50&page=${page}`);
+    const BAD = /VAT|all taxes|business days \+ shipping|3[–-]10 business days|כולל מע/i;
+    const NEW = "<p>Made to order: production takes about 2–5 business days, then shipping takes about 5–15 days to the US and about 12–35 days to Israel and other countries. The exact shipping cost is shown at checkout before you pay. If your item arrives damaged or wrong, contact us within 30 days for a replacement or refund.</p>";
+    let hit = 0, fixed = 0; const errs = [];
+    for (const pr of (l.data || [])) {
+      const d = String(pr.description || ""); if (!BAD.test(d)) continue; hit++;
+      if (b.dry) { if (hit <= 2) errs.push(d.replace(/<[^>]+>/g, " ").slice(0, 300)); continue; }
+      const parts = d.split(/(?=<p>)/); const keep = parts.filter(x => !BAD.test(x)); const nd = keep.join("") + NEW;
+      try { await pf(env, `/shops/${st.shop}/products/${pr.id}.json`, "PUT", { description: nd }); await pf(env, `/shops/${st.shop}/products/${pr.id}/publish.json`, "POST", { title: false, description: true, images: false, variants: false, tags: false, keyFeatures: false, shipping_template: false }); fixed++; } catch (e) { errs.push(String(e.message).slice(0, 120)); }
+    }
+    return json({ page, n: (l.data || []).length, last: l.last_page, hit, fixed, errs: errs.slice(0, 3) });
+  }
   if (act === "act" && b.act === "podship") {
     // מחירי משלוח אמיתיים מ-Printify לכל סוג מוצר שלנו, לפי מדינה (פריט ראשון ופריט נוסף, בדולר)
     const st = await podState(env); const CC = String(b.cc || "US,IL,AU,AT,BE,CA,DE,FR,GB,IE,IT,NL,ES,CH,SE,DK,NO,NZ,PL,PT").split(",").map(x => x.trim().toUpperCase()).filter(x => /^[A-Z]{2}$/.test(x)).slice(0, 30);
