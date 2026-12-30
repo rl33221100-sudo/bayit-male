@@ -1017,5 +1017,95 @@
 ],
 "w": 3325,
 "h": 3350
+},
+{
+"s": "aunt-of-the-bride",
+"t": "Aunt of the Bride",
+"k": [
+"adult"
+],
+"d": "A purple bouquet design for the fun aunt who is first on the dance floor at the wedding.",
+"tags": [
+"aunt of the bride",
+"wedding",
+"bridal party",
+"wedding guest",
+"aunt gift",
+"wedding shirt"
+],
+"w": 3528,
+"h": 3716
+},
+{
+"s": "sheva-brachot-he",
+"t": "Sheva Brachot Hebrew",
+"k": [
+"adult"
+],
+"d": "Hebrew Sheva Brachot design with two toasting glasses in gold, for the week of celebrations after the wedding.",
+"tags": [
+"sheva brachot",
+"jewish wedding",
+"hebrew",
+"newlyweds",
+"wedding week",
+"simcha"
+],
+"w": 3505,
+"h": 3187
+},
+{
+"s": "proud-mom-graduate",
+"t": "Proud Mom of the Graduate",
+"k": [
+"adult"
+],
+"d": "A graduation cap design for the proud mom at the ceremony.",
+"tags": [
+"graduation",
+"proud mom",
+"graduate",
+"class of 2027",
+"grad party",
+"mom gift"
+],
+"w": 3175,
+"h": 2941
+},
+{
+"s": "winter-baby",
+"t": "Winter Baby",
+"k": [
+"baby"
+],
+"d": "A soft blue snowflake for little ones born in the cozy season.",
+"tags": [
+"winter baby",
+"newborn",
+"baby",
+"snowflake",
+"baby shower",
+"december baby"
+],
+"w": 3308,
+"h": 3341
+},
+{
+"s": "shabbat-shalom-he",
+"t": "Shabbat Shalom Hebrew",
+"k": [
+"adult"
+],
+"d": "Hebrew Shabbat Shalom design with Shabbat candles, for Friday nights with family.",
+"tags": [
+"shabbat shalom",
+"shabbat",
+"hebrew",
+"jewish",
+"shabbat candles",
+"judaica"
+],
+"w": 3562,
+"h": 3114
 }
 ]

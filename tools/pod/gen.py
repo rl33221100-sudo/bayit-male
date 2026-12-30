@@ -171,6 +171,23 @@ D['one-year-down']=svg(rings(750,580,INK,EV)+T(750,1000,'ONE YEAR',230)+T(750,12
 D['tel-aviv-sun-sea']=svg(sun(750,460,'#f6a623')+waves(820,'#2b8fc7')+T(750,1280,'TEL AVIV',230)+T(750,1420,'SUN · SEA · CITY',74,font='Montserrat',weight='bold',ls=10,fill='#2b8fc7'))
 D['tiny-miracle']=svg(heart(750,580,'#e48aa8',2.6)+sparkle(530,430,60,INK)+sparkle(980,470,70,INK)+T(750,1020,'TINY',240)+T(750,1250,'MIRACLE',230,fill='#e48aa8')+T(750,1390,'BRAND NEW · MUCH LOVED',62,font='Montserrat',weight='bold',ls=6))
 
+# ---- 2026-12-30 ----
+def snowflake(cx,cy,r,c):
+    import math
+    s=''
+    for a in range(0,180,60):
+        s+=f'<g transform="rotate({a} {cx} {cy})"><rect x="{cx-12}" y="{cy-r}" width="24" height="{2*r}" rx="12" fill="{c}"/>'
+        for d in (-1,1):
+            y=cy+d*r*0.55
+            s+=f'<path d="M{cx-70} {y-d*60} L{cx} {y} L{cx+70} {y-d*60}" fill="none" stroke="{c}" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>'
+        s+='</g>'
+    return s
+D['aunt-of-the-bride']=svg(bouquet(750,470,INK,'#8a5cc2')+T(750,1100,'AUNT',250)+T(750,1290,'OF THE BRIDE',150,fill='#8a5cc2')+T(750,1430,'FIRST ONE ON THE DANCE FLOOR',56,font='Montserrat',weight='bold',ls=4))
+D['sheva-brachot-he']=svg(glasses(750,620,INK,EV)+T(750,1100,rtl('שבע ברכות'),230,font='Open Sans',weight='bold')+T(750,1300,rtl('שמחה כל השבוע'),130,font='Open Sans',weight='bold',fill=EV))
+D['proud-mom-graduate']=svg(grad_cap(750,560,INK,'#2f9e8f')+T(750,1000,'PROUD MOM',220)+T(750,1190,'OF THE GRADUATE',130,fill='#2f9e8f')+T(750,1330,'CHEERING THE LOUDEST',62,font='Montserrat',weight='bold',ls=5))
+D['winter-baby']=svg(snowflake(750,560,230,'#5aa9e6')+T(750,1020,'WINTER',230)+T(750,1240,'BABY',240,fill='#5aa9e6')+T(750,1380,'BORN IN THE COZY SEASON',62,font='Montserrat',weight='bold',ls=6))
+D['shabbat-shalom-he']=svg(candles(750,440,INK)+T(750,1100,rtl('שבת שלום'),250,font='Open Sans',weight='bold')+T(750,1300,rtl('נרות חלה ומשפחה'),120,font='Open Sans',weight='bold',fill='#c96b2b'))
+
 for k,v in D.items():
     if os.path.exists(f'{OUT}/{k}.png'): continue
     cairosvg.svg2png(bytestring=v.encode(),write_to=f'{OUT}/{k}.png',output_width=4500,output_height=5400)
