@@ -1,0 +1,34 @@
+/* Findly FUTURE AI – sitewide theme (dark navy, electric blue, purple, cyan). Loaded last on every page. */
+:root{color-scheme:dark;
+--bg:#080d1b!important;--page:#080d1b!important;--panel:#111c35!important;--card:#111c35!important;--sup:#16224a!important;
+--ink:#f8fafc!important;--mut:#a9b4d0!important;--line:rgba(120,150,255,.16)!important;
+--acc:#4f7dff!important;--hi:#22d3ee!important;--srch:#4f46e5!important;--plum:#080d1b!important;--top:#080d1b!important;--top2:#111c35!important;
+--fa1:#2563eb;--fa2:#7c3aed;--fa3:#22d3ee;--fag:linear-gradient(100deg,#2563eb,#7c3aed)}
+:root[data-theme=light]{color-scheme:light;
+--bg:#f8fafc!important;--page:#f1f4fa!important;--panel:#fff!important;--card:#fff!important;--sup:#eef2ff!important;
+--ink:#080d1b!important;--mut:#4b5671!important;--line:#e2e8f0!important;--acc:#2563eb!important;--hi:#7c3aed!important;--plum:#0b1330!important;--top:#0b1330!important;--top2:#16224a!important}
+html:not([data-theme=light]) body{background:radial-gradient(900px 520px at 85% -8%,rgba(37,99,235,.30),transparent 60%),radial-gradient(800px 480px at 5% 0%,rgba(124,58,237,.24),transparent 60%),#080d1b!important;background-attachment:fixed!important;color:var(--ink)}
+body{font-family:Heebo,system-ui,sans-serif}
+/* header & nav: glass */
+html:not([data-theme=light]) header,html:not([data-theme=light]) .mk,html:not([data-theme=light]) .dnav,html:not([data-theme=light]) .mk2{background:rgba(8,13,27,.82)!important;backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);border-color:var(--line)!important}
+header,.dnav{border-bottom:1px solid var(--line)!important}
+/* logo */
+.logo[data-logo] b,.logo b{background:linear-gradient(90deg,#22d3ee,#7c3aed);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.logo[data-logo]::before{filter:drop-shadow(0 0 10px rgba(34,211,238,.45))}
+/* primary buttons */
+.hs button,.shf button,form[role=search] button,.go,.btn,button.go,.cta,.a1{background:var(--fag)!important;color:#fff!important;border:0!important;box-shadow:0 6px 22px rgba(37,99,235,.28)}
+/* cards & panels: glass */
+html:not([data-theme=light]) .card,html:not([data-theme=light]) .dc,html:not([data-theme=light]) .tile,html:not([data-theme=light]) .fc,html:not([data-theme=light]) .c,html:not([data-theme=light]) .box,html:not([data-theme=light]) .sec>.w,html:not([data-theme=light]) .carw,html:not([data-theme=light]) .ci{background:rgba(17,28,53,.72)!important;border:1px solid var(--line)!important;color:var(--ink)}
+.dc,.tile,.fc,.card{border-radius:20px!important;transition:transform .25s,box-shadow .25s,border-color .25s}
+.dc:hover,.tile:hover,.card:hover{transform:translateY(-3px);border-color:rgba(34,211,238,.35)!important;box-shadow:0 18px 50px rgba(37,99,235,.22)}
+/* product images keep a light stage so photos stay clean */
+.dc img,.card img,.ci .im{background-color:#fff;border-radius:14px}
+/* search fields */
+html:not([data-theme=light]) input[type=search],html:not([data-theme=light]) input[type=text],html:not([data-theme=light]) input[type=email],html:not([data-theme=light]) select,html:not([data-theme=light]) textarea{background:#0e1630;color:var(--ink);border-color:var(--line)}
+.hs,.shf{border-radius:18px!important;box-shadow:0 0 0 1px rgba(79,125,255,.35),0 0 40px rgba(37,99,235,.18)!important}
+/* headings with gradient accent */
+h1 b,h1 em,.hl{background:linear-gradient(90deg,#22d3ee,#5792ff,#b17aff);-webkit-background-clip:text;background-clip:text;color:transparent}
+a{text-underline-offset:3px}
+::selection{background:#7c3aed;color:#fff}
+:focus-visible{outline:2px solid #22d3ee;outline-offset:2px}
+footer{border-top:1px solid var(--line)!important}
