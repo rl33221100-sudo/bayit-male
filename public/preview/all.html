@@ -199,6 +199,13 @@ header .thb2{display:none}
 .fcol{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:20px;width:100%}.fcol b{display:block;color:var(--tx);margin-bottom:8px}.fcol a{display:block;margin:4px 0}.fcol a:hover{color:var(--tx)}
 @media(max-width:960px){.hx{grid-template-columns:1fr}.lp{transform:none}.mods,.flow{grid-template-columns:1fr 1fr}.fcol{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.mods,.flow{grid-template-columns:1fr}.st3 b{font-size:22px}}
+.sb .near{border:0;background:none;cursor:pointer}
+.nmsg{font-size:13px;color:var(--mu);margin-top:10px;min-height:18px}
+.nearT{display:flex;gap:16px;align-items:center;justify-content:space-between;margin-top:16px;background:var(--sf);border:1px solid var(--ln);border-radius:24px;padding:22px 24px;box-shadow:var(--sh)}
+.nearT h3{font-size:20px}.nearT p{color:var(--mu);font-size:14px}
+.nearT form{display:flex;gap:8px;flex:1;max-width:460px}
+.nearT input{flex:1;min-width:0;height:46px;border-radius:14px;border:1px solid var(--ln);background:var(--sf2);color:var(--tx);padding:0 14px;font:15px Heebo;outline:0}
+@media(max-width:760px){.nearT{flex-direction:column;align-items:stretch}}
 </style>
 </head>
 <body>
@@ -216,7 +223,7 @@ header .thb2{display:none}
 <a class="ib" href="/#kelim" title="סריקת מוצר במצלמה"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></a>
 <a class="ib x" href="/#kelim" title="חיפוש קולי"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></a>
 <a class="ib x" href="/#kelim" title="סריקת ברקוד"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M7 8v8M10 8v8M13 8v8M17 8v8"/></svg></a>
-<button>חיפוש</button></form></div>
+<button type="button" class="ib near" id="near" title="חנויות קרובות אליי"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button><button>חיפוש</button></form></div><div class="nmsg" id="nmsg"></div>
 <div class="chips">
 <a href="/price/coffee-machine-espresso"><b>מכונת קפה</b> · באיזו מדינה הכי זול</a>
 <a href="/#kRoom"><b>שדרוג סלון</b> · סורק חדרים AI</a>
@@ -259,6 +266,8 @@ header .thb2{display:none}
 <div class="m"><div class="mh"><span class="mi">🔔</span><div><div class="ml">MODULE / ALERTS</div><h3>התראות והיסטוריית מחיר</h3></div></div><p>עוקבים אחרי מוצר ומקבלים מייל כשהמחיר יורד. המבצעים מוצגים עם מגמת המחיר.</p><div class="mf"><div class="tg"><span>מייל</span><span>מעקב</span></div><a href="/deals">לפרטים ←</a></div></div>
 <div class="m"><div class="mh"><span class="mi">🏭</span><div><div class="ml">MODULE / BUSINESS</div><h3>Pro וספקים</h3></div></div><p>קישורי קנייה לפרויקטים למעצבים וקבלנים, וקטלוגים ישירים מיצרנים.</p><div class="mf"><div class="tg"><span>Pro</span><span>B2B</span></div><a href="/pro">לפרטים ←</a></div></div>
 </div>
+<div class="nearT"><div><h3>📍 בחנות הכי קרובה</h3><p>צריכים את זה היום? מוצאים חנויות פיזיות קרובות שמוכרות את המוצר, ומשווים למחיר אונליין.</p></div>
+<form id="nearF"><input id="nearQ" placeholder="מה מחפשים? למשל: מקדחה" required><button class="btn">חפשו לידי</button></form></div>
 <div class="sh"><div><h2>איך זה עובד</h2><p>ארבעה צעדים, בלי הרשמה.</p></div></div>
 <div class="flow"><div><b>מחפשים</b><p>בטקסט, בקול, בתמונה או בברקוד, בכל שפה.</p></div><div><b>משווים</b><p>Findly בודקת חנויות בישראל ובעולם.</p></div><div><b>מחליטים</b><p>העוזר מסביר את ההבדלים, וההתראה מחכה למחיר הנכון.</p></div><div><b>קונים</b><p>ישירות בחנות שבחרתם, בלי תוספת מחיר.</p></div></div>
 <section class="aib" id="ai"><div><h2>✦ הכירו את FINDLY AI</h2><p>עוזר הקניות שלכם. מספרים מה צריך ומה התקציב, והוא מציע מה לבדוק ואיפה להשוות. העוזר אמיתי ומחובר לאתר.</p>
@@ -342,5 +351,14 @@ fetch('/api/deals').then(r=>r.json()).then(D=>{D=(D||[]).filter(d=>d.img&&d.url)
 (function t(){const n=new Date();$('#kT').textContent=String(59-n.getMinutes()).padStart(2,'0')+':'+String(59-n.getSeconds()).padStart(2,'0');setTimeout(t,1000)})();
 const top=D.slice().sort((a,b)=>b.pct-a.pct);$('#kL').innerHTML=top.slice(0,3).map(d=>'<a href="'+esc(d.url)+'" target="_blank" rel="nofollow sponsored noopener"><img alt="" src="'+esc(d.img)+'"><span>-'+d.pct+'%</span></a>').join('');
 const h=D.find(d=>d.h&&d.h.length>=4&&Math.max(...d.h)>Math.min(...d.h));const svg=$('#kC');if(h){const mx=Math.max(...h.h),mn=Math.min(...h.h),pts=h.h.map((v,i)=>(i/(h.h.length-1)*300).toFixed(1)+','+(74-(mx===mn?.5:(v-mn)/(mx-mn))*66).toFixed(1)).join(' ');svg.innerHTML='<defs><linearGradient id="kg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="0"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><polyline points="'+pts+'" fill="none" stroke="url(#kg)" stroke-width="3" stroke-linejoin="round"/>';$('#kCl').textContent='מגמת מחיר: '+String(h.title).split(' ').slice(0,4).join(' ');}else{$('.lpc').style.display='none'}}).catch(()=>{});
+
+// near me: physical stores via Google Maps (location only with permission, never stored)
+function nearGo(q){const m=$('#nmsg');q=(q||'').trim();if(!q){m.textContent='כתבו קודם מה מחפשים, ואז לחצו על 📍';$('.sb input').focus();return}
+const open=u=>{window.open(u,'_blank','noopener')};const base='https://www.google.com/maps/search/';
+if(!navigator.geolocation){open(base+encodeURIComponent(q+' near me'));return}
+m.textContent='מבקשים את המיקום שלכם כדי למצוא חנויות קרובות…';
+navigator.geolocation.getCurrentPosition(p=>{m.textContent='';open(base+encodeURIComponent(q)+'/@'+p.coords.latitude.toFixed(4)+','+p.coords.longitude.toFixed(4)+',14z')},()=>{m.textContent='בלי מיקום, מחפשים לפי האזור הכללי';open(base+encodeURIComponent(q+' near me'))},{timeout:8000,maximumAge:600000});}
+$('#near').onclick=()=>nearGo($('.sb input').value);
+$('#nearF').onsubmit=e=>{e.preventDefault();nearGo($('#nearQ').value)};
 </script>
 </body></html>
