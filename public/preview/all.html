@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Findly – הכול ביחד (דמו)</title><link rel="icon" href="/brand/mark.svg">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&family=Manrope:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f8fafc;--sf:#fff;--sf2:#eef2f8;--ln:#e2e8f0;--tx:#080d1b;--mu:#4b5671;--di:#8792aa;--a:#2563eb;--a2:#7c3aed;--g:linear-gradient(100deg,#2563eb,#7c3aed);--ok:#0f9d58;--sh:0 1px 2px rgba(16,20,40,.04),0 10px 30px rgba(16,20,40,.06)}
+html.dk{--bg:#080d1b;--sf:rgba(17,28,53,.72);--sf2:#16224a;--ln:rgba(120,150,255,.16);--tx:#f8fafc;--mu:#a9b4d0;--di:#6d7899;--a:#22d3ee;--sh:0 1px 0 rgba(255,255,255,.03),0 14px 40px rgba(0,0,0,.4)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Heebo,system-ui,sans-serif;background:var(--bg);color:var(--tx);line-height:1.5;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+a{color:inherit;text-decoration:none}img{display:block;max-width:100%}
+.w{max-width:1200px;margin:0 auto;padding:0 20px}
+.pv{background:var(--g);color:#fff;text-align:center;font-size:13px;font-weight:600;padding:6px}
+.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px)}
+.top .w{display:flex;align-items:center;height:64px;gap:14px}
+.logo{display:flex;align-items:center;gap:9px;font:800 21px Manrope}.logo img{width:30px;height:30px;border-radius:8px}
+.top nav{display:flex;gap:4px;margin-inline-start:auto}
+.top nav a,.mode{font-size:14px;font-weight:500;padding:8px 13px;border-radius:999px;color:var(--mu)}
+.top nav a:hover{background:var(--sf2);color:var(--tx)}
+.mode{border:1px solid var(--ln);background:var(--sf);cursor:pointer;font:500 14px Heebo;color:var(--tx)}
+
+.hero{position:relative;text-align:center;padding:90px 0 40px;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;z-index:-1;animation:fl 18s ease-in-out infinite alternate}
+.b1{width:480px;height:480px;background:#9fb6ff;top:-160px;right:12%}.b2{width:420px;height:420px;background:#cdb8ff;top:-60px;left:10%;animation-delay:-6s}
+html.dk .blob{opacity:.22}
+@keyframes fl{to{transform:translate(60px,40px) scale(1.12)}}
+.pill{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:var(--mu);border:1px solid var(--ln);background:var(--sf);border-radius:999px;padding:5px 14px;box-shadow:var(--sh)}
+.pill i{font-style:normal;background:var(--g);color:#fff;font:800 11px Manrope;padding:2px 7px;border-radius:6px}
+h1{font-size:clamp(34px,5.4vw,64px);font-weight:900;letter-spacing:-1.2px;line-height:1.08;margin:20px auto 14px;max-width:900px}
+h1 span{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--mu);font-size:18px}
+.sb{position:relative;max-width:760px;margin:34px auto 0}
+.sb:before{content:"";position:absolute;inset:-3px;border-radius:24px;background:var(--g);filter:blur(16px);opacity:.35;z-index:-1}
+.sb form{display:flex;align-items:center;gap:6px;background:var(--sf);border:1px solid var(--ln);border-radius:22px;padding:8px;box-shadow:var(--sh)}
+.sb input{flex:1;min-width:0;border:0;outline:0;background:none;font:500 18px Heebo;color:var(--tx);padding:0 14px}
+.sb .ib{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:var(--mu);flex:none}
+.sb .ib:hover{background:var(--sf2);color:var(--a)}
+.sb button{height:50px;padding:0 24px;border:0;border-radius:15px;background:var(--g);color:#fff;font:700 16px Heebo;cursor:pointer;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+.chips a{font-size:13px;border:1px solid var(--ln);background:var(--sf);border-radius:999px;padding:6px 14px;color:var(--mu);transition:.2s}
+.chips a:hover{color:var(--a);border-color:var(--a)}
+.chips a b{color:var(--tx);font-weight:600}
+
+.deps{display:flex;gap:6px;overflow-x:auto;padding:26px 0 8px;scrollbar-width:none;border-bottom:1px solid var(--ln)}
+.deps::-webkit-scrollbar{display:none}
+.deps a{flex:none;display:flex;flex-direction:column;align-items:center;gap:7px;min-width:84px;padding:6px 6px 12px;font-size:12.5px;color:var(--mu);border-bottom:2px solid transparent;transition:.2s}
+.deps a:hover{color:var(--tx);border-color:var(--tx)}
+.deps svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+
+h2{font-size:30px;font-weight:800;letter-spacing:-.5px}
+.sh{display:flex;justify-content:space-between;align-items:end;margin:56px 0 18px;gap:12px}
+.sh p{color:var(--mu)}.sh a{font-size:14px;font-weight:600;color:var(--a)}
+.bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:220px;gap:16px}
+.t{position:relative;background:var(--sf);border:1px solid var(--ln);border-radius:28px;padding:24px;overflow:hidden;box-shadow:var(--sh);transition:transform .3s,box-shadow .3s;display:flex;flex-direction:column}
+.t:hover{transform:translateY(-4px);box-shadow:0 20px 50px rgba(16,20,40,.12)}
+.t .k{align-self:flex-start;font:800 11px Manrope;background:var(--g);color:#fff;padding:3px 8px;border-radius:6px}
+.t h3{font-size:21px;font-weight:800;margin:12px 0 4px;letter-spacing:-.3px}.t p{color:var(--mu);font-size:14px}
+.t .go{margin-top:auto;font-weight:700;font-size:14px;color:var(--a)}
+.big{grid-column:span 2;grid-row:span 2}.wide{grid-column:span 2}.tall{grid-row:span 2}
+/* before/after */
+.ba{position:relative;flex:1;margin-top:16px;border-radius:18px;overflow:hidden;min-height:200px;user-select:none}
+.ba svg{position:absolute;inset:0;width:100%;height:100%}
+.ba .af{clip-path:inset(0 0 0 50%)}
+.ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:3}
+.ba .ln{position:absolute;top:0;bottom:0;left:50%;width:3px;background:#fff;z-index:2;box-shadow:0 0 10px rgba(0,0,0,.3)}
+.ba .ln:after{content:"⇆";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;background:#fff;color:#333;display:grid;place-items:center;font-size:18px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.ba .lb{position:absolute;bottom:10px;z-index:2;font-size:12px;font-weight:700;background:rgba(0,0,0,.55);color:#fff;padding:3px 9px;border-radius:999px}
+.ba .l1{right:10px}.ba .l2{left:10px}
+.ill{font-size:11px;color:var(--di);margin-top:8px}
+/* car */
+.car{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.car select{flex:1;min-width:120px;height:44px;border-radius:12px;border:1px solid var(--ln);background:var(--sf2);color:var(--tx);font:500 14px Heebo;padding:0 10px}
+.car button{height:44px;border:0;border-radius:12px;background:var(--tx);color:var(--bg);font:700 14px Heebo;padding:0 18px;cursor:pointer}
+/* basket */
+.bk{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.bk div{display:flex;justify-content:space-between;align-items:center;background:var(--sf2);border-radius:12px;padding:10px 12px;font-size:14px;transition:.5s}
+.bk div span{font-size:12px;color:var(--di)}
+.bk.on div span{color:var(--ok);font-weight:700}
+.bk div:nth-child(2){transition-delay:.1s}.bk div:nth-child(3){transition-delay:.2s}.bk div:nth-child(4){transition-delay:.3s}
+.bk.on div{background:color-mix(in srgb,var(--ok) 10%,var(--sf2))}
+.flip{margin-top:12px;height:42px;border:1px solid var(--ln);border-radius:12px;background:var(--sf);color:var(--tx);font:700 14px Heebo;cursor:pointer}
+.emo{font-size:40px;margin-top:6px;transition:.3s}.t:hover .emo{transform:scale(1.15) rotate(-6deg)}
+/* radar */
+.radar{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+.map{position:relative;background:var(--sf);border:1px solid var(--ln);border-radius:28px;min-height:330px;overflow:hidden;box-shadow:var(--sh)}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map .dot{fill:var(--di);opacity:.35}
+.map .hot{fill:url(#rg)}
+.ping{transform-origin:center;transform-box:fill-box;animation:pg 2.4s ease-out infinite}
+@keyframes pg{from{transform:scale(.4);opacity:.9}to{transform:scale(2.6);opacity:0}}
+.map .cap{position:absolute;bottom:16px;right:18px;font-size:13px;color:var(--mu)}
+.rl{display:flex;flex-direction:column;gap:10px}
+.rl a{display:flex;align-items:center;justify-content:space-between;background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:14px 18px;box-shadow:var(--sh);transition:.2s}
+.rl a:hover{border-color:var(--a)}
+.rl b{font-size:15px}.rl small{display:block;font-size:12px;color:var(--mu)}
+.rl em{font-style:normal;font-size:13px;font-weight:700;color:var(--a);white-space:nowrap}
+/* story cards */
+.stories{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.sc{background:var(--sf);border:1px solid var(--ln);border-radius:26px;padding:10px;box-shadow:var(--sh);display:flex;flex-direction:column;transition:.25s}
+.sc:hover{transform:translateY(-4px)}
+.sc .im{position:relative;aspect-ratio:4/5;border-radius:18px;background:#fff;overflow:hidden;display:grid;place-items:center}
+.sc .im img{width:100%;height:100%;object-fit:contain;padding:16px}
+.sv{position:absolute;top:10px;right:10px;background:var(--ok);color:#fff;font:700 12px Heebo;padding:4px 10px;border-radius:999px}
+.sc b{font-size:14px;font-weight:500;margin:10px 6px 2px;direction:ltr;text-align:left;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sc .pp{font:800 19px Manrope;margin:0 6px;direction:ltr;text-align:left}.sc .pp s{font-size:13px;color:var(--di);font-weight:600;margin-left:6px}
+.sc .cmp{margin-top:10px;height:44px;border-radius:14px;background:var(--g);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}
+.sc .src{font-size:12px;color:var(--di);text-align:center;margin-top:6px}
+.sk{border-radius:26px;background:linear-gradient(90deg,var(--sf2),var(--sf),var(--sf2));background-size:200%;animation:s 1.2s infinite;aspect-ratio:3/4.4}@keyframes s{to{background-position:-200%}}
+footer{margin-top:70px;border-top:1px solid var(--ln);padding:28px 0 46px;color:var(--mu);font-size:13px}
+footer .w{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}footer nav{display:flex;gap:16px;flex-wrap:wrap}
+@media(max-width:960px){.bento{grid-template-columns:1fr 1fr}.radar{grid-template-columns:1fr}.stories{grid-template-columns:1fr 1fr}.top nav a{display:none}}
+@media(max-width:600px){.bento{grid-template-columns:1fr;grid-auto-rows:auto}.big,.wide,.tall{grid-column:auto;grid-row:auto}.big .ba{min-height:240px}.hero{padding:56px 0 26px}.sb .ib.x{display:none}.sb button{padding:0 16px}}
+html.dk body{background:radial-gradient(900px 500px at 80% -10%,rgba(37,99,235,.35),transparent 60%),radial-gradient(800px 500px at 10% 0%,rgba(124,58,237,.30),transparent 60%),#080d1b}
+html.dk .t,html.dk .sc,html.dk .map,html.dk .rl a,html.dk .sb form,html.dk .pill,html.dk .chips a,html.dk .mode{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+html.dk .blob{opacity:.35}html.dk .b1{background:#2563eb}html.dk .b2{background:#7c3aed}
+html.dk .logo img{filter:drop-shadow(0 0 12px rgba(34,211,238,.55))}
+html.dk .t:hover,html.dk .sc:hover{box-shadow:0 0 0 1px rgba(34,211,238,.35),0 20px 60px rgba(37,99,235,.25)}
+html.dk .sc .im{background:#f8fafc}
+html.dk .car select{background:#0e1630}
+html.dk .car button{background:linear-gradient(100deg,#2563eb,#7c3aed);color:#fff}
+.tag3{display:block;font:800 13px Manrope;letter-spacing:4px;color:var(--a);margin-top:16px}
+
+.lsel{height:38px;border-radius:999px;border:1px solid var(--ln);background:var(--sf);color:var(--tx);font:500 14px Heebo;padding:0 12px}
+.lsel option{background:#111c35;color:#fff}
+header .thb2{display:none}
+.aib{position:relative;overflow:hidden;margin-top:56px;border-radius:28px;padding:36px;display:flex;align-items:center;justify-content:space-between;gap:24px;border:1px solid rgba(124,58,237,.35);background:linear-gradient(110deg,rgba(37,99,235,.28),rgba(124,58,237,.28))}
+.aib:after{content:"✦";position:absolute;left:6%;top:-60px;font-size:200px;color:rgba(255,255,255,.05)}
+.aib h2{margin-bottom:8px}.aib p{color:var(--mu);max-width:620px}
+.aib ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 20px}
+.aib li{font-size:13px;border:1px solid var(--ln);background:var(--sf);border-radius:999px;padding:5px 12px}
+.aic{flex:none;width:84px;height:84px;border-radius:24px;display:grid;place-items:center;font-size:38px;color:#fff;background:var(--g);box-shadow:0 0 40px rgba(124,58,237,.45)}
+.btn{border:0;border-radius:14px;padding:12px 22px;font:700 15px Heebo;color:#fff;background:var(--g);cursor:pointer;box-shadow:0 6px 24px rgba(37,99,235,.25)}
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.why div{background:var(--sf);border:1px solid var(--ln);border-radius:22px;padding:24px;box-shadow:var(--sh)}
+.why b{display:block;font-size:17px;margin:10px 0 6px}.why p{font-size:14px;color:var(--mu)}.why span{font-size:28px}
+.nl{margin-top:56px;text-align:center;border-radius:28px;padding:38px 22px;border:1px solid var(--ln);background:linear-gradient(120deg,rgba(37,99,235,.14),rgba(124,58,237,.14))}
+.nl p{color:var(--mu);margin:8px 0 18px}
+.nl form{display:flex;gap:8px;max-width:480px;margin:auto}
+.nl input[type=email]{flex:1;min-width:0;height:48px;border-radius:14px;border:1px solid var(--ln);background:var(--sf);color:var(--tx);padding:0 14px;font:15px Heebo;outline:0}
+.nl label{display:block;font-size:12px;color:var(--mu);margin-top:12px}
+.nl .msg{margin-top:12px;font-weight:700}
+.ctg{position:fixed;bottom:22px;left:22px;z-index:60;width:60px;height:60px;border:0;border-radius:20px;background:var(--g);color:#fff;font-size:26px;cursor:pointer;box-shadow:0 8px 30px rgba(50,90,255,.45)}
+.cp{display:none;position:fixed;bottom:94px;left:22px;z-index:60;width:min(370px,calc(100vw - 30px));background:#111a30;color:#f8fafc;border:1px solid #38528a;border-radius:20px;overflow:hidden;box-shadow:0 18px 60px rgba(0,0,0,.5)}
+.cp.open{display:block}
+.cph{padding:14px 16px;background:var(--g);display:flex;justify-content:space-between;align-items:center}
+.cph button{background:none;border:0;color:#fff;font-size:22px;cursor:pointer}
+.cpb{padding:14px;min-height:200px;max-height:320px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.cm{padding:10px 12px;border-radius:12px;background:#1c2945;font-size:14px;line-height:1.6;white-space:pre-wrap}
+.cm.u{background:#2563eb;align-self:flex-start;max-width:85%}
+.cpi{display:flex;gap:8px;padding:12px;border-top:1px solid rgba(255,255,255,.08)}
+.cpi input{flex:1;min-width:0;background:#0a1020;border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px;color:#fff;outline:0;font:14px Heebo}
+.cpi button{border:0;border-radius:10px;padding:0 14px;background:var(--g);color:#fff;cursor:pointer}
+@media(max-width:760px){.aib{flex-direction:column;align-items:flex-start;padding:24px}.why{grid-template-columns:1fr}.nl form{flex-direction:column}.lsel{max-width:110px}}
+</style>
+</head>
+<body>
+<div class="pv">גרסה משולבת · דמו שלא מופיע בגוגל · החיפוש, הצ׳אט, הניוזלטר והשפות עובדים באמת</div>
+<header class="top"><div class="w"><a class="logo" href="/"><img src="/brand/mark.svg" alt="">Findly</a>
+<nav><a href="/deals">מבצעים</a><a href="/price">איפה הכי זול</a><a href="/shop">Fashion</a><a href="/pro">Pro</a></nav>
+<select data-lang class="lsel" aria-label="שפה"></select><button class="mode" id="mode" type="button">🌙 מצב לילה</button></div></header>
+
+<section class="hero"><div class="blob b1"></div><div class="blob b2"></div><div class="w">
+<span class="pill"><i>AI</i>THE FUTURE OF SMART SHOPPING · 700+ חנויות · 37 מדינות</span>
+<h1>כל העולם. כל החנויות.<br><span>המחיר הכי חכם.</span></h1>
+<p class="lead">משווים מאות חנויות בעשרות מדינות במקום אחד. בטקסט, בתמונה, בקול או בברקוד.</p><span class="tag3">SHOP THE WORLD · THINK SMARTER</span>
+<div class="sb"><form action="/" method="get">
+<input name="q" placeholder="מה מחפשים? למשל: אוזניות עם סינון רעשים" autocomplete="off" required>
+<a class="ib" href="/#kelim" title="סריקת מוצר במצלמה"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></a>
+<a class="ib x" href="/#kelim" title="חיפוש קולי"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></a>
+<a class="ib x" href="/#kelim" title="סריקת ברקוד"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M7 8v8M10 8v8M13 8v8M17 8v8"/></svg></a>
+<button>חיפוש</button></form></div>
+<div class="chips">
+<a href="/price/coffee-machine-espresso"><b>מכונת קפה</b> · באיזו מדינה הכי זול</a>
+<a href="/#kRoom"><b>שדרוג סלון</b> · סורק חדרים AI</a>
+<a href="/price/noise-cancelling-wireless-earbuds"><b>אוזניות סינון רעשים</b> · השוואה עולמית</a>
+<a href="/deals/50-plus"><b>50%+ הנחה</b> · מתעדכן כל שעה</a>
+</div>
+<nav class="deps" id="deps"></nav>
+</div></section>
+
+<div class="w">
+<div class="sh"><div><h2>FINDLY AI · הקנייה החכמה שלך</h2><p>מה ש-Findly יודעת לעשות, ואתרי השוואה אחרים לא.</p></div><a href="/#kelim">לכל הכלים ←</a></div>
+<div class="bento">
+ <div class="t big"><span class="k">AI</span><h3>סורק חדרים</h3><p>מעלים תמונה של חדר, ומקבלים הצעת שדרוג עם מוצרים להשוואת מחיר.</p>
+  <div class="ba" id="ba">
+   <svg viewBox="0 0 600 340" preserveAspectRatio="xMidYMid slice"><rect width="600" height="340" fill="#d9d4cc"/><rect y="250" width="600" height="90" fill="#b8aa96"/><rect x="60" y="60" width="120" height="110" fill="#e9e5de" stroke="#a8a091" stroke-width="6"/><rect x="200" y="180" width="230" height="80" rx="10" fill="#8e8a83"/><rect x="215" y="150" width="200" height="45" rx="10" fill="#9d9992"/><rect x="460" y="190" width="70" height="70" fill="#a19a8e"/><circle cx="495" cy="130" r="8" fill="#c9c2b6"/><path d="M495 138v50" stroke="#a19a8e" stroke-width="5"/></svg>
+   <svg class="af" viewBox="0 0 600 340" preserveAspectRatio="xMidYMid slice"><rect width="600" height="340" fill="#efe8dc"/><rect y="250" width="600" height="90" fill="#c99f6e"/><rect x="40" y="40" width="160" height="130" fill="#f8f4ec" stroke="#2e2a26" stroke-width="5"/><path d="M60 150q50-80 120-30" stroke="#d98d5b" stroke-width="6" fill="none"/><rect x="190" y="175" width="260" height="85" rx="22" fill="#3b4f7a"/><rect x="205" y="140" width="230" height="50" rx="20" fill="#4a6191"/><rect x="225" y="150" width="45" height="35" rx="10" fill="#e8dcc6"/><rect x="370" y="150" width="45" height="35" rx="10" fill="#e8dcc6"/><ellipse cx="320" cy="300" rx="190" ry="22" fill="#e6d7bf"/><rect x="470" y="200" width="60" height="60" rx="6" fill="#8b5e3c"/><path d="M500 200v-90" stroke="#2e2a26" stroke-width="4"/><path d="M470 110h60l-12-30h-36z" fill="#f2e3c4"/><path d="M540 250c10-60 30-80 40-120" stroke="#5c8a4e" stroke-width="10" fill="none"/></svg>
+   <div class="ln" id="baL"></div><span class="lb l1">אחרי</span><span class="lb l2">לפני</span>
+   <input type="range" min="0" max="100" value="50" id="baR" aria-label="לפני ואחרי">
+  </div>
+  <div class="ill">המחשה בלבד. בכלי האמיתי מעלים תמונה של החדר שלכם.</div>
+  <a class="go" href="/#kRoom" style="margin-top:10px">לסרוק חדר ←</a></div>
+ <div class="t tall"><span class="k">AI</span><h3>השוו את כל הסל</h3><p>רשימה אחת, ובלחיצה בודקים את כולה מול חנויות.</p>
+  <div class="bk" id="bk"><div>חיתולים <span>ממתין</span></div><div>מטען USB-C <span>ממתין</span></div><div>קפסולות קפה <span>ממתין</span></div><div>סוללות AA <span>ממתין</span></div></div>
+  <button class="flip" id="flip" type="button">הדגמה: להשוות את הסל</button>
+  <a class="go" href="/#kList" style="margin-top:12px">לבנות רשימה משלי ←</a></div>
+ <div class="t"><span class="emo">🎁</span><h3>רשימת מתנות</h3><p>לחתונה, לידה או בר מצווה, לשתף עם כולם.</p><a class="go" href="/#gift">ליצור רשימה ←</a></div>
+ <div class="t wide"><h3>🚗 אביזרים לרכב שלי</h3><p>בוחרים יצרן ודגם, ומקבלים אביזרים שמתאימים בדיוק.</p>
+  <div class="car"><select id="mk" aria-label="יצרן"><option value="">יצרן</option></select><select id="md" aria-label="דגם" disabled><option value="">דגם</option></select><button id="cg" type="button">הצג אביזרים</button></div></div>
+ <div class="t"><span class="emo">📐</span><h3>Findly Pro</h3><p>קישורי קנייה לפרויקטים, למעצבים וקבלנים.</p><a class="go" href="/pro">להכיר ←</a></div>
+ <div class="t"><span class="emo">💬</span><h3>עוזר קניות</h3><p>מספרים מה צריך ומה התקציב, ומקבלים המלצה.</p><a class="go" href="/#kelim">לשאול ←</a></div>
+</div>
+
+<section class="aib" id="ai"><div><h2>✦ הכירו את FINDLY AI</h2><p>עוזר הקניות שלכם. מספרים מה צריך ומה התקציב, והוא מציע מה לבדוק ואיפה להשוות. העוזר אמיתי ומחובר לאתר.</p>
+<ul><li>📸 מצלמים מוצר ומוצאים אותו</li><li>🛋️ מצלמים חדר ומקבלים רעיונות</li><li>⚖️ השוואה בין שני מוצרים</li><li>🛒 רשימת קניות אוטומטית</li><li>🔔 התראות על ירידת מחיר</li></ul>
+<button class="btn" type="button" id="openAI">לשוחח עם FINDLY AI</button></div><div class="aic">✦</div></section>
+<div class="sh"><div><h2>רדאר מחירים עולמי</h2><p>אותו מוצר, מחירים שונים בכל מדינה. בודקים לפני שקונים.</p></div><a href="/price">לכל המוצרים ←</a></div>
+<div class="radar">
+ <div class="map"><svg viewBox="0 0 800 400" id="wm"><defs><radialGradient id="rg"><stop offset="0" stop-color="#7b4cf0"/><stop offset="1" stop-color="#2f7bff"/></radialGradient></defs></svg><div class="cap">בודקים בזמן אמת מול חנויות ב-37 מדינות</div></div>
+ <div class="rl">
+  <a href="/price/coffee-machine-espresso"><span><b>מכונת קפה</b><small>השוואה בין מדינות</small></span><em>איפה הכי זול? ←</em></a>
+  <a href="/price/robot-vacuum-mop"><span><b>שואב אבק רובוטי</b><small>השוואה בין מדינות</small></span><em>איפה הכי זול? ←</em></a>
+  <a href="/price/55-inch-4k-smart-tv"><span><b>טלוויזיה 55 אינץ׳ 4K</b><small>השוואה בין מדינות</small></span><em>איפה הכי זול? ←</em></a>
+  <a href="/price/air-fryer"><span><b>איירפרייר</b><small>השוואה בין מדינות</small></span><em>איפה הכי זול? ←</em></a>
+  <a href="/price/noise-cancelling-wireless-earbuds"><span><b>אוזניות עם סינון רעשים</b><small>השוואה בין מדינות</small></span><em>איפה הכי זול? ←</em></a>
+ </div>
+</div>
+
+<div class="sh"><div><h2>חוסכים עכשיו</h2><p>הנחות אמיתיות מהחנות, מתעדכן כל שעה.</p></div><a href="/deals">לכל המבצעים ←</a></div>
+<div class="stories" id="st"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+<div class="sh"><div><h2>למה FINDLY?</h2><p>לא עוד אתר השוואת מחירים.</p></div></div>
+<div class="why"><div><span>🌍</span><b>כל העולם</b><p>חנויות בישראל ובעשרות מדינות, ו-17 שפות.</p></div><div><span>🧠</span><b>חכם באמת</b><p>חיפוש בטקסט, בתמונה, בקול ובברקוד, ועוזר AI שמבין צרכים.</p></div><div><span>🤝</span><b>שקוף והוגן</b><p>בחינם תמיד. קונים ישירות בחנות, בלי תוספת מחיר.</p></div></div>
+<section class="nl"><h2>הישארו מעודכנים עם FINDLY</h2><p>מבצעים חמים והתראות מחיר, פעם בשבוע למייל. אפשר לבטל בכל רגע.</p>
+<form id="nlf"><input type="email" name="email" required placeholder="כתובת האימייל שלכם" autocomplete="email"><button class="btn" type="submit">להרשמה</button></form>
+<label><input type="checkbox" id="nlok" required> אני מסכים/ה לקבל מיילים מ-Findly לפי <a href="/privacy" style="text-decoration:underline">מדיניות הפרטיות</a></label><div class="msg" id="nlm"></div></section>
+</div>
+<footer><div class="w"><div><b>Findly</b> · Smart shopping. Global discovery.<br>חלק מהקישורים הם קישורי שותפים: אם קונים דרכם, ייתכן שנקבל עמלה, בלי תוספת מחיר עבורכם.</div><nav><a href="/about">אודות</a><a href="/stores">כל החנויות</a><a href="/privacy">פרטיות</a><a href="/terms">תנאים</a><a href="/accessibility">נגישות</a><a href="/contact">צור קשר</a></nav></div></footer>
+<button class="ctg" id="ctg" type="button" aria-label="FINDLY AI">✦</button>
+<div class="cp" id="cp" role="dialog" aria-label="FINDLY AI"><div class="cph"><b>✦ FINDLY AI</b><button type="button" id="cpx" aria-label="סגירה">×</button></div>
+<div class="cpb" id="cpb"><div class="cm">שלום! ספרו לי מה אתם מחפשים ומה התקציב, ואעזור לבחור ולהשוות.</div></div>
+<form class="cpi" id="cpf"><input id="cpin" placeholder="למשל: שואב רובוטי עד 1,000 ₪" autocomplete="off"><button type="submit">➤</button></form></div>
+<script src="/tr.js" defer></script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// dark mode
+document.documentElement.classList.add('dk');try{if(localStorage.ffa==='0')document.documentElement.classList.remove('dk')}catch{}
+const setM=()=>$('#mode').textContent=document.documentElement.classList.contains('dk')?'☀️ מצב יום':'🌙 מצב לילה';setM();
+$('#mode').onclick=()=>{const d=document.documentElement.classList.toggle('dk');try{localStorage.ffa=d?'1':'0'}catch{};setM()};
+// departments
+const D=[["electronics","אלקטרוניקה",'<path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>'],["phones","טלפונים",'<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/>'],["computers","מחשבים",'<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>'],["appliances","מוצרי חשמל",'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'],["home","בית ועיצוב",'<path d="M4 12V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M2 12h20v5H2zM4 17v3M20 17v3"/>'],["fashion","אופנה",'<path d="M8 3 3 6l2 4 3-1v12h8V9l3 1 2-4-5-3c-1 2-2 3-4 3S9 5 8 3z"/>'],["baby","תינוקות",'<path d="M4 10h12a6 6 0 0 1-6 6H8a4 4 0 0 1-4-4z"/><path d="M4 10a8 8 0 0 1 8-8v8"/><circle cx="7" cy="20" r="2"/><circle cx="15" cy="20" r="2"/>'],["toys","צעצועים",'<path d="m12 2 3 7h7l-5.5 5 2 7-6.5-4-6.5 4 2-7L2 9h7z"/>'],["gaming","גיימינג",'<rect x="2" y="7" width="20" height="10" rx="5"/><path d="M7 12h4M9 10v4"/>'],["beauty","טיפוח ויופי",'<rect x="9" y="11" width="6" height="11" rx="1"/><path d="M9 11l1-7 4-2v9"/>'],["tools","כלי עבודה",'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>'],["sport","ספורט",'<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>'],["car","רכב",'<path d="M3 13l2-5h14l2 5v4H3z"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>'],["pets","חיות מחמד",'<circle cx="8" cy="6" r="2"/><circle cx="16" cy="6" r="2"/><path d="M12 11c-3 0-6 4-4 7 1 1.5 3 .5 4 .5s3 1 4-.5c2-3-1-7-4-7z"/>'],["furniture","רהיטים",'<path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3"/><path d="M2 11h20v6H2zM4 17v3M20 17v3"/>'],["lighting","תאורה",'<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>'],["camping","קמפינג",'<path d="M3 20 12 4l9 16z"/><path d="M12 4v16"/>'],["gifts","מתנות",'<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18"/>'],["b2b","ספקים",'<path d="M3 21V9l6 4V9l6 4V5h6v16z"/>']];
+$('#deps').innerHTML=D.map(([s,n,i])=>'<a href="/d/'+s+'"><svg viewBox="0 0 24 24">'+i+'</svg>'+n+'</a>').join('')+'<a href="/#deps"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>הכול</a>';
+// before/after
+$('#baR').oninput=e=>{const v=e.target.value;document.querySelector('#ba .af').style.clipPath='inset(0 0 0 '+v+'%)';$('#baL').style.left=v+'%'};
+// basket demo (no prices invented)
+$('#flip').onclick=()=>{const b=$('#bk'),on=b.classList.toggle('on');b.querySelectorAll('span').forEach(s=>s.textContent=on?'✓ מוכן להשוואה':'ממתין');$('#flip').textContent=on?'לאפס':'הדגמה: להשוות את הסל'};
+// car picker (real makes/models from the site)
+const CARS=[["Toyota","toyota",[["Corolla","corolla"],["Camry","camry"],["RAV4","rav4"],["Yaris","yaris"],["Hilux","hilux"],["Land Cruiser","land-cruiser"],["Prius","prius"],["Tacoma","tacoma"],["Highlander","highlander"],["C-HR","c-hr"],["Tundra","tundra"],["4Runner","4runner"]]],["Honda","honda",[["Civic","civic"],["Accord","accord"],["CR-V","cr-v"],["HR-V","hr-v"],["Jazz","jazz"],["Pilot","pilot"],["Odyssey","odyssey"]]],["Nissan","nissan",[["Qashqai","qashqai"],["X-Trail","x-trail"],["Altima","altima"],["Sentra","sentra"],["Leaf","leaf"],["Navara","navara"],["Patrol","patrol"],["Juke","juke"],["Micra","micra"],["Rogue","rogue"]]],["Mazda","mazda",[["Mazda3","mazda3"],["Mazda6","mazda6"],["CX-3","cx-3"],["CX-30","cx-30"],["CX-5","cx-5"],["CX-60","cx-60"],["MX-5","mx-5"]]],["Mitsubishi","mitsubishi",[["Outlander","outlander"],["ASX","asx"],["Eclipse Cross","eclipse-cross"],["L200","l200"],["Pajero","pajero"],["Space Star","space-star"]]],["Subaru","subaru",[["Forester","forester"],["Outback","outback"],["Impreza","impreza"],["XV","xv"],["Crosstrek","crosstrek"],["WRX","wrx"]]],["Suzuki","suzuki",[["Swift","swift"],["Vitara","vitara"],["Jimny","jimny"],["S-Cross","s-cross"],["Baleno","baleno"],["Ignis","ignis"]]],["Lexus","lexus",[["RX","rx"],["NX","nx"],["UX","ux"],["ES","es"],["IS","is"],["LX","lx"]]],["Hyundai","hyundai",[["Tucson","tucson"],["i10","i10"],["i20","i20"],["i30","i30"],["Elantra","elantra"],["Kona","kona"],["Santa Fe","santa-fe"],["Ioniq 5","ioniq-5"],["Ioniq 6","ioniq-6"],["Sonata","sonata"]]],["Kia","kia",[["Sportage","sportage"],["Picanto","picanto"],["Rio","rio"],["Ceed","ceed"],["Niro","niro"],["Sorento","sorento"],["Seltos","seltos"],["EV6","ev6"],["Stonic","stonic"]]],["Genesis","genesis",[["G70","g70"],["G80","g80"],["GV70","gv70"],["GV80","gv80"]]],["Volkswagen","volkswagen",[["Golf","golf"],["Polo","polo"],["Passat","passat"],["Tiguan","tiguan"],["T-Roc","t-roc"],["Touareg","touareg"],["ID.3","id-3"],["ID.4","id-4"],["Jetta","jetta"],["Amarok","amarok"],["Transporter","transporter"]]],["Skoda","skoda",[["Octavia","octavia"],["Fabia","fabia"],["Superb","superb"],["Kodiaq","kodiaq"],["Karoq","karoq"],["Kamiq","kamiq"],["Enyaq","enyaq"]]],["Seat","seat",[["Ibiza","ibiza"],["Leon","leon"],["Arona","arona"],["Ateca","ateca"]]],["Cupra","cupra",[["Formentor","formentor"],["Born","born"],["Leon","leon"]]],["Audi","audi",[["A3","a3"],["A4","a4"],["A6","a6"],["Q3","q3"],["Q5","q5"],["Q7","q7"],["Q8","q8"],["e-tron","e-tron"]]],["BMW","bmw",[["1 Series","1-series"],["3 Series","3-series"],["5 Series","5-series"],["X1","x1"],["X3","x3"],["X5","x5"],["X6","x6"],["i4","i4"],["iX","ix"]]],["Mercedes-Benz","mercedes-benz",[["A-Class","a-class"],["C-Class","c-class"],["E-Class","e-class"],["GLA","gla"],["GLC","glc"],["GLE","gle"],["S-Class","s-class"],["Sprinter","sprinter"],["EQE","eqe"]]],["Porsche","porsche",[["911","911"],["Cayenne","cayenne"],["Macan","macan"],["Taycan","taycan"],["Panamera","panamera"]]],["Opel","opel",[["Corsa","corsa"],["Astra","astra"],["Mokka","mokka"],["Grandland","grandland"],["Crossland","crossland"]]],["Peugeot","peugeot",[["208","208"],["2008","2008"],["308","308"],["3008","3008"],["5008","5008"],["Partner","partner"]]],["Citroen","citroen",[["C3","c3"],["C4","c4"],["C5 Aircross","c5-aircross"],["Berlingo","berlingo"]]],["Renault","renault",[["Clio","clio"],["Captur","captur"],["Megane","megane"],["Kadjar","kadjar"],["Austral","austral"],["Duster","duster"],["Kangoo","kangoo"]]],["Dacia","dacia",[["Sandero","sandero"],["Duster","duster"],["Jogger","jogger"],["Spring","spring"]]],["Fiat","fiat",[["500","500"],["Panda","panda"],["Tipo","tipo"],["Doblo","doblo"],["Ducato","ducato"]]],["Alfa Romeo","alfa-romeo",[["Giulia","giulia"],["Stelvio","stelvio"],["Tonale","tonale"]]],["Volvo","volvo",[["XC40","xc40"],["XC60","xc60"],["XC90","xc90"],["S60","s60"],["V60","v60"],["EX30","ex30"]]],["Ford","ford",[["F-150","f-150"],["Focus","focus"],["Fiesta","fiesta"],["Kuga","kuga"],["Puma","puma"],["Ranger","ranger"],["Mustang","mustang"],["Explorer","explorer"],["Escape","escape"],["Transit","transit"],["Bronco","bronco"],["Mustang Mach-E","mustang-mach-e"]]],["Chevrolet","chevrolet",[["Silverado","silverado"],["Malibu","malibu"],["Equinox","equinox"],["Tahoe","tahoe"],["Spark","spark"],["Trax","trax"],["Camaro","camaro"],["Corvette","corvette"]]],["GMC","gmc",[["Sierra","sierra"],["Yukon","yukon"],["Acadia","acadia"],["Canyon","canyon"]]],["Jeep","jeep",[["Wrangler","wrangler"],["Grand Cherokee","grand-cherokee"],["Cherokee","cherokee"],["Compass","compass"],["Renegade","renegade"],["Gladiator","gladiator"]]],["Dodge","dodge",[["Charger","charger"],["Challenger","challenger"],["Durango","durango"]]],["Ram","ram",[["1500","1500"],["2500","2500"]]],["Cadillac","cadillac",[["Escalade","escalade"],["XT5","xt5"],["Lyriq","lyriq"]]],["Tesla","tesla",[["Model 3","model-3"],["Model Y","model-y"],["Model S","model-s"],["Model X","model-x"],["Cybertruck","cybertruck"]]],["Land Rover","land-rover",[["Range Rover","range-rover"],["Range Rover Sport","range-rover-sport"],["Range Rover Evoque","range-rover-evoque"],["Defender","defender"],["Discovery","discovery"]]],["Jaguar","jaguar",[["F-Pace","f-pace"],["E-Pace","e-pace"],["XE","xe"]]],["Mini","mini",[["Cooper","cooper"],["Countryman","countryman"]]],["BYD","byd",[["Atto 3","atto-3"],["Dolphin","dolphin"],["Seal","seal"],["Han","han"],["Tang","tang"]]],["MG","mg",[["ZS","zs"],["MG4","mg4"],["HS","hs"],["MG5","mg5"]]],["Geely","geely",[["Coolray","coolray"],["Geometry C","geometry-c"],["Emgrand","emgrand"]]],["Chery","chery",[["Tiggo 7","tiggo-7"],["Tiggo 8","tiggo-8"],["Omoda 5","omoda-5"]]],["Polestar","polestar",[["Polestar 2","polestar-2"],["Polestar 3","polestar-3"]]]];
+$('#mk').innerHTML+=CARS.map(([n,s])=>'<option value="'+s+'">'+esc(n)+'</option>').join('');
+$('#mk').onchange=()=>{const m=CARS.find(x=>x[1]===$('#mk').value);$('#md').disabled=!m;$('#md').innerHTML='<option value="">דגם</option>'+(m?m[2].map(([n,s])=>'<option value="'+s+'">'+esc(n)+'</option>').join(''):'')};
+$('#cg').onclick=()=>{const a=$('#mk').value,b=$('#md').value;location.href=a?'/car/'+a+(b?'/'+b:''):'/car'};
+// dotted world map (decorative) with pings
+(()=>{const svg=$('#wm'),N='http://www.w3.org/2000/svg';const land=[[60,90,250,190],[150,190,250,260],[200,260,280,350],[360,70,470,150],[370,150,480,280],[470,60,700,200],[560,200,640,250],[620,270,720,330]];
+for(let y=20;y<390;y+=14)for(let x=20;x<790;x+=14){if(land.some(([a,b,c,d])=>x>a&&x<c&&y>b&&y<d)&&Math.random()>.18){const c=document.createElementNS(N,'circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',2.6);c.setAttribute('class','dot');svg.appendChild(c)}}
+[[180,140],[410,110],[440,175],[600,120],[660,300],[520,160],[230,300]].forEach(([x,y],i)=>{const g=document.createElementNS(N,'circle');g.setAttribute('cx',x);g.setAttribute('cy',y);g.setAttribute('r',9);g.setAttribute('class','hot ping');g.style.animationDelay=(i*.35)+'s';svg.appendChild(g);const d=document.createElementNS(N,'circle');d.setAttribute('cx',x);d.setAttribute('cy',y);d.setAttribute('r',5);d.setAttribute('class','hot');svg.appendChild(d)})})();
+// story deal cards (real deals, real savings)
+const num=s=>parseFloat(String(s||'').replace(/[^0-9.]/g,''))||0;
+fetch('/api/deals').then(r=>r.json()).then(L=>{L=(L||[]).filter(d=>d.img&&d.url&&d.was).sort((a,b)=>b.pct-a.pct).slice(0,8);if(!L.length)throw 0;
+$('#st').innerHTML=L.map(d=>{const sv=num(d.was)-num(d.price),cur=String(d.price).replace(/[0-9.,\s]/g,'')||'$';return '<div class="sc"><a class="im" href="'+esc(d.url)+'" target="_blank" rel="nofollow sponsored noopener">'+(sv>0?'<span class="sv">חוסכים '+esc(cur)+Math.round(sv)+'</span>':'')+'<img loading="lazy" alt="" src="'+esc(d.img)+'"></a><b>'+esc(d.title)+'</b><div class="pp">'+esc(d.price)+'<s>'+esc(d.was)+'</s></div><a class="cmp" href="/?q='+encodeURIComponent(d.title.split(' ').slice(0,6).join(' '))+'">השוו מחירים בחנויות</a><div class="src">המבצע מ-eBay · -'+d.pct+'%</div></div>'}).join('')}).catch(()=>{$('#st').innerHTML='<p style="color:var(--mu)">אין כרגע מבצעים. <a href="/deals" style="color:var(--a)">לכל המבצעים</a></p>'});
+
+// FINDLY AI chat (real /api/chat)
+const cp=$('#cp'),tg=()=>{cp.classList.toggle('open');if(cp.classList.contains('open'))$('#cpin').focus()};$('#ctg').onclick=tg;$('#cpx').onclick=tg;$('#openAI').onclick=()=>{if(!cp.classList.contains('open'))tg()};
+const H=[];$('#cpf').onsubmit=async e=>{e.preventDefault();const v=$('#cpin').value.trim();if(!v)return;$('#cpin').value='';const b=$('#cpb'),add=(t,u)=>{const d=document.createElement('div');d.className='cm'+(u?' u':'');d.textContent=t;b.appendChild(d);b.scrollTop=b.scrollHeight;return d};add(v,1);H.push({role:'user',content:v});const w=add('…');
+try{const r=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:H,catalog:[]})});const j=await r.json();const t=j.reply||'לא הצלחתי לענות כרגע. אפשר לחפש בשורת החיפוש.';w.textContent=t;H.push({role:'assistant',content:t});const a=document.createElement('a');a.href='/?q='+encodeURIComponent(v);a.textContent='להשוואת מחירים: '+v+' ←';a.style.cssText='font-size:13px;color:#22d3ee;font-weight:700';b.appendChild(a)}catch{w.textContent='יש תקלה בחיבור. נסו שוב בעוד רגע.'}};
+// newsletter (real /api/sub)
+$('#nlf').onsubmit=async e=>{e.preventDefault();const m=$('#nlm');if(!$('#nlok').checked){m.textContent='צריך לסמן הסכמה לקבלת מיילים';return}
+try{const r=await fetch('/api/sub',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:e.target.email.value,agree:true,news:true,lang:document.documentElement.lang||'he'})});m.textContent=r.ok?'✓ נשלח אליכם מייל לאישור ההרשמה':'לא הצלחנו לרשום. בדקו את הכתובת ונסו שוב.'}catch{m.textContent='יש תקלה בחיבור. נסו שוב.'}};
+</script>
+</body></html>
