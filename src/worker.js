@@ -116,8 +116,8 @@ export default {
     { const mb = p.match(/^\/([a-z]{2})\/best$/); if (mb && LN[mb[1]]) return bestIndexL(env, url, mb[1]); }
     { const mn = p.match(/^(?:\/([a-z]{2}))?\/under(?:\/([a-z0-9-]{2,80}))?$/); if (mn && (!mn[1] || LN[mn[1]])) return mn[2] ? underPage(env, url, mn[2], mn[1] || "") : underIndex(url, mn[1] || ""); }
     { const mu = p.match(/^(?:\/([a-z]{2}))?\/guide(?:\/([a-z0-9-]{2,80}))?$/); if (mu && (!mu[1] || LN[mu[1]])) return mu[2] ? guidePage(env, url, mu[2], mu[1] || "") : guideIndex(url, mu[1] || ""); }
-    { const ms = p.match(/^(?:\/([a-z]{2}))?\/season(?:\/([a-z0-9-]{2,60}))?$/); if (ms && (!ms[1] || LN[ms[1]])) return ms[2] ? giftPage(env, url, ms[2], ms[1] || "", SEASON, "/season", "📅") : giftIndex(url, ms[1] || "", SEASON, "/season", "📅", ["מדריכי עונה: מה לקנות לפני כל עונה", "Seasonal shopping guides", "חזרה לבית ספר, קיץ, חורף, חגים ומבצעים גדולים. רשימות מוכנות עם השוואת מחירים.", "Back to school, summer, winter, holidays and big sales, with prices compared across stores."]); }
-    { const mg = p.match(/^(?:\/([a-z]{2}))?\/gifts(?:\/([a-z0-9-]{2,60}))?$/); if (mg && (!mg[1] || LN[mg[1]])) return mg[2] ? giftPage(env, url, mg[2], mg[1] || "") : giftIndex(url, mg[1] || ""); }
+    { const ms = p.match(/^(?:\/([a-z]{2}))?\/season(?:\/([a-z0-9-]{2,60}))?$/); if (ms && (!ms[1] || LN[ms[1]])) return ms[2] ? giftPage(env, url, ms[2], ms[1] || "", SEASON, "/season", "📅") : await giftIndex(url, ms[1] || "", SEASON, "/season", "📅", ["מדריכי עונה: מה לקנות לפני כל עונה", "Seasonal shopping guides", "חזרה לבית ספר, קיץ, חורף, חגים ומבצעים גדולים. רשימות מוכנות עם השוואת מחירים.", "Back to school, summer, winter, holidays and big sales, with prices compared across stores."], env); }
+    { const mg = p.match(/^(?:\/([a-z]{2}))?\/gifts(?:\/([a-z0-9-]{2,60}))?$/); if (mg && (!mg[1] || LN[mg[1]])) return mg[2] ? giftPage(env, url, mg[2], mg[1] || "") : await giftIndex(url, mg[1] || "", GIFTS, "/gifts", "🎁", null, env); }
     if (p === "/car-vs" || p === "/en/car-vs") return carVsIndex(url, p.startsWith("/en"));
     { const mcv = p.match(/^(\/en)?\/car-vs\/([a-z0-9-]{3,90})$/); if (mcv) return carVsPage(env, url, mcv[2], !!mcv[1]); }
     if (p === "/car" || p === "/en/car") return carIndex(url, p.startsWith("/en"));
@@ -2543,11 +2543,24 @@ async function giftPage(env, url, slug, lang, DATA = GIFTS, BASE = "/gifts", TAG
   const ld = `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "ItemList", name: T.title, itemListElement: T.items.map((n, k) => ({ "@type": "ListItem", position: k + 1, name: n })) }).replace(/</g, "\\u003c")}</script>`;
   return html(shell(`${T.title} ${Y}`, `${T.title}: ${T.items.slice(0, 4).join(", ")}…`, url.origin + B + BASE + "/" + g.slug, body, giftAlt(url.origin, BASE + "/" + g.slug) + ld, lang));
 }
-function giftIndex(url, lang, DATA = GIFTS, BASE = "/gifts", TAG = "🎁", TI = null) {
+async function qImg(env, q) {
+  const key = new Request("https://img-cache.fin-dly/" + encodeURIComponent(String(q).toLowerCase()));
+  try { const hit = await caches.default.match(key); if (hit) return (await hit.text()) || ""; } catch {}
+  let src = "";
+  try { const l = await Promise.race([ebayOffers(env, q, "US"), new Promise((_, r) => setTimeout(() => r(new Error("t")), 4000))]); src = (l.find(o => o.img) || {}).img || ""; } catch {}
+  try { await caches.default.put(key, new Response(src, { headers: { "cache-control": "public, max-age=" + (src ? 604800 : 3600) } })); } catch {}
+  return src;
+}
+async function giftIndex(url, lang, DATA = GIFTS, BASE = "/gifts", TAG = "🎁", TI = null, env = null) {
   const B = lang ? "/" + lang : "", he = !lang;
-  const body = `<section class="hero"><div><span class="tag">${TAG} ${YR()}</span><h1>${TI ? (he ? TI[0] : TI[1]) : (he ? "מדריכי מתנות" : "Gift guides")}</h1><p>${TI ? (he ? TI[2] : TI[3]) : (he ? "רעיונות למתנה לכל אחד ולכל חג, עם השוואת מחירים בכל החנויות." : "Gift ideas for everyone and every holiday, with prices compared across stores.")}</p></div></section><main style="max-width:1000px"><div class="sub">${DATA.map(x => `<a href="${B}${BASE}/${x.slug}">${esc(he ? x.he : x.en)}</a>`).join("")}</div></main>`;
+  const first = x => { try { const a = Array.isArray(x.items) ? x.items : JSON.parse(String(x.items).replace(/'/g, '"')); return a.slice(0, 4); } catch { return []; } };
+  const imgs = env ? await Promise.all(DATA.map(x => { const f = first(x); return Promise.all(f.slice(0, 3).map(it => qImg(env, it.q || it.en || ""))); })) : DATA.map(() => []);
+  const card = (x, k) => { const im = (imgs[k] || []).filter(Boolean); const f = first(x); return `<a class="gcard" href="${B}${BASE}/${x.slug}"><div class="gimg${im.length > 1 ? " m" : ""}">${im.length ? im.slice(0, 3).map(s => `<img src="${esc(s)}" alt="" loading="lazy">`).join("") : `<span>${TAG}</span>`}</div><div class="gtx"><b>${esc(he ? x.he : x.en)}</b><small>${f.slice(0, 3).map(it => esc(he ? it.he : it.en)).join(" · ")}</small><em>${he ? "לרשימה ולהשוואת מחירים ←" : "See the list and compare prices →"}</em></div></a>`; };
+  const css = `<style>.gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;margin-top:10px}.gcard{display:flex;flex-direction:column;border:1px solid var(--line);background:var(--card);border-radius:22px;overflow:hidden;color:var(--ink);text-decoration:none;transition:transform .25s,box-shadow .25s,border-color .25s}.gcard:hover{transform:translateY(-4px);border-color:rgba(34,211,238,.4);box-shadow:0 18px 50px rgba(37,99,235,.22)}.gimg{aspect-ratio:16/10;background:#fff;display:grid;place-items:center;overflow:hidden}.gimg.m{grid-template-columns:repeat(3,1fr);gap:2px;background:#eef0f6}.gimg img{width:100%;height:100%;object-fit:contain;background:#fff;padding:10px}.gimg span{font-size:54px}.gtx{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px}.gtx b{font-size:18px}.gtx small{color:var(--mut);font-size:13px}.gtx em{font-style:normal;font-weight:700;font-size:13px;color:var(--hi);margin-top:4px}</style>`;
+  const body = `<section class="hero"><div><span class="tag">${TAG} ${YR()}</span><h1>${TI ? (he ? TI[0] : TI[1]) : (he ? "מדריכי מתנות" : "Gift guides")}</h1><p>${TI ? (he ? TI[2] : TI[3]) : (he ? "רעיונות למתנה לכל אחד ולכל חג, עם השוואת מחירים בכל החנויות." : "Gift ideas for everyone and every holiday, with prices compared across stores.")}</p></div></section><main style="max-width:1200px">${css}<div class="gcards">${DATA.map(card).join("")}</div></main>`;
   return html(shell(TI ? (he ? TI[0] : TI[1]) + " " + YR() : he ? "מדריכי מתנות " + YR() : "Gift guides " + YR(), TI ? (he ? TI[2] : TI[3]) : he ? "רעיונות למתנה לכל אחד ולכל חג." : "Gift ideas for everyone, with prices compared across stores.", url.origin + B + BASE, body, giftAlt(url.origin, BASE), lang));
 }
+
 // ===== מדריכי "איך לבחור": עצות לפני קנייה, בכל השפות =====
 async function guideAI(env, g, lang) {
   const key = "t:gd1:" + (lang || "he") + ":" + g.slug;
