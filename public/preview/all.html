@@ -208,7 +208,7 @@ header .thb2{display:none}
 <select data-lang class="lsel" aria-label="שפה"></select><button class="mode" id="mode" type="button">🌙 מצב לילה</button></div></header>
 
 <section class="hero"><div class="blob b1"></div><div class="blob b2"></div><div class="w">
-<div class="hx"><div class="hxt"><span class="pill"><i>AI</i>THE FUTURE OF SMART SHOPPING · 700+ חנויות · 37 מדינות</span>
+<div class="hx"><div class="hxt"><span class="pill"><i>AI</i>THE FUTURE OF SMART SHOPPING · 700+ חנויות · 38 מדינות</span>
 <h1>כל העולם. כל החנויות.<br><span>המחיר הכי חכם.</span></h1>
 <p class="lead">משווים מאות חנויות בעשרות מדינות במקום אחד. בטקסט, בתמונה, בקול או בברקוד.</p><span class="tag3">SHOP THE WORLD · THINK SMARTER</span>
 <div class="sb"><form action="/" method="get">
@@ -223,7 +223,7 @@ header .thb2{display:none}
 <a href="/price/noise-cancelling-wireless-earbuds"><b>אוזניות סינון רעשים</b> · השוואה עולמית</a>
 <a href="/deals/50-plus"><b>50%+ הנחה</b> · מתעדכן כל שעה</a>
 </div>
-<div class="st3"><div><b>700+</b><small>חנויות בהשוואה</small></div><div><b>37</b><small>מדינות</small></div><div><b>17</b><small>שפות</small></div></div></div><aside class="lp" aria-label="לוח חי"><div class="lph"><span><i></i>לוח חי · Findly</span><em>מבצעים / מחירים / התראות</em></div>
+<div class="st3"><div><b>700+</b><small>חנויות בהשוואה</small></div><div><b>38</b><small>מדינות</small></div><div><b>17</b><small>שפות</small></div></div></div><aside class="lp" aria-label="לוח חי"><div class="lph"><span><i></i>לוח חי · Findly</span><em>מבצעים / מחירים / התראות</em></div>
 <div class="lpg"><div class="kp"><small>מבצעים פעילים</small><b id="kN">—</b></div><div class="kp"><small>ההנחה הגבוהה</small><b id="kM">—</b></div><div class="kp"><small>עדכון הבא</small><b id="kT">—</b></div></div>
 <div class="lpc"><svg viewBox="0 0 300 80" preserveAspectRatio="none" id="kC"></svg><small id="kCl">מגמת מחיר של מבצע במעקב</small></div>
 <div class="lpl" id="kL"></div></aside></div><nav class="deps" id="deps"></nav>
@@ -266,7 +266,7 @@ header .thb2{display:none}
 <button class="btn" type="button" id="openAI">לשוחח עם FINDLY AI</button></div><div class="aic">✦</div></section>
 <div class="sh"><div><h2>רדאר מחירים עולמי</h2><p>אותו מוצר, מחירים שונים בכל מדינה. בודקים לפני שקונים.</p></div><a href="/price">לכל המוצרים ←</a></div>
 <div class="radar">
- <div class="map"><svg viewBox="0 0 800 400" id="wm"><defs><radialGradient id="rg"><stop offset="0" stop-color="#7b4cf0"/><stop offset="1" stop-color="#2f7bff"/></radialGradient></defs></svg><div class="cap">בודקים בזמן אמת מול חנויות ב-37 מדינות</div></div>
+ <div class="map"><svg viewBox="0 0 800 400" id="wm"><defs><radialGradient id="rg"><stop offset="0" stop-color="#7b4cf0"/><stop offset="1" stop-color="#2f7bff"/></radialGradient></defs></svg><div class="cap">בודקים בזמן אמת מול חנויות ב-38 מדינות</div></div>
  <div class="rl">
   <a href="/price/coffee-machine-espresso"><span><b>מכונת קפה</b><small>השוואה בין מדינות</small></span><em>איפה הכי זול? ←</em></a>
   <a href="/price/robot-vacuum-mop"><span><b>שואב אבק רובוטי</b><small>השוואה בין מדינות</small></span><em>איפה הכי זול? ←</em></a>
@@ -341,6 +341,6 @@ try{const r=await fetch('/api/sub',{method:'POST',headers:{'content-type':'appli
 fetch('/api/deals').then(r=>r.json()).then(D=>{D=(D||[]).filter(d=>d.img&&d.url);if(!D.length)return;$('#kN').textContent=D.length;$('#kM').textContent=Math.max(...D.map(d=>d.pct||0))+'%';
 (function t(){const n=new Date();$('#kT').textContent=String(59-n.getMinutes()).padStart(2,'0')+':'+String(59-n.getSeconds()).padStart(2,'0');setTimeout(t,1000)})();
 const top=D.slice().sort((a,b)=>b.pct-a.pct);$('#kL').innerHTML=top.slice(0,3).map(d=>'<a href="'+esc(d.url)+'" target="_blank" rel="nofollow sponsored noopener"><img alt="" src="'+esc(d.img)+'"><span>-'+d.pct+'%</span></a>').join('');
-const h=D.find(d=>d.h&&d.h.length>=4);const svg=$('#kC');if(h){const mx=Math.max(...h.h),mn=Math.min(...h.h),pts=h.h.map((v,i)=>(i/(h.h.length-1)*300).toFixed(1)+','+(74-(mx===mn?.5:(v-mn)/(mx-mn))*66).toFixed(1)).join(' ');svg.innerHTML='<defs><linearGradient id="kg" x1="0" x2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><polyline points="'+pts+'" fill="none" stroke="url(#kg)" stroke-width="3" stroke-linejoin="round"/>';$('#kCl').textContent='מגמת מחיר: '+String(h.title).split(' ').slice(0,4).join(' ');}else{$('.lpc').style.display='none'}}).catch(()=>{});
+const h=D.find(d=>d.h&&d.h.length>=4&&Math.max(...d.h)>Math.min(...d.h));const svg=$('#kC');if(h){const mx=Math.max(...h.h),mn=Math.min(...h.h),pts=h.h.map((v,i)=>(i/(h.h.length-1)*300).toFixed(1)+','+(74-(mx===mn?.5:(v-mn)/(mx-mn))*66).toFixed(1)).join(' ');svg.innerHTML='<defs><linearGradient id="kg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="0"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><polyline points="'+pts+'" fill="none" stroke="url(#kg)" stroke-width="3" stroke-linejoin="round"/>';$('#kCl').textContent='מגמת מחיר: '+String(h.title).split(' ').slice(0,4).join(' ');}else{$('.lpc').style.display='none'}}).catch(()=>{});
 </script>
 </body></html>
