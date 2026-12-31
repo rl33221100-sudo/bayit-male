@@ -32,3 +32,7 @@ a{text-underline-offset:3px}
 ::selection{background:#7c3aed;color:#fff}
 :focus-visible{outline:2px solid #22d3ee;outline-offset:2px}
 footer{border-top:1px solid var(--line)!important}
+/* chips, tags, round icons */
+html:not([data-theme=light]) .shc button,html:not([data-theme=light]) .chips a,html:not([data-theme=light]) .dcat a,html:not([data-theme=light]) .sub a{background:rgba(17,28,53,.8)!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+.shc button:hover,.dcat a:hover,.dcat a[aria-current]{border-color:#22d3ee!important;color:#22d3ee!important}
+html:not([data-theme=light]) .acg .ai,html:not([data-theme=light]) .ai{background:rgba(17,28,53,.9)!important;border:1px solid rgba(124,58,237,.45)!important;color:#22d3ee!important;box-shadow:0 0 18px rgba(124,58,237,.18)}
