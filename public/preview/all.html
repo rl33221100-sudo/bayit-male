@@ -152,6 +152,53 @@ header .thb2{display:none}
 .cpi input{flex:1;min-width:0;background:#0a1020;border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px;color:#fff;outline:0;font:14px Heebo}
 .cpi button{border:0;border-radius:10px;padding:0 14px;background:var(--g);color:#fff;cursor:pointer}
 @media(max-width:760px){.aib{flex-direction:column;align-items:flex-start;padding:24px}.why{grid-template-columns:1fr}.nl form{flex-direction:column}.lsel{max-width:110px}}
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&display=swap');
+.hero{text-align:right}.hero .chips{justify-content:flex-start}.hero .sb{margin:30px 0 0}
+.hx{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.hero h1{margin-right:0}
+.st3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:26px;max-width:560px}
+.st3 div{border:1px solid var(--ln);background:var(--sf);border-radius:18px;padding:14px 16px}
+.st3 b{display:block;font:700 28px 'Space Grotesk',Manrope;background:linear-gradient(90deg,#22d3ee,#7c3aed);-webkit-background-clip:text;background-clip:text;color:transparent}
+.st3 small{font-size:12px;color:var(--mu)}
+.lp{border:1px solid var(--ln);background:var(--sf);border-radius:26px;padding:16px;box-shadow:0 30px 80px rgba(37,99,235,.18);backdrop-filter:blur(14px);transform:perspective(1200px) rotateY(6deg);transition:.4s}
+.lp:hover{transform:none}
+.lph{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mu);background:var(--sf2);border-radius:14px;padding:9px 12px}
+.lph i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22d3ee;box-shadow:0 0 10px #22d3ee;margin-left:6px}
+.lph em{font-style:normal;color:#22d3ee;font-weight:600}
+.lpg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.kp{background:var(--sf2);border-radius:14px;padding:10px}.kp small{font-size:11px;color:var(--mu)}.kp b{display:block;font:700 20px 'Space Grotesk',Manrope;direction:ltr;text-align:right}
+.lpc{margin-top:10px;background:var(--sf2);border-radius:14px;padding:10px}
+.lpc svg{width:100%;height:80px}.lpc small{font-size:11px;color:var(--mu)}
+.lpl{margin-top:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lpl a{background:#fff;border-radius:12px;aspect-ratio:1;display:grid;place-items:center;position:relative;overflow:hidden}
+.lpl img{width:100%;height:100%;object-fit:contain;padding:8px}
+.lpl span{position:absolute;bottom:6px;right:6px;background:#0f9d58;color:#fff;font:700 10px Heebo;padding:2px 6px;border-radius:999px}
+.mods{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+.mods .m{background:var(--sf);border:1px solid var(--ln);border-radius:24px;padding:24px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:10px;transition:.25s}
+.mods .m:hover{border-color:rgba(34,211,238,.4);transform:translateY(-3px)}
+.mods .m:nth-child(4n+2),.mods .m:nth-child(4n+3){grid-column:auto}
+.mods .mh{display:flex;gap:12px;align-items:center}
+.mods .mi{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;border:1px solid var(--ln);background:var(--sf2);font-size:20px}
+.mods .ml{font:600 11px 'Space Grotesk',Manrope;letter-spacing:1.5px;color:var(--di)}
+.mods h3{font-size:20px}.mods p{color:var(--mu);font-size:14px}
+.mods .tg{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}.mods .tg span{font-size:12px;border:1px solid var(--ln);border-radius:8px;padding:3px 9px;color:var(--mu)}
+.mods .mf{display:flex;justify-content:space-between;align-items:center}.mods .mf a{font-weight:700;font-size:13px;color:var(--a)}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:f}
+.flow div{position:relative;padding:22px;border-radius:22px;border:1px solid var(--ln);background:var(--sf)}
+.flow div:before{counter-increment:f;content:"0" counter(f);font:700 40px 'Space Grotesk';background:linear-gradient(90deg,#22d3ee,#7c3aed);-webkit-background-clip:text;background-clip:text;color:transparent;display:block}
+.flow b{display:block;font-size:17px;margin:4px 0}.flow p{font-size:14px;color:var(--mu)}
+.faq{display:flex;flex-direction:column;gap:10px;max-width:860px}
+.faq details{border:1px solid var(--ln);background:var(--sf);border-radius:18px;padding:16px 20px}
+.faq summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between}.faq summary:after{content:"+";color:var(--a);font-size:20px}
+.faq details[open] summary:after{content:"−"}.faq p{color:var(--mu);margin-top:10px;font-size:15px}
+.fin{margin-top:60px;text-align:center;border-radius:30px;padding:56px 22px;background:radial-gradient(600px 240px at 50% 0%,rgba(34,211,238,.18),transparent),linear-gradient(120deg,rgba(37,99,235,.22),rgba(124,58,237,.22));border:1px solid var(--ln)}
+.fin h2{font-size:clamp(26px,4vw,42px)}.fin p{color:var(--mu);margin:10px 0 22px}
+.fin .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn2{border:1px solid var(--ln);background:var(--sf);color:var(--tx);border-radius:14px;padding:12px 22px;font:700 15px Heebo}
+.fcol{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:20px;width:100%}.fcol b{display:block;color:var(--tx);margin-bottom:8px}.fcol a{display:block;margin:4px 0}.fcol a:hover{color:var(--tx)}
+@media(max-width:960px){.hx{grid-template-columns:1fr}.lp{transform:none}.mods,.flow{grid-template-columns:1fr 1fr}.fcol{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.mods,.flow{grid-template-columns:1fr}.st3 b{font-size:22px}}
 </style>
 </head>
 <body>
@@ -161,7 +208,7 @@ header .thb2{display:none}
 <select data-lang class="lsel" aria-label="שפה"></select><button class="mode" id="mode" type="button">🌙 מצב לילה</button></div></header>
 
 <section class="hero"><div class="blob b1"></div><div class="blob b2"></div><div class="w">
-<span class="pill"><i>AI</i>THE FUTURE OF SMART SHOPPING · 700+ חנויות · 37 מדינות</span>
+<div class="hx"><div class="hxt"><span class="pill"><i>AI</i>THE FUTURE OF SMART SHOPPING · 700+ חנויות · 37 מדינות</span>
 <h1>כל העולם. כל החנויות.<br><span>המחיר הכי חכם.</span></h1>
 <p class="lead">משווים מאות חנויות בעשרות מדינות במקום אחד. בטקסט, בתמונה, בקול או בברקוד.</p><span class="tag3">SHOP THE WORLD · THINK SMARTER</span>
 <div class="sb"><form action="/" method="get">
@@ -176,7 +223,10 @@ header .thb2{display:none}
 <a href="/price/noise-cancelling-wireless-earbuds"><b>אוזניות סינון רעשים</b> · השוואה עולמית</a>
 <a href="/deals/50-plus"><b>50%+ הנחה</b> · מתעדכן כל שעה</a>
 </div>
-<nav class="deps" id="deps"></nav>
+<div class="st3"><div><b>700+</b><small>חנויות בהשוואה</small></div><div><b>37</b><small>מדינות</small></div><div><b>17</b><small>שפות</small></div></div></div><aside class="lp" aria-label="לוח חי"><div class="lph"><span><i></i>לוח חי · Findly</span><em>מבצעים / מחירים / התראות</em></div>
+<div class="lpg"><div class="kp"><small>מבצעים פעילים</small><b id="kN">—</b></div><div class="kp"><small>ההנחה הגבוהה</small><b id="kM">—</b></div><div class="kp"><small>עדכון הבא</small><b id="kT">—</b></div></div>
+<div class="lpc"><svg viewBox="0 0 300 80" preserveAspectRatio="none" id="kC"></svg><small id="kCl">מגמת מחיר של מבצע במעקב</small></div>
+<div class="lpl" id="kL"></div></aside></div><nav class="deps" id="deps"></nav>
 </div></section>
 
 <div class="w">
@@ -202,6 +252,15 @@ header .thb2{display:none}
  <div class="t"><span class="emo">💬</span><h3>עוזר קניות</h3><p>מספרים מה צריך ומה התקציב, ומקבלים המלצה.</p><a class="go" href="/#kelim">לשאול ←</a></div>
 </div>
 
+<div class="sh"><div><h2>המודולים של Findly</h2><p>כל מודול עובד לבד, וכולם מחוברים יחד.</p></div></div>
+<div class="mods">
+<div class="m"><div class="mh"><span class="mi">🔎</span><div><div class="ml">MODULE / SEARCH</div><h3>חיפוש והשוואה עולמית</h3></div></div><p>מוצר אחד, מאות חנויות בעשרות מדינות. מחיר מקומי, המרת מטבע ומע״מ כשאפשר.</p><div class="mf"><div class="tg"><span>טקסט</span><span>קול</span><span>תמונה</span></div><a href="/price">לפרטים ←</a></div></div>
+<div class="m"><div class="mh"><span class="mi">✦</span><div><div class="ml">MODULE / AI</div><h3>FINDLY AI</h3></div></div><p>עוזר שמבין צורך ותקציב, ומסביר למה מוצר מסוים מתאים יותר.</p><div class="mf"><div class="tg"><span>המלצות</span><span>השוואה</span></div><a href="#ai">לפרטים ←</a></div></div>
+<div class="m"><div class="mh"><span class="mi">🔔</span><div><div class="ml">MODULE / ALERTS</div><h3>התראות והיסטוריית מחיר</h3></div></div><p>עוקבים אחרי מוצר ומקבלים מייל כשהמחיר יורד. המבצעים מוצגים עם מגמת המחיר.</p><div class="mf"><div class="tg"><span>מייל</span><span>מעקב</span></div><a href="/deals">לפרטים ←</a></div></div>
+<div class="m"><div class="mh"><span class="mi">🏭</span><div><div class="ml">MODULE / BUSINESS</div><h3>Pro וספקים</h3></div></div><p>קישורי קנייה לפרויקטים למעצבים וקבלנים, וקטלוגים ישירים מיצרנים.</p><div class="mf"><div class="tg"><span>Pro</span><span>B2B</span></div><a href="/pro">לפרטים ←</a></div></div>
+</div>
+<div class="sh"><div><h2>איך זה עובד</h2><p>ארבעה צעדים, בלי הרשמה.</p></div></div>
+<div class="flow"><div><b>מחפשים</b><p>בטקסט, בקול, בתמונה או בברקוד, בכל שפה.</p></div><div><b>משווים</b><p>Findly בודקת חנויות בישראל ובעולם.</p></div><div><b>מחליטים</b><p>העוזר מסביר את ההבדלים, וההתראה מחכה למחיר הנכון.</p></div><div><b>קונים</b><p>ישירות בחנות שבחרתם, בלי תוספת מחיר.</p></div></div>
 <section class="aib" id="ai"><div><h2>✦ הכירו את FINDLY AI</h2><p>עוזר הקניות שלכם. מספרים מה צריך ומה התקציב, והוא מציע מה לבדוק ואיפה להשוות. העוזר אמיתי ומחובר לאתר.</p>
 <ul><li>📸 מצלמים מוצר ומוצאים אותו</li><li>🛋️ מצלמים חדר ומקבלים רעיונות</li><li>⚖️ השוואה בין שני מוצרים</li><li>🛒 רשימת קניות אוטומטית</li><li>🔔 התראות על ירידת מחיר</li></ul>
 <button class="btn" type="button" id="openAI">לשוחח עם FINDLY AI</button></div><div class="aic">✦</div></section>
@@ -219,13 +278,24 @@ header .thb2{display:none}
 
 <div class="sh"><div><h2>חוסכים עכשיו</h2><p>הנחות אמיתיות מהחנות, מתעדכן כל שעה.</p></div><a href="/deals">לכל המבצעים ←</a></div>
 <div class="stories" id="st"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+<div class="sh"><div><h2>שאלות נפוצות</h2></div></div>
+<div class="faq">
+<details><summary>האם Findly עולה כסף?</summary><p>לא. החיפוש, ההשוואה, העוזר וההתראות בחינם. חלק מהקישורים הם קישורי שותפים, כך שאם קונים דרכם ייתכן שנקבל עמלה, בלי תוספת מחיר עבורכם.</p></details>
+<details><summary>האם Findly מוכרת את המוצרים?</summary><p>לא, מלבד חנות האופנה שלנו, Findly Fashion. בכל שאר המקרים הקנייה נעשית ישירות בחנות שבחרתם, והתשלום, המשלוח והאחריות הם של החנות.</p></details>
+<details><summary>המחירים מעודכנים?</summary><p>המבצעים מתעדכנים כל שעה. המחיר הקובע הוא תמיד המחיר שמופיע בחנות ברגע הקנייה, וכדאי לבדוק משלוח ומסים לפני התשלום.</p></details>
+<details><summary>איך עובדת התראת מחיר?</summary><p>משאירים מייל ומחיר יעד, מאשרים את הכתובת, ומקבלים מייל כשהמחיר יורד. אפשר לבטל בכל רגע מהקישור שבמייל.</p></details>
+</div>
+<section class="fin"><h2>הקנייה הבאה שלכם מתחילה כאן.</h2><p>כותבים מה מחפשים, ו-Findly מוצאת איפה הכי משתלם.</p><div class="row"><a class="btn" href="#top" onclick="document.querySelector('.sb input').focus();return false">להתחיל לחפש</a><a class="btn2" href="/deals">למבצעים של היום</a></div></section>
 <div class="sh"><div><h2>למה FINDLY?</h2><p>לא עוד אתר השוואת מחירים.</p></div></div>
 <div class="why"><div><span>🌍</span><b>כל העולם</b><p>חנויות בישראל ובעשרות מדינות, ו-17 שפות.</p></div><div><span>🧠</span><b>חכם באמת</b><p>חיפוש בטקסט, בתמונה, בקול ובברקוד, ועוזר AI שמבין צרכים.</p></div><div><span>🤝</span><b>שקוף והוגן</b><p>בחינם תמיד. קונים ישירות בחנות, בלי תוספת מחיר.</p></div></div>
 <section class="nl"><h2>הישארו מעודכנים עם FINDLY</h2><p>מבצעים חמים והתראות מחיר, פעם בשבוע למייל. אפשר לבטל בכל רגע.</p>
 <form id="nlf"><input type="email" name="email" required placeholder="כתובת האימייל שלכם" autocomplete="email"><button class="btn" type="submit">להרשמה</button></form>
 <label><input type="checkbox" id="nlok" required> אני מסכים/ה לקבל מיילים מ-Findly לפי <a href="/privacy" style="text-decoration:underline">מדיניות הפרטיות</a></label><div class="msg" id="nlm"></div></section>
 </div>
-<footer><div class="w"><div><b>Findly</b> · Smart shopping. Global discovery.<br>חלק מהקישורים הם קישורי שותפים: אם קונים דרכם, ייתכן שנקבל עמלה, בלי תוספת מחיר עבורכם.</div><nav><a href="/about">אודות</a><a href="/stores">כל החנויות</a><a href="/privacy">פרטיות</a><a href="/terms">תנאים</a><a href="/accessibility">נגישות</a><a href="/contact">צור קשר</a></nav></div></footer>
+<footer><div class="w"><div class="fcol"><div><b>Findly</b>Smart shopping. Global discovery.<br>חלק מהקישורים הם קישורי שותפים: אם קונים דרכם, ייתכן שנקבל עמלה, בלי תוספת מחיר עבורכם.</div>
+<div><b>מוצר</b><a href="/deals">מבצעים</a><a href="/price">איפה הכי זול</a><a href="/shop">Findly Fashion</a><a href="/pro">Findly Pro</a></div>
+<div><b>מידע</b><a href="/maamarim">מדריכים</a><a href="/best">השוואות</a><a href="/stores">כל החנויות</a><a href="/suppliers">ספקים</a></div>
+<div><b>החברה</b><a href="/about">אודות</a><a href="/contact">צור קשר</a><a href="/privacy">פרטיות</a><a href="/terms">תנאים</a><a href="/accessibility">נגישות</a></div></div></div></footer>
 <button class="ctg" id="ctg" type="button" aria-label="FINDLY AI">✦</button>
 <div class="cp" id="cp" role="dialog" aria-label="FINDLY AI"><div class="cph"><b>✦ FINDLY AI</b><button type="button" id="cpx" aria-label="סגירה">×</button></div>
 <div class="cpb" id="cpb"><div class="cm">שלום! ספרו לי מה אתם מחפשים ומה התקציב, ואעזור לבחור ולהשוות.</div></div>
@@ -266,5 +336,11 @@ try{const r=await fetch('/api/chat',{method:'POST',headers:{'content-type':'appl
 // newsletter (real /api/sub)
 $('#nlf').onsubmit=async e=>{e.preventDefault();const m=$('#nlm');if(!$('#nlok').checked){m.textContent='צריך לסמן הסכמה לקבלת מיילים';return}
 try{const r=await fetch('/api/sub',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:e.target.email.value,agree:true,news:true,lang:document.documentElement.lang||'he'})});m.textContent=r.ok?'✓ נשלח אליכם מייל לאישור ההרשמה':'לא הצלחנו לרשום. בדקו את הכתובת ונסו שוב.'}catch{m.textContent='יש תקלה בחיבור. נסו שוב.'}};
+
+// live panel (real deals data)
+fetch('/api/deals').then(r=>r.json()).then(D=>{D=(D||[]).filter(d=>d.img&&d.url);if(!D.length)return;$('#kN').textContent=D.length;$('#kM').textContent=Math.max(...D.map(d=>d.pct||0))+'%';
+(function t(){const n=new Date();$('#kT').textContent=String(59-n.getMinutes()).padStart(2,'0')+':'+String(59-n.getSeconds()).padStart(2,'0');setTimeout(t,1000)})();
+const top=D.slice().sort((a,b)=>b.pct-a.pct);$('#kL').innerHTML=top.slice(0,3).map(d=>'<a href="'+esc(d.url)+'" target="_blank" rel="nofollow sponsored noopener"><img alt="" src="'+esc(d.img)+'"><span>-'+d.pct+'%</span></a>').join('');
+const h=D.find(d=>d.h&&d.h.length>=4);const svg=$('#kC');if(h){const mx=Math.max(...h.h),mn=Math.min(...h.h),pts=h.h.map((v,i)=>(i/(h.h.length-1)*300).toFixed(1)+','+(74-(mx===mn?.5:(v-mn)/(mx-mn))*66).toFixed(1)).join(' ');svg.innerHTML='<defs><linearGradient id="kg" x1="0" x2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><polyline points="'+pts+'" fill="none" stroke="url(#kg)" stroke-width="3" stroke-linejoin="round"/>';$('#kCl').textContent='מגמת מחיר: '+String(h.title).split(' ').slice(0,4).join(' ');}else{$('.lpc').style.display='none'}}).catch(()=>{});
 </script>
 </body></html>
