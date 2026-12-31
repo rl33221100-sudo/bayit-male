@@ -188,6 +188,13 @@ D['proud-mom-graduate']=svg(grad_cap(750,560,INK,'#2f9e8f')+T(750,1000,'PROUD MO
 D['winter-baby']=svg(snowflake(750,560,230,'#5aa9e6')+T(750,1020,'WINTER',230)+T(750,1240,'BABY',240,fill='#5aa9e6')+T(750,1380,'BORN IN THE COZY SEASON',62,font='Montserrat',weight='bold',ls=6))
 D['shabbat-shalom-he']=svg(candles(750,440,INK)+T(750,1100,rtl('שבת שלום'),250,font='Open Sans',weight='bold')+T(750,1300,rtl('נרות חלה ומשפחה'),120,font='Open Sans',weight='bold',fill='#c96b2b'))
 
+# ---- 2026-12-31 ----
+D['flower-girl-petals']=svg(bouquet(750,480,INK,'#e48aa8')+T(750,1100,'FLOWER GIRL',210)+T(750,1300,'PETAL PATROL',150,fill='#e48aa8')+T(750,1440,'SMALL STEPS · BIG ENTRANCE',60,font='Montserrat',weight='bold',ls=5))
+D['happy-birthday-he']=svg(cake(750,640,INK,'#8a5cc2')+T(750,1150,rtl('יום הולדת'),250,font='Open Sans',weight='bold')+T(750,1360,rtl('שמח וחגיגי'),150,font='Open Sans',weight='bold',fill='#8a5cc2'))
+D['ten-years-together']=svg(rings(750,580,INK,EV)+T(750,1000,'TEN YEARS',230)+T(750,1210,'TOGETHER',200,fill=EV)+T(750,1350,'A DECADE OF US',74,font='Montserrat',weight='bold',ls=10))
+D['grandpas-little-buddy']=svg(star6(750,560,220,'#2b8fc7')+heart(750,575,'#2b8fc7',0.8)+T(750,1040,"GRANDPA'S",220)+T(750,1260,'LITTLE BUDDY',170,fill='#2b8fc7')+T(750,1400,'NAP TIME PARTNER',66,font='Montserrat',weight='bold',ls=8))
+D['tree-birthday-crew']=svg(tree(750,560,INK,'#3f8f4e')+T(750,1130,'TREE BIRTHDAY',190)+T(750,1330,'CREW',220,fill='#3f8f4e')+T(750,1460,'FIGS · DATES · ALMONDS',62,font='Montserrat',weight='bold',ls=6))
+
 for k,v in D.items():
     if os.path.exists(f'{OUT}/{k}.png'): continue
     cairosvg.svg2png(bytestring=v.encode(),write_to=f'{OUT}/{k}.png',output_width=4500,output_height=5400)
