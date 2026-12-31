@@ -30,7 +30,7 @@ html{scroll-padding-top:76px}
 .sec{padding:64px 0 0}.sec>.w>h2,.sh2{font-size:clamp(30px,4.4vw,48px);margin-bottom:22px}
 html.trw body{opacity:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+.wantb{border:2px dashed var(--acc)!important;background:var(--sup)!important}.wantb p{margin:6px 0 10px;color:var(--mut)}.wantb form{display:flex;gap:8px;flex-wrap:wrap}.wantb input[type=email]{flex:1;min-width:200px;height:44px;border-radius:10px;border:1px solid var(--line);padding:0 12px;font:inherit;background:var(--bg);color:var(--ink)}.wantb .wl{display:block;font-size:13px;color:var(--mut);margin-top:8px}.wantb .wo{margin-top:8px;font-weight:700}</style>
 </head>
 <body>
 
@@ -961,8 +961,8 @@ async function runFind(q){
   if(!document.body.classList.contains('res'))sec.scrollIntoView({behavior:'smooth'});
   const localFind=()=>{const m=P.filter(p=>(p.n+' '+p.d).includes(q)).slice(0,4);return {intro:'השוואה בין כל החנויות במדינה שבחרתם.',items:[{name:q,why:'בדקו את המחיר בכל אחת מהחנויות, ובחרו את הזול ביותר.',check:'',query:q},...m.map(p=>({name:p.n,why:p.d,check:p.t,query:p.q}))],local:[]};};
   try{const j=AI_ON?await post('/api/find',{q,b2b:MODE==='b2b',lang:(document.documentElement.lang||'he').slice(0,2)}):localFind();if(my!==findSeq)return;
-    showFind(q,j);
-  }catch(_){if(my!==findSeq)return;showFind(q,localFind());}
+    showFind(q,j);wantBox(q);
+  }catch(_){if(my!==findSeq)return;showFind(q,localFind());wantBox(q);}
 }
 const LV={budget:['חסכוני','#0a0e8f'],mid:['ביניים','#0a5cff'],premium:['פרימיום','#8a3ffc']};
 const lvl=l=>LV[l]?'<span class="lv" style="--c:'+LV[l][1]+'">'+LV[l][0]+'</span>':'';
@@ -1319,6 +1319,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('.shb');if(!b)ret
 /* כרטיסי מוצרים: השוואה בכל החנויות בתוך האתר */
 document.addEventListener('click',e=>{const a=e.target.closest('a.cmpall');if(!a||e.metaKey||e.ctrlKey)return;e.preventDefault();$('#q').value=a.dataset.cq;go(a.dataset.cq);scrollTo(0,0);});
 document.addEventListener('click',e=>{const b=e.target.closest('.card .addc');if(!b)return;e.stopPropagation();if(b.classList.contains('on')){openCart();return;}addCart({id:'q:'+b.dataset.q,k:'q',n:b.dataset.n,q:b.dataset.q});},true);
+
+/* ===== לא מצאתם? שומרים את החיפוש ומחפשים בשבילכם ===== */
+function wantBox(q){const r=$('#fRes');if(!r||document.getElementById('wantB'))return;const d=document.createElement('div');d.id='wantB';d.className='fc wantb';
+d.innerHTML='<b>לא מצאתם בדיוק את זה?</b><p>השאירו מייל, ואנחנו נחפש בשבילכם "'+esc(q)+'" בחנויות ברשת. כשנמצא, תקבלו מייל עם ההצעות וקישור שמכניס אותן לסל שלכם.</p><form><input type="email" name="email" required placeholder="המייל שלכם" autocomplete="email"><button class="btn">חפשו לי</button></form><label class="wl"><input type="checkbox" name="agree" required> אני מסכים/ה לקבל מיילים על החיפוש הזה (<a href="/privacy">פרטיות</a>)</label><div class="wo" aria-live="polite"></div>';
+r.appendChild(d);const f=d.querySelector('form'),o=d.querySelector('.wo');
+f.onsubmit=async e=>{e.preventDefault();if(!d.querySelector('[name=agree]').checked){o.textContent='צריך לסמן הסכמה לקבלת מיילים';return;}o.textContent='שולחים...';
+try{const j=await post('/api/want',{q,email:f.email.value,agree:true,lang:(document.documentElement.lang||'he').slice(0,2),country:($('#mkt')&&$('#mkt').value)||'US'});o.textContent=j.ok?(j.sent?'✓ שלחנו לכם מייל. לחצו בו על "כן, חפשו לי" ונתחיל לחפש.':'✓ החיפוש נשמר.'):(j.error==='email'?'כתובת המייל לא תקינה':'לא הצליח. נסו שוב.');if(j.ok)f.hidden=true;}catch(_){o.textContent='לא הצליח. נסו שוב.';}};}
+(async()=>{const u=new URLSearchParams(location.search),i=u.get('want'),t=u.get('wt');if(!i||!t)return;
+try{const r=await fetch('/api/want/get?i='+encodeURIComponent(i)+'&t='+encodeURIComponent(t));const j=await r.json();(j.items||[]).forEach(it=>{if(!cart.some(x=>x.id===it.id))cart.push(it);});saveCart();history.replaceState(null,'','/');if(typeof openCart==='function')openCart();toast('ההצעות נוספו לסל ✓');}catch(_){}})();
 /* ===== התראת מחיר ===== */
 const CURM={US:'USD',GB:'GBP',DE:'EUR',FR:'EUR',IT:'EUR',ES:'EUR',NL:'EUR',AT:'EUR',IE:'EUR',AU:'AUD',CA:'CAD',CH:'CHF',PL:'PLN'};
 let almItem=null;

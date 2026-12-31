@@ -37,6 +37,7 @@ export default {
       try { await runDeals(env); } catch {}
       if (env.PRINTIFY_TOKEN) { try { await podSync(env, 8); } catch {} }
       if (t.getUTCHours() % 6 === 0) { try { await runAlerts(env); } catch {} }
+      try { await processWants(env); } catch {}
       if (t.getUTCHours() === 6) { if (t.getUTCDay() === 0) { try { await runNewsletter(env); } catch {} try { await pingIndexNow(env); } catch {} } else { try { await pingIndexNow(env, ["/deals", "/deals/50-plus", ...Object.keys(BCATS).map(c => "/deals/" + c), "/trending", "/price", "/shop", ...Object.entries((await podState(env)).ext || {}).filter(([k, v]) => v.u).map(([k]) => "/shop/" + pslug(k))]); } catch {} } }
     })());
   },
@@ -125,6 +126,9 @@ export default {
     { const mv = p.match(/^\/([a-z]{2})\/vs$/); if (mv && LN[mv[1]]) return vsIndex(url, mv[1]); }
     if (p === "/b2b") return Response.redirect(url.origin + "/d/b2b", 302);
     if (p === "/api/sub" && req.method === "POST") return subscribe(req, env);
+    if (p === "/api/want" && req.method === "POST") return wantCreate(req, env);
+    if (p === "/api/want/get") return wantGet(url, env);
+    if (p === "/want/ok" || p === "/want/off") return wantPage(url, env, p.endsWith("ok") ? "ok" : "off");
     if (p === "/api/sub/set" && req.method === "POST") return subSet(req, env);
     if (p === "/sub/ok") return subPage(url, env, "ok");
     if (p === "/sub/off") return subPage(url, env, "off");
@@ -727,6 +731,10 @@ export class Registry {
     if (op === "uall") { const out = []; for (const [, u] of await s.list({ prefix: "u:", limit: 5000 })) out.push({ email: u.email, confirmed: !!u.confirmed, confAt: u.confAt || 0, news: !!u.news, lang: u.lang || "", alerts: (u.alerts || []).map(a => ({ n: a.n || a.q, max: a.max || 0, cur: a.cur || "", last: a.last || 0, created: a.created || 0 })), created: u.created }); return json(out.sort((a, c) => (c.created || 0) - (a.created || 0))); }
     if (op === "dput") { const now = Date.now(); const cur = ((await s.get("dl")) || []).filter(d => now - d.at < 36 * 3600e3); const ids = new Set(b.list.map(d => d.id)); const out = [...b.list, ...cur.filter(d => !ids.has(d.id))].slice(0, 60); await s.put("dl", out); return json({ n: out.length }); }
     if (op === "dget") { const now = Date.now(); return json(((await s.get("dl")) || []).filter(d => now - d.at < 36 * 3600e3)); }
+    if (op === "wadd") { const n = (await s.get("wcount")) || 0; if (n > 20000) return json({ error: "full" }); let id; do { id = rid(10); } while (await s.get("wq:" + id)); const it = { id, t: rid(24), q: b.q, email: b.email, lang: b.lang || "he", country: b.country || "US", confirmed: false, status: "new", tries: 0, created: Date.now() }; await s.put("wq:" + id, it); await s.put("wcount", n + 1); return json(it); }
+    if (op === "wget") { const it = await s.get("wq:" + b.id); if (!it || (b.t !== undefined && it.t !== b.t)) return json({ error: "bad" }); return json(it); }
+    if (op === "wupd") { const it = await s.get("wq:" + b.id); if (!it || (b.t !== undefined && it.t !== b.t)) return json({ error: "bad" }); Object.assign(it, b.set || {}); await s.put("wq:" + b.id, it); return json(it); }
+    if (op === "wlist") { const out = []; for (const [, it] of await s.list({ prefix: "wq:", limit: 3000 })) out.push(it); return json(out.sort((a, c) => c.created - a.created)); }
     if (op === "uadd") {
       const ek = "ue:" + b.email; let id = await s.get(ek); let u = id ? await s.get("u:" + id) : null;
       if (!u) { const n = (await s.get("ucount")) || 0; if (n > 50000) return json({ error: "full" }); do { id = rid(10); } while (await s.get("u:" + id)); u = { id, email: b.email, t: rid(24), confirmed: false, news: false, alerts: [], lang: b.lang || "he", created: Date.now() }; await s.put(ek, id); await s.put("ucount", n + 1); }
@@ -900,6 +908,7 @@ async function admin(req, env, act) {
     return json(m);
   }
   if (act === "list" && b.what === "subs") return json(await doJSON(env, "uall", {}));
+  if (act === "list" && b.what === "wants") { const l = await doJSON(env, "wlist", {}); return json((Array.isArray(l) ? l : []).map(x => ({ id: x.id, q: x.q, email: x.email, status: x.status, confirmed: x.confirmed, created: x.created, tries: x.tries || 0, found: (x.found || []).length }))); }
   if (act === "list" && b.what === "cfg") { const c = await doJSON(env, "cfgget", {}); const u = await doJSON(env, "eunread", {}); return json({ ...c, unread: u.n, mail: mailOn(env), ebay: !!env.EBAY_CLIENT_ID, amazon: env.AMAZON_TAG || "", skim: env.SKIMLINKS_ID || "", sovrn: !!env.SOVRN_KEY, ali: !!env.ALI_SHORTKEY, ai: !!env.ANTHROPIC_API_KEY }); }
   if (act === "act" && b.act === "maildel") return json(await doJSON(env, "edel", { id: cut(b.id, 12), sent: !!b.sent }));
   if (act === "act" && b.act === "tr") {
@@ -1316,6 +1325,58 @@ async function ebayOffers(env, q, country) {
     ship: x.shippingOptions?.[0]?.shippingCost ? parseFloat(x.shippingOptions[0].shippingCost.value) : null,
     img: okUrl(x.image?.imageUrl || x.thumbnailImages?.[0]?.imageUrl), url: ebayItem(env, x.itemAffiliateWebUrl || x.itemWebUrl), cond: cut(x.condition, 30)
   })).filter(o => o.url && o.price);
+}
+
+// ===== "לא מצאתי": שומרים את החיפוש, מחפשים ברשת, ושולחים ללקוח כשנמצא =====
+const wantLinks = (env, w) => ({ ok: `${SITE(env)}/want/ok?i=${w.id}&t=${w.t}`, off: `${SITE(env)}/want/off?i=${w.id}&t=${w.t}`, cart: `${SITE(env)}/?want=${w.id}&wt=${w.t}` });
+async function wantCreate(req, env) {
+  if (limited(req.headers.get("cf-connecting-ip") || "x")) return json({ error: "rate" }, 429);
+  let b; try { b = await req.json(); } catch { return json({ error: "bad json" }, 400); }
+  const q = cut(b.q, 120).trim(), email = cut(b.email, 200).trim().toLowerCase();
+  if (!q) return json({ error: "q" }, 400);
+  if (!okEmail(email)) return json({ error: "email" }, 400);
+  if (b.agree !== true) return json({ error: "agree" }, 400);
+  const it = await doJSON(env, "wadd", { q, email, lang: cut(b.lang, 5).replace(/[^a-z-]/g, ""), country: cut(b.country, 2).replace(/[^A-Z]/g, "") || "US" });
+  if (it.error) return json(it, 400);
+  const L = wantLinks(env, it);
+  const sent = await sendMail(env, email, "נחפש בשבילכם: " + q, `<h1 style="font-size:22px;margin:0 0 12px">נחפש בשבילכם את "${esc(q)}"</h1><p>אשרו את המייל, ואנחנו נחפש בחנויות ברשת. כשנמצא, נשלח לכם מייל עם ההצעות, וקישור שמכניס אותן לסל שלכם ב-Findly.</p><p><a href="${L.ok}" style="display:inline-block;background:#4f46e5;color:#fff;font-weight:800;padding:12px 24px;border-radius:99px;text-decoration:none">כן, חפשו לי</a></p><p style="color:#666;font-size:13px">לא ביקשתם? פשוט התעלמו מהמייל, ולא נשלח לכם כלום.</p>`, L.off).catch(() => false);
+  return json({ ok: true, sent, mail: mailOn(env) });
+}
+async function wantGet(url, env) {
+  const id = cut(url.searchParams.get("i"), 20).replace(/[^a-z0-9]/g, ""), t = cut(url.searchParams.get("t"), 40).replace(/[^a-z0-9]/g, "");
+  const it = id && t ? await doJSON(env, "wget", { id, t }) : { error: "bad" };
+  if (it.error) return json({ error: "bad" }, 404);
+  return json({ q: it.q, items: it.found || [] });
+}
+async function wantSearch(env, it) {
+  const res = await Promise.allSettled([ebayOffers(env, it.q, it.country || "US"), supplierOffers(env, it.q)]);
+  const list = res.flatMap(r => r.status === "fulfilled" ? r.value : []).filter(o => o.url && o.price && o.img);
+  list.sort((a, b) => (a.price + (a.ship || 0)) - (b.price + (b.ship || 0)));
+  const top = list.slice(0, 3).map(o => ({ id: "o:" + o.url, k: "o", n: o.title, url: o.url, st: o.store, p: o.price, cur: o.cur, sh: o.ship, img: o.img }));
+  const tries = (it.tries || 0) + 1;
+  if (!top.length) { await doJSON(env, "wupd", { id: it.id, set: { tries, lastTry: Date.now(), status: tries >= 7 ? "nf" : "open" } }); return false; }
+  await doJSON(env, "wupd", { id: it.id, set: { tries, lastTry: Date.now(), status: "found", foundAt: Date.now(), found: top } });
+  const L = wantLinks(env, it);
+  const rows = top.map(o => `<tr><td style="padding:8px 0;width:84px"><img src="${esc(o.img)}" width="72" height="72" style="object-fit:contain;border:1px solid #eee;border-radius:8px" alt=""></td><td style="padding:8px 10px"><a href="${esc(o.url)}" style="color:#111;text-decoration:none;font-weight:700">${esc(o.n)}</a><div style="color:#555;font-size:14px">${esc(o.st)} · ${esc(o.cur)} ${(+o.p).toFixed(2)}${o.sh ? " + " + (+o.sh).toFixed(2) + " משלוח" : ""}</div></td></tr>`).join("");
+  await sendMail(env, it.email, "מצאנו: " + it.q, `<h1 style="font-size:22px;margin:0 0 12px">מצאנו את "${esc(it.q)}"</h1><p>אלה ההצעות הכי משתלמות שמצאנו כרגע. המחיר הקובע הוא המחיר בחנות ברגע הקנייה.</p><table style="width:100%;border-collapse:collapse">${rows}</table><p><a href="${L.cart}" style="display:inline-block;background:#4f46e5;color:#fff;font-weight:800;padding:12px 24px;border-radius:99px;text-decoration:none">הוספה לסל שלי ב-Findly</a></p><p style="color:#666;font-size:13px">חלק מהקישורים הם קישורי שותפים: אם קונים דרכם, ייתכן שנקבל עמלה, בלי תוספת מחיר עבורכם.</p>`, L.off).catch(() => {});
+  return true;
+}
+async function processWants(env) {
+  if (!mailOn(env)) return;
+  const all = await doJSON(env, "wlist", {});
+  const now = Date.now();
+  const due = (Array.isArray(all) ? all : []).filter(w => w.confirmed && w.status === "open" && now - (w.lastTry || 0) > 20 * 3600e3).slice(0, 6);
+  for (const it of due) { try { await wantSearch(env, it); } catch {} }
+}
+async function wantPage(url, env, kind) {
+  const id = cut(url.searchParams.get("i"), 20).replace(/[^a-z0-9]/g, ""), t = cut(url.searchParams.get("t"), 40).replace(/[^a-z0-9]/g, "");
+  const page = (h, inner) => html(shell(h, "", url.origin + "/want", `<main style="max-width:720px"><h1 style="font-size:clamp(28px,4vw,40px)">${h}</h1>${inner}</main>`, `<meta name="robots" content="noindex">`));
+  if (!id || !t) return page("הקישור לא תקין", `<p><a href="/">לדף הבית</a></p>`);
+  if (kind === "off") { const r = await doJSON(env, "wupd", { id, t, set: { status: "off" } }); return page(r.error ? "הקישור לא תקין" : "הבקשה בוטלה", `<p>לא נשלח לכם יותר מיילים על החיפוש הזה.</p><p><a href="/">לדף הבית</a></p>`); }
+  const it = await doJSON(env, "wget", { id, t });
+  if (it.error) return page("הקישור לא תקין או שפג תוקפו", `<p><a href="/">לדף הבית</a></p>`);
+  if (!it.confirmed) { await doJSON(env, "wupd", { id, t, set: { confirmed: true, confAt: Date.now(), status: "open" } }); try { await wantSearch(env, { ...it, confirmed: true }); } catch {} }
+  return page("תודה! אנחנו מחפשים בשבילכם", `<p class="lead">חיפשנו את "${esc(it.q)}". אם מצאנו, המייל כבר בדרך. אם לא, נמשיך לחפש פעם ביום עד שבוע, ונעדכן אתכם כשנמצא.</p><p><a href="/">לדף הבית</a></p>`);
 }
 async function supplierOffers(env, q) {
   try {
