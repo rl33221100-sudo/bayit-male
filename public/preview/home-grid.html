@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Findly – תצוגה מקדימה (רשת)</title>
+<link rel="icon" href="/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1d2026;--p1:#252931;--p2:#2c313a;--line:#353b45;--tx:#f1f3f6;--mut:#a3a9b3;--dim:#79808b;--acc:#4f7dff;--acc2:#7b5cff;--on:#fff;--sale:#ff4d5e}
+body.y{--acc:#ffc61a;--acc2:#ffb000;--on:#1b1b1b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Heebo,system-ui,sans-serif;background:var(--bg);color:var(--tx);line-height:1.45;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}img{display:block;max-width:100%}
+.en{font-family:Manrope,Heebo,sans-serif}
+.w{max-width:1240px;margin:0 auto;padding:0 18px}
+.pv{background:#0f1115;color:#cfd3da;font-size:13px;text-align:center;padding:6px;display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+.pv button{background:var(--p2);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:2px 10px;font:600 12px Heebo;cursor:pointer}
+.pv button.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.strip{background:#f4f5f7;color:#333;font-size:12px}
+.strip .w{display:flex;justify-content:space-between;height:32px;align-items:center;gap:14px}
+.strip nav{display:flex;gap:16px}
+.hd .w{display:flex;align-items:center;gap:22px;height:78px}
+.logo{font:800 24px Manrope;display:flex;align-items:center;gap:8px}
+.logo i{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on);display:grid;place-items:center;font-style:normal;font-size:15px}
+.sr{flex:1;display:flex;height:44px;background:var(--p2);border-radius:6px;overflow:hidden}
+.sr input{flex:1;background:none;border:0;outline:0;color:var(--tx);font:15px Heebo;padding:0 16px;min-width:0}
+.sr select{background:none;border:0;border-inline-start:1px solid var(--line);color:var(--mut);font:13px Heebo;padding:0 12px;outline:0}
+.sr select option{background:var(--p2)}
+.sr button{width:52px;border:0;background:var(--acc);color:var(--on);cursor:pointer;display:grid;place-items:center}
+.ic{display:flex;gap:8px}.ic a{width:40px;height:40px;border-radius:8px;background:var(--p2);display:grid;place-items:center}
+.mn{display:flex;gap:4px;margin:0 0 14px;padding-inline-start:232px}
+.mn a{font:700 13px Heebo;letter-spacing:.3px;padding:7px 12px;border-radius:5px;color:#d7dbe1}
+.mn a:first-child{background:var(--p2)}.mn a:hover{color:var(--acc)}
+
+.r1{display:grid;grid-template-columns:214px 1fr 300px;gap:0 18px}
+.cats{background:#fff;color:#444;border-radius:4px;align-self:start}
+.cats h3{font:700 12px Heebo;color:var(--acc);padding:14px 16px;border-bottom:1px solid #eee;display:flex;gap:8px;align-items:center}
+body.y .cats h3{color:#c79100}
+.cats a{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;font-size:13px;border-bottom:1px solid #f1f1f1}
+.cats a:hover{color:var(--acc);background:#fafafa}
+.cats a svg{width:16px;height:16px;stroke:#999;fill:none;stroke-width:1.6}
+.hero{display:grid;grid-template-columns:1fr 300px;grid-column:2/4;background:var(--p1);min-height:360px}
+.hb{position:relative;padding:34px;display:flex;flex-direction:column;justify-content:center;overflow:hidden;border-bottom:3px solid var(--acc)}
+.hb .im{position:absolute;inset:0 auto 0 0;width:58%;display:grid;place-items:center;padding:20px}
+.hb .im img{max-height:300px;object-fit:contain;filter:drop-shadow(0 20px 30px rgba(0,0,0,.45));border-radius:10px}
+.tag{align-self:flex-start;background:var(--acc);color:var(--on);font:700 12px Heebo;padding:4px 10px;border-radius:3px}
+.hb h1{font-size:32px;font-weight:900;line-height:1.15;margin:16px 0;max-width:46%}
+.hb .t{font-size:14px;color:var(--mut);max-width:46%;direction:ltr;text-align:right;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hb .pr{font:800 22px Manrope;margin:14px 0 18px}.hb .pr s{font-size:14px;color:var(--dim);margin-inline-start:8px}
+.bt{display:inline-flex;align-items:center;gap:8px;background:var(--acc);color:var(--on);font:700 14px Heebo;padding:10px 18px;border-radius:4px;align-self:flex-start}
+.sd{display:grid;grid-template-rows:1fr 1fr;border-inline-start:1px solid var(--line)}
+.st{padding:18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
+.st b{font-size:14px}.st small{color:var(--mut);font-size:12px}
+.st img{height:96px;object-fit:contain;margin-top:6px;background:#fff;border-radius:8px;padding:6px}
+.st .pp{font:800 15px Manrope;color:var(--acc)}
+
+.r2{display:grid;grid-template-columns:214px 1fr 1.4fr 1fr;grid-auto-rows:auto;gap:18px;margin-top:18px}
+.box{background:var(--p1);position:relative;overflow:hidden}
+.fash{min-height:300px}
+.fash img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.fash .ov{position:absolute;inset:auto 0 0 0;padding:16px;background:linear-gradient(transparent,rgba(0,0,0,.8))}
+.fash h4{font-size:20px;font-weight:800;line-height:1.15}.fash small{font-size:12px;color:#ddd}
+.flash{grid-row:span 2}
+.bh{background:var(--p2);text-align:center;padding:14px}
+.bh h4{font:800 13px Heebo;letter-spacing:.5px}
+.cd{display:flex;justify-content:center;gap:6px;margin-top:6px;font:800 20px Manrope;direction:ltr}
+.cd span:last-child{color:var(--acc)}
+.cd+small{display:block;font-size:11px;color:var(--mut);margin-top:2px}
+.fl a{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.fl img{width:46px;height:46px;object-fit:contain;background:#fff;border-radius:6px;padding:3px;flex:none}
+.fl small{display:block;font-size:12px;color:var(--mut);direction:ltr;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
+.fl b{font:800 13px Manrope;color:var(--acc)}.fl s{font-size:12px;color:var(--dim);margin-inline-end:6px}
+.spot{display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:24px;gap:14px;min-height:300px}
+.new{background:var(--sale);color:#fff;font:700 11px Heebo;padding:2px 8px;border-radius:3px;align-self:flex-start}
+.spot h4{font-size:20px;font-weight:500;margin:10px 0;direction:ltr;text-align:right;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.spot ul{list-style:none;font-size:13px;color:#cfd3da;margin-bottom:16px}.spot ul li{margin:3px 0}
+.spot img{max-height:250px;object-fit:contain;background:#fff;border-radius:10px;padding:10px;justify-self:center}
+.dotd{padding:0 0 16px;text-align:center}
+.dotd img{height:150px;object-fit:contain;margin:14px auto 8px;background:#fff;border-radius:8px;padding:6px}
+.dotd .pc{position:absolute;top:70px;left:12px;background:var(--sale);color:#fff;font:700 11px Manrope;padding:2px 7px;border-radius:3px}
+.dotd small{font-size:11px;color:var(--mut);letter-spacing:.5px}
+.dotd b{display:block;font-size:13px;margin:4px 14px;direction:ltr;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dotd .pp{font:800 15px Manrope;color:var(--acc)}
+.hp{padding:16px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.hp .tg{position:absolute;top:12px;right:12px;background:#111;color:var(--acc);font:800 12px Manrope;padding:3px 7px}
+.hp img{height:170px;object-fit:cover;border-radius:8px;margin:16px 0 12px}
+.hp h5{font-size:15px;font-weight:700;margin-bottom:10px}
+.bigimg{grid-column:2/4;min-height:300px}
+.bigimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bigimg .ov{position:absolute;inset:auto 0 0 0;padding:22px;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+.bigimg h4{font-size:24px;font-weight:800}
+
+.sec{margin-top:34px;background:var(--p1);padding:22px}
+.sec .top{display:flex;justify-content:space-between;align-items:center}
+.sec h3{font:800 13px Heebo;letter-spacing:.8px;color:var(--mut)}
+.tabs{display:flex;justify-content:center;gap:26px;margin:16px 0 22px}
+.tabs button{background:none;border:0;color:var(--tx);font:700 14px Heebo;padding:8px 2px;cursor:pointer;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--acc);border-color:var(--acc)}
+.pg{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.pc2{text-align:center}
+.pc2 .im{aspect-ratio:3/4;overflow:hidden;background:#2a2e36}
+.pc2 .im img{width:100%;height:100%;object-fit:cover;transition:.4s}.pc2:hover img{transform:scale(1.04)}
+.pc2 small{display:block;margin-top:10px;font-size:11px;color:var(--dim);letter-spacing:.6px}
+.pc2 b{display:block;font:700 14px Manrope;margin:2px 0}
+.pc2 span{font:800 14px Manrope;color:var(--acc)}
+
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:18px}
+.tool{background:var(--p1);padding:20px;border-top:3px solid var(--acc)}
+.tool h5{font-size:16px;margin-bottom:4px}.tool p{font-size:13px;color:var(--mut)}.tool span{display:inline-block;margin-top:10px;font-weight:700;font-size:13px;color:var(--acc)}
+footer{margin-top:40px;padding:26px 0 40px;border-top:1px solid var(--line);font-size:12px;color:var(--mut)}
+footer .w{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}footer nav{display:flex;gap:16px;flex-wrap:wrap}
+.sk{background:linear-gradient(90deg,var(--p1),var(--p2),var(--p1));background-size:200%;animation:s 1.2s infinite}@keyframes s{to{background-position:-200%}}
+
+@media(max-width:1000px){.r1{grid-template-columns:1fr}.cats{display:none}.hero{grid-column:auto;grid-template-columns:1fr}.sd{grid-template-columns:1fr 1fr;grid-template-rows:auto;border:0}.mn{padding:0;overflow-x:auto}.r2{grid-template-columns:1fr 1fr}.flash{grid-row:auto}.spot,.bigimg{grid-column:1/-1}.pg,.tools{grid-template-columns:1fr 1fr}.strip nav{display:none}}
+@media(max-width:600px){.hb .im{position:static;width:100%}.hb h1,.hb .t{max-width:none}.r2{grid-template-columns:1fr}.spot{grid-template-columns:1fr}.ic{display:none}.sr select{display:none}}
+</style>
+</head>
+<body>
+<div class="pv">תצוגה מקדימה בלבד, לא מופיע בגוגל · צבע הדגשה: <button id="cB" class="on">כחול</button><button id="cY">צהוב</button></div>
+<div class="strip"><div class="w"><span>עברית · ₪ ILS</span><nav><a href="/privacy">פרטיות</a><a href="/contact">צור קשר</a><a href="/about">אודות</a><a href="/stores">כל החנויות</a></nav></div></div>
+<header class="hd"><div class="w">
+  <a class="logo en" href="/"><i>F</i>Findly.</a>
+  <form class="sr" id="sf" action="/" method="get"><input name="q" id="q" placeholder="מה מחפשים? שם מוצר, דגם או מותג" autocomplete="off"><select id="sc" aria-label="מחלקה"><option value="">כל המחלקות</option></select><button aria-label="חיפוש"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button></form>
+  <div class="ic"><a href="/#kelim" title="חיפוש לפי תמונה">📷</a><a href="/deals" title="התראות מחיר">🔔</a></div>
+</div></header>
+<div class="w">
+  <nav class="mn"><a href="/deals">מבצעים</a><a href="/shop">FINDLY FASHION</a><a href="/best">השוואות</a><a href="/price">איפה הכי זול</a><a href="/gifts">מתנות</a><a href="/#kelim">כלים חכמים</a></nav>
+
+  <div class="r1">
+    <aside class="cats"><h3>☰ כל המחלקות</h3><div id="cats"></div></aside>
+    <section class="hero">
+      <a class="hb" id="hb" target="_blank" rel="nofollow sponsored noopener"><span class="tag">ההנחה הכי גדולה עכשיו</span><h1 id="hT">טוען מבצעים…</h1><div class="t" id="hN"></div><div class="pr en" id="hP"></div><span class="bt">לעסקה ←</span><div class="im" id="hI"></div></a>
+      <div class="sd" id="sd"><div class="st sk"></div><div class="st sk"></div></div>
+    </section>
+  </div>
+
+  <div class="r2">
+    <a class="box fash" href="https://shop.fin-dly.com/products/midnight-peony-noir-rose-long-sleeve-dress-21" target="_blank" rel="noopener"><img alt="" src="https://cdn.shopify.com/s/files/1/1107/3083/8097/files/10478660951911839112_2048_990d1f5d-20e4-4779-8cb8-0847298fc46b.jpg?width=600"><div class="ov"><h4>שמלות<br>Findly Fashion</h4><small>החל מ-₪149.90</small></div></a>
+    <div class="box flash"><div class="bh"><h4>מבצעי בזק</h4><div class="cd" id="cd"><span>00</span>:<span>00</span></div><small>עד העדכון הבא של המבצעים</small></div><div class="fl" id="fl"></div></div>
+    <a class="box spot" id="spot" target="_blank" rel="nofollow sponsored noopener"><div><span class="new">חם</span><h4 id="sT"></h4><ul><li id="s1"></li><li id="s2"></li><li>✓ קישור ישיר לחנות</li></ul><span class="bt" id="sP">לעסקה</span></div><div id="sI"></div></a>
+    <a class="box dotd" id="dd" target="_blank" rel="nofollow sponsored noopener"><div class="bh"><h4>דיל היום</h4><small>מתעדכן כל שעה</small></div><span class="pc" id="dP"></span><div id="dI"></div><small>DEAL OF THE DAY</small><b id="dT"></b><span class="pp en" id="dR"></span></a>
+    <a class="box hp" href="https://shop.fin-dly.com/products/midnight-navy-faux-leather-travel-bag" target="_blank" rel="noopener"><span class="tg">₪299.90</span><img alt="" src="https://cdn.shopify.com/s/files/1/1107/3083/8097/files/9841728730009168627_2048.jpg?width=500"><h5>תיק נסיעות Midnight Navy</h5><span class="bt">לחנות ↗</span></a>
+    <a class="box bigimg" href="https://shop.fin-dly.com/products/noir-marble-womens-puffer-jacket" target="_blank" rel="noopener"><img alt="" src="https://cdn.shopify.com/s/files/1/1107/3083/8097/files/7363017521197657791_2048.jpg?width=1000"><div class="ov"><h4>קולקציית החורף: Noir Marble</h4><small>מעיל פוך ₪439.90 · ג׳קט בומבר ₪159.90</small></div></a>
+  </div>
+
+  <section class="sec">
+    <div class="top"><h3>פריטי אופנה פופולריים</h3><a href="https://shop.fin-dly.com" style="font-size:13px;font-weight:700">לכל החנות ←</a></div>
+    <div class="tabs" id="tabs"><button class="on" data-t="d">שמלות</button><button data-t="j">ג׳קטים</button><button data-t="b">תיקים</button></div>
+    <div class="pg" id="pg"></div>
+  </section>
+
+  <div class="tools">
+    <a class="tool" href="/#kelim"><h5>📷 חיפוש לפי תמונה</h5><p>מצלמים מוצר ומוצאים איפה הוא הכי זול.</p><span>לנסות ←</span></a>
+    <a class="tool" href="/#kList"><h5>🛒 השוואת סל שלם</h5><p>רשימת קניות אחת, השוואה בין חנויות.</p><span>לבנות רשימה ←</span></a>
+    <a class="tool" href="/#kelim"><h5>💬 עוזר קניות AI</h5><p>מספרים מה צריך ומה התקציב, ומקבלים המלצה.</p><span>לשאול ←</span></a>
+    <a class="tool" href="/#kRoom"><h5>🛋️ סורק חדרים</h5><p>מצלמים חדר ומקבלים הצעת שדרוג.</p><span>לסרוק ←</span></a>
+  </div>
+</div>
+<footer><div class="w"><div><b class="en">Findly.</b> · Smart shopping. Global discovery.<br>חלק מהקישורים הם קישורי שותפים: אם קונים דרכם, ייתכן שנקבל עמלה, בלי תוספת מחיר עבורכם.</div><nav><a href="/about">אודות</a><a href="/maamarim">מדריכים</a><a href="/privacy">פרטיות</a><a href="/terms">תנאים</a><a href="/accessibility">נגישות</a><a href="/contact">צור קשר</a></nav></div></footer>
+
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// accent toggle
+$('#cY').onclick=()=>{document.body.classList.add('y');$('#cY').classList.add('on');$('#cB').classList.remove('on')};
+$('#cB').onclick=()=>{document.body.classList.remove('y');$('#cB').classList.add('on');$('#cY').classList.remove('on')};
+// categories
+const C=[["electronics","אלקטרוניקה"],["phones","טלפונים"],["computers","מחשבים"],["appliances","מוצרי חשמל"],["fashion","אופנה"],["home","בית ועיצוב"],["furniture","רהיטים"],["baby","תינוקות"],["toys","צעצועים"],["beauty","טיפוח ויופי"],["tools","כלי עבודה"],["sport","ספורט"],["car","רכב ואביזרים"],["gifts","מתנות"]];
+$('#cats').innerHTML=C.map(([s,n])=>'<a href="/d/'+s+'">'+n+'<svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></a>').join('')+'<a href="/#deps" style="color:var(--acc);font-weight:700">כל 37 המחלקות</a>';
+$('#sc').innerHTML+=C.map(([s,n])=>'<option value="'+s+'">'+n+'</option>').join('');
+$('#sf').onsubmit=e=>{if(!$('#q').value.trim()&&$('#sc').value){e.preventDefault();location.href='/d/'+$('#sc').value;}};
+// countdown to next hourly deals refresh
+(function t(){const n=new Date(),m=59-n.getMinutes(),s=59-n.getSeconds();$('#cd').innerHTML='<span>'+String(m).padStart(2,'0')+'</span>:<span>'+String(s).padStart(2,'0')+'</span>';setTimeout(t,1000)})();
+// fashion tabs (real Findly products)
+const F='https://cdn.shopify.com/s/files/1/1107/3083/8097/files/',S='https://shop.fin-dly.com/products/';
+const P={d:[["Black Garden","שמלה ארוכה",149.9,"black-garden-crimson-long-sleeve-dress-21","8374810719603933449_2048_93e880bd-0975-4da3-a11c-a82f1076199c.jpg"],["Midnight Peony","שמלה ארוכה",149.9,"midnight-peony-noir-rose-long-sleeve-dress-21","10478660951911839112_2048_990d1f5d-20e4-4779-8cb8-0847298fc46b.jpg"],["Rose Meadow","שמלה ארוכה",149.9,"rose-meadow-coral-lilac-long-sleeve-dress-21","5582117680684944385_2048_e34e52c7-7186-4141-a6ea-b690aa5dacad.jpg"],["Indigo Watercolor","שמלה ארוכה",149.9,"indigo-watercolor-blue-ivory-long-sleeve-dress-21","4490646915984749122_2048_ea06eb5c-ef70-4f1c-aed1-7c063d965148.jpg"]],
+j:[["Noir Marble Puffer","מעיל פוך לנשים",439.9,"noir-marble-womens-puffer-jacket","7363017521197657791_2048.jpg"],["Noir Marble Bomber","ג׳קט בומבר",159.9,"noir-marble-bomber-jacket","10139042060777268197_2048.jpg"]],
+b:[["Midnight Navy Travel","תיק נסיעות",299.9,"midnight-navy-faux-leather-travel-bag","9841728730009168627_2048.jpg"],["Midnight Navy Shoulder","תיק כתף",229.9,"midnight-navy-faux-leather-shoulder-bag","4524316867743630066_2048.jpg"]]};
+function tab(k){$('#pg').innerHTML=P[k].map(([n,d,p,h,i])=>'<a class="pc2" href="'+S+h+'" target="_blank" rel="noopener"><div class="im"><img loading="lazy" alt="" src="'+F+i+'?width=500"></div><small>'+d+'</small><b>'+n+'</b><span>₪'+p.toFixed(2)+'</span></a>').join('');document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===k));}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));tab('d');
+// live deals
+const short=t=>esc(String(t||'').split(' ').slice(0,4).join(' '));
+fetch('/api/deals').then(r=>r.json()).then(D=>{
+  D=(D||[]).filter(d=>d.img&&d.url).sort((a,b)=>b.pct-a.pct);if(!D.length)throw 0;
+  const [h,a,b,sp,dd,...rest]=D;
+  $('#hb').href=h.url;$('#hT').textContent='חיסכון של '+h.pct+'%';$('#hN').textContent=h.title;$('#hP').innerHTML=esc(h.price)+(h.was?'<s>'+esc(h.was)+'</s>':'');$('#hI').innerHTML='<img alt="" src="'+esc(h.img)+'">';
+  $('#sd').innerHTML=[a,b].filter(Boolean).map(d=>'<a class="st" href="'+esc(d.url)+'" target="_blank" rel="nofollow sponsored noopener"><b class="en" style="direction:ltr">'+short(d.title)+'</b><small>-'+d.pct+'% · eBay</small><img loading="lazy" alt="" src="'+esc(d.img)+'"><span class="pp">'+esc(d.price)+'</span></a>').join('');
+  if(sp){$('#spot').href=sp.url;$('#sT').textContent=sp.title;$('#s1').textContent='✓ חיסכון של '+sp.pct+'%';$('#s2').textContent='✓ מחיר קודם: '+(sp.was||'—');$('#sP').textContent=sp.price+' | לעסקה';$('#sI').innerHTML='<img alt="" src="'+esc(sp.img)+'">';}
+  if(dd){$('#dd').href=dd.url;$('#dP').textContent='-'+dd.pct+'%';$('#dI').innerHTML='<img alt="" src="'+esc(dd.img)+'">';$('#dT').textContent=dd.title;$('#dR').innerHTML=esc(dd.price)+(dd.was?' <s style="color:var(--dim);font-size:12px">'+esc(dd.was)+'</s>':'');}
+  $('#fl').innerHTML=rest.slice(0,7).map(d=>'<a href="'+esc(d.url)+'" target="_blank" rel="nofollow sponsored noopener"><img loading="lazy" alt="" src="'+esc(d.img)+'"><div><small>'+esc(d.title)+'</small><s class="en">'+esc(d.was||'')+'</s><b>'+esc(d.price)+'</b></div></a>').join('');
+}).catch(()=>{$('#hT').textContent='המבצעים של היום';$('#hb').href='/deals';});
+</script>
+</body>
+</html>
