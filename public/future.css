@@ -13,7 +13,7 @@ body{font-family:Heebo,system-ui,sans-serif}
 html:not([data-theme=light]) header,html:not([data-theme=light]) .mk,html:not([data-theme=light]) .dnav,html:not([data-theme=light]) .mk2{background:rgba(8,13,27,.82)!important;backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);border-color:var(--line)!important}
 header,.dnav{border-bottom:1px solid var(--line)!important}
 /* logo */
-.logo[data-logo] b,.logo b{background:linear-gradient(90deg,#22d3ee,#7c3aed);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+html:not([data-theme=light]) .logo b{color:#fff!important;-webkit-text-fill-color:#fff}html:not([data-theme=light]) .logo{color:#22d3ee!important}
 .logo[data-logo]::before{filter:drop-shadow(0 0 10px rgba(34,211,238,.45))}
 /* primary buttons */
 .hs button,.shf button,form[role=search] button,.go,.btn,button.go,.cta,.a1{background:var(--fag)!important;color:#fff!important;border:0!important;box-shadow:0 6px 22px rgba(37,99,235,.28)}
@@ -36,3 +36,8 @@ footer{border-top:1px solid var(--line)!important}
 html:not([data-theme=light]) .shc button,html:not([data-theme=light]) .chips a,html:not([data-theme=light]) .dcat a,html:not([data-theme=light]) .sub a{background:rgba(17,28,53,.8)!important;color:var(--ink)!important;border:1px solid var(--line)!important}
 .shc button:hover,.dcat a:hover,.dcat a[aria-current]{border-color:#22d3ee!important;color:#22d3ee!important}
 html:not([data-theme=light]) .acg .ai,html:not([data-theme=light]) .ai{background:rgba(17,28,53,.9)!important;border:1px solid rgba(124,58,237,.45)!important;color:#22d3ee!important;box-shadow:0 0 18px rgba(124,58,237,.18)}
+
+/* tables & readable links on dark */
+html:not([data-theme=light]) tr.win,html:not([data-theme=light]) .win{background:rgba(34,211,238,.12)!important}
+html:not([data-theme=light]) table a,html:not([data-theme=light]) main a:not([class]),html:not([data-theme=light]) article a:not([class]){color:#93c5fd}
+html:not([data-theme=light]) th{color:var(--mut)}
