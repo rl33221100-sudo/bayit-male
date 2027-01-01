@@ -195,6 +195,13 @@ D['ten-years-together']=svg(rings(750,580,INK,EV)+T(750,1000,'TEN YEARS',230)+T(
 D['grandpas-little-buddy']=svg(star6(750,560,220,'#2b8fc7')+heart(750,575,'#2b8fc7',0.8)+T(750,1040,"GRANDPA'S",220)+T(750,1260,'LITTLE BUDDY',170,fill='#2b8fc7')+T(750,1400,'NAP TIME PARTNER',66,font='Montserrat',weight='bold',ls=8))
 D['tree-birthday-crew']=svg(tree(750,560,INK,'#3f8f4e')+T(750,1130,'TREE BIRTHDAY',190)+T(750,1330,'CREW',220,fill='#3f8f4e')+T(750,1460,'FIGS · DATES · ALMONDS',62,font='Montserrat',weight='bold',ls=6))
 
+# ---- 2027-01-01 ----
+D['uncle-of-the-groom']=svg(bowtie(750,580,INK,'#2f9e8f')+T(750,970,'UNCLE',250)+T(750,1150,'OF THE GROOM',150,fill='#2f9e8f')+T(750,1300,'SMILES · TOASTS · DANCE MOVES',58,font='Montserrat',weight='bold',ls=5))
+D['wedding-dance-crew']=svg(sparkle(750,540,180,'#d1477a')+sparkle(520,430,70,INK)+sparkle(980,640,80,INK)+T(750,1020,'WEDDING',240)+T(750,1240,'DANCE CREW',180,fill='#d1477a')+T(750,1380,'FIRST ON · LAST OFF',70,font='Montserrat',weight='bold',ls=8))
+D['bride-family-he']=svg(bouquet(750,480,INK,EV)+T(750,1110,rtl('משפחת הכלה'),210,font='Open Sans',weight='bold')+T(750,1320,rtl('שמחים ומתרגשים'),140,font='Open Sans',weight='bold',fill=EV))
+D['brand-new-human']=svg(heart(750,560,'#5aa9e6',2.4)+T(750,980,'BRAND NEW',210)+T(750,1210,'HUMAN',240,fill='#5aa9e6')+T(750,1350,'HANDLE WITH LOVE',70,font='Montserrat',weight='bold',ls=8))
+D['ima-boss-he']=svg(heart(750,520,'#e2574c',2.2)+T(750,960,rtl('אמא'),320,font='Open Sans',weight='bold')+T(750,1190,rtl('המנהלת של הבית'),130,font='Open Sans',weight='bold',fill='#e2574c'))
+
 for k,v in D.items():
     if os.path.exists(f'{OUT}/{k}.png'): continue
     cairosvg.svg2png(bytestring=v.encode(),write_to=f'{OUT}/{k}.png',output_width=4500,output_height=5400)
